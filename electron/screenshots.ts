@@ -1,0 +1,70 @@
+import { app, type BrowserWindow } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Shot {
+  name: string;
+  hash: string;
+  wait?: number;
+  /** Optional CSS selector to scroll into view before capturing. */
+  scrollTo?: string;
+  /** Optional JS snippet executed in the page before capturing. */
+  js?: string;
+  theme?: 'dark' | 'light';
+}
+
+const DEFAULT_SHOTS: Shot[] = [
+  { name: 'home', hash: '#/' },
+  { name: 'learn', hash: '#/learn' },
+  { name: 'track', hash: '#/learn/orbit' },
+  { name: 'lesson', hash: '#/lesson/black-scholes-formula', wait: 2200 },
+  { name: 'practice', hash: '#/practice' },
+  { name: 'labs', hash: '#/labs' },
+  { name: 'lab', hash: '#/labs/efficient-frontier', wait: 1800 },
+  { name: 'interview', hash: '#/interview' },
+  { name: 'flashcards', hash: '#/flashcards' },
+  { name: 'profile', hash: '#/profile' },
+];
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
+  let shots = DEFAULT_SHOTS;
+  if (process.env.QV_SHOTS) {
+    try {
+      shots = JSON.parse(process.env.QV_SHOTS) as Shot[];
+    } catch {
+      /* keep defaults */
+    }
+  }
+  fs.mkdirSync(outDir, { recursive: true });
+  await sleep(1500);
+  for (const shot of shots) {
+    try {
+      const theme = shot.theme ?? 'dark';
+      await win.webContents.executeJavaScript(
+        `window.__qvSetTheme && window.__qvSetTheme(${JSON.stringify(theme)}); window.location.hash = ${JSON.stringify(shot.hash)}; void 0;`,
+      );
+      await sleep(shot.wait ?? 1400);
+      if (shot.scrollTo) {
+        await win.webContents.executeJavaScript(
+          `(() => { const el = document.querySelector(${JSON.stringify(shot.scrollTo)}); if (el) el.scrollIntoView({ block: 'start' }); })(); void 0;`,
+        );
+        await sleep(700);
+      }
+      if (shot.js) {
+        // Snippets may use `await`; they run inside an async function that we wait for.
+        await win.webContents.executeJavaScript(`(async () => { ${shot.js}; })()`);
+        await sleep(900);
+      }
+      const image = await win.webContents.capturePage();
+      const size = image.getSize();
+      const resized = size.width > 1600 ? image.resize({ width: Math.round(size.width / 2), quality: 'best' }) : image;
+      fs.writeFileSync(path.join(outDir, `${shot.name}.png`), resized.toPNG());
+      console.log(`captured ${shot.name}`);
+    } catch (err) {
+      console.error(`failed ${shot.name}:`, err);
+    }
+  }
+  app.quit();
+}

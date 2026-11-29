@@ -1,0 +1,142 @@
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { LoaderCircle } from 'lucide-react';
+import { Sidebar } from './components/layout/Sidebar';
+import { Toasts } from './components/Toasts';
+import { LevelUpModal } from './components/LevelUpModal';
+import { UpdateBanner } from './components/UpdateBanner';
+import { SearchPalette } from './components/SearchPalette';
+import { configureFx } from './lib/fx';
+import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo } from './lib/platform';
+import { useApplyTheme } from './lib/theme';
+import { cn } from './lib/util';
+import { useProgress } from './store/progress';
+import { useUI } from './store/ui';
+import { Onboarding } from './pages/Onboarding';
+import { Home } from './pages/Home';
+
+const Learn = lazy(() => import('./pages/Learn').then((m) => ({ default: m.Learn })));
+const TrackPage = lazy(() => import('./pages/TrackPage').then((m) => ({ default: m.TrackPage })));
+const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })));
+const Practice = lazy(() => import('./pages/Practice').then((m) => ({ default: m.Practice })));
+const ProblemPage = lazy(() => import('./pages/ProblemPage').then((m) => ({ default: m.ProblemPage })));
+const Labs = lazy(() => import('./pages/Labs').then((m) => ({ default: m.Labs })));
+const LabPage = lazy(() => import('./pages/LabPage').then((m) => ({ default: m.LabPage })));
+const Interview = lazy(() => import('./pages/Interview').then((m) => ({ default: m.Interview })));
+const MentalMath = lazy(() => import('./pages/MentalMath').then((m) => ({ default: m.MentalMath })));
+const MarketMakingGame = lazy(() => import('./pages/MarketMakingGame').then((m) => ({ default: m.MarketMakingGame })));
+const MockInterview = lazy(() => import('./pages/MockInterview').then((m) => ({ default: m.MockInterview })));
+const Flashcards = lazy(() => import('./pages/Flashcards').then((m) => ({ default: m.Flashcards })));
+const FlashcardReview = lazy(() => import('./pages/FlashcardReview').then((m) => ({ default: m.FlashcardReview })));
+const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
+const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
+
+function PageFallback() {
+  return (
+    <div className="grid h-[60vh] place-items-center text-muted">
+      <LoaderCircle className="h-7 w-7 animate-spin" />
+    </div>
+  );
+}
+
+export function App() {
+  useApplyTheme();
+  const onboarded = useProgress((s) => s.profile.onboarded);
+  const settings = useProgress((s) => s.settings);
+  const lastSeenVersion = useProgress((s) => s.lastSeenVersion);
+  const markVersionSeen = useProgress((s) => s.markVersionSeen);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    configureFx({ sound: settings.sound, motion: !settings.reduceMotion, confetti: settings.confetti });
+    document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion);
+  }, [settings]);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const offNav = onNavigate((route) => navigate(route));
+    const offCmd = onCommand((name) => {
+      if (name === 'search') useUI.getState().setSearchOpen(true);
+    });
+    const offUpd = onUpdateStatus((s) => useUI.getState().setUpdate(s));
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        useUI.getState().setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      offNav();
+      offCmd();
+      offUpd();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [navigate]);
+
+  // After an update, show "What's new" once.
+  useEffect(() => {
+    if (!onboarded) return;
+    if (lastSeenVersion === null) {
+      markVersionSeen(appInfo.version);
+    } else if (lastSeenVersion !== appInfo.version && !appInfo.isScreenshot) {
+      markVersionSeen(appInfo.version);
+      navigate('/whats-new');
+    }
+  }, [onboarded, lastSeenVersion, markVersionSeen, navigate]);
+
+  if (!onboarded) {
+    return (
+      <>
+        <Onboarding />
+        <Toasts />
+      </>
+    );
+  }
+
+  return (
+    <div className="flex h-full">
+      <Sidebar />
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {isMac && <div className="drag absolute inset-x-0 top-0 z-20 h-7" />}
+        <UpdateBanner />
+        <main ref={mainRef} className={cn('min-h-0 flex-1 overflow-y-auto', isMac && 'pt-2')}>
+          <div className="mx-auto w-full max-w-[1240px] px-8 pt-8 pb-16">
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/learn" element={<Learn />} />
+                <Route path="/learn/:trackId" element={<TrackPage />} />
+                <Route path="/lesson/:lessonId" element={<LessonPage />} />
+                <Route path="/practice" element={<Practice />} />
+                <Route path="/practice/:problemId" element={<ProblemPage />} />
+                <Route path="/labs" element={<Labs />} />
+                <Route path="/labs/:labId" element={<LabPage />} />
+                <Route path="/interview" element={<Interview />} />
+                <Route path="/interview/mental-math" element={<MentalMath />} />
+                <Route path="/interview/market-making" element={<MarketMakingGame />} />
+                <Route path="/interview/mock" element={<MockInterview />} />
+                <Route path="/flashcards" element={<Flashcards />} />
+                <Route path="/flashcards/review" element={<FlashcardReview />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/whats-new" element={<WhatsNew />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </div>
+        </main>
+      </div>
+      <Toasts />
+      <LevelUpModal />
+      <SearchPalette />
+    </div>
+  );
+}

@@ -1,0 +1,155 @@
+import type { ModuleMeta, TrackMeta } from './types';
+
+/**
+ * The curriculum skeleton. Lessons live in src/content/lessons/<track>/<module>/NN-slug.md
+ * and are ordered by file name. To add a module, add it here and create its folder.
+ */
+export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
+  {
+    id: 'launchpad',
+    title: 'Launchpad',
+    level: 'Beginner',
+    tagline: 'Build the foundations',
+    description: 'Probability, statistics, the math toolkit, markets and Python — everything you need before the fun really starts.',
+    icon: 'Rocket',
+    theme: {
+      gradient: 'from-emerald-400 to-teal-500',
+      text: 'text-emerald-600 dark:text-emerald-400',
+      soft: 'bg-emerald-500/10',
+      ring: 'ring-emerald-400/40',
+      dot: 'bg-emerald-400',
+      hex: '#34d399',
+    },
+    modules: [
+      { id: 'lp-welcome', title: 'Welcome to Quant', description: 'What quants actually do, how they make money and how markets work.', icon: 'Compass' },
+      { id: 'lp-probability', title: 'Probability Foundations', description: 'Counting, conditioning, expectation and the distributions you will use every day.', icon: 'Dices' },
+      { id: 'lp-statistics', title: 'Statistics for Quants', description: 'Describe, estimate, test and regress — and learn when data is lying to you.', icon: 'ChartColumn' },
+      { id: 'lp-math', title: 'The Math Toolkit', description: 'Calculus, linear algebra and optimization, taught the way quants use them.', icon: 'Sigma' },
+      { id: 'lp-money', title: 'Returns, Risk & Money', description: 'Compounding, returns, volatility, Sharpe ratios and your first bond.', icon: 'Coins' },
+      { id: 'lp-python', title: 'Python for Quants', description: 'NumPy, pandas and your first simulations — real code, run right here.', icon: 'Code' },
+    ],
+  },
+  {
+    id: 'orbit',
+    title: 'Orbit',
+    level: 'Intermediate',
+    tagline: 'Model markets like a pro',
+    description: 'Stochastic processes, derivatives, Black–Scholes, portfolio theory, time series and honest backtesting.',
+    icon: 'Orbit',
+    theme: {
+      gradient: 'from-sky-400 to-indigo-500',
+      text: 'text-sky-600 dark:text-sky-400',
+      soft: 'bg-sky-500/10',
+      ring: 'ring-sky-400/40',
+      dot: 'bg-sky-400',
+      hex: '#38bdf8',
+    },
+    modules: [
+      { id: 'or-stochastic', title: 'Stochastic Processes', description: 'Random walks, martingales, Brownian motion and Markov chains.', icon: 'Activity' },
+      { id: 'or-derivatives', title: 'Options & Derivatives', description: 'Forwards, options, no-arbitrage arguments and the binomial model.', icon: 'Scale' },
+      { id: 'or-black-scholes', title: 'Black–Scholes & the Greeks', description: 'Risk-neutral pricing, the famous formula, the Greeks and hedging.', icon: 'SquareFunction' },
+      { id: 'or-portfolio', title: 'Portfolio Theory', description: 'Diversification, efficient frontiers, CAPM, factor models and the fundamental law.', icon: 'ChartPie' },
+      { id: 'or-time-series', title: 'Time Series & Econometrics', description: 'Stationarity, ARMA, GARCH volatility and cointegration.', icon: 'Waves' },
+      { id: 'or-simulation-risk', title: 'Simulation, Backtesting & Risk', description: 'Monte Carlo, backtests that do not lie, VaR, expected shortfall and Kelly sizing.', icon: 'ShieldCheck' },
+    ],
+  },
+  {
+    id: 'deep-space',
+    title: 'Deep Space',
+    level: 'Advanced',
+    tagline: 'The research frontier',
+    description: 'Stochastic calculus, advanced derivatives, rates and credit, microstructure, machine learning and research rigor — PhD territory.',
+    icon: 'Telescope',
+    theme: {
+      gradient: 'from-fuchsia-500 to-violet-600',
+      text: 'text-fuchsia-600 dark:text-fuchsia-400',
+      soft: 'bg-fuchsia-500/10',
+      ring: 'ring-fuchsia-400/40',
+      dot: 'bg-fuchsia-400',
+      hex: '#e879f9',
+    },
+    modules: [
+      { id: 'ds-stochastic-calculus', title: 'Stochastic Calculus', description: 'Itô integrals, Itô’s lemma, SDEs, Girsanov and Feynman–Kac.', icon: 'Infinity' },
+      { id: 'ds-derivatives', title: 'Advanced Derivatives Pricing', description: 'Exotics, American options, PDE methods and the volatility surface.', icon: 'Atom' },
+      { id: 'ds-rates-credit', title: 'Fixed Income, Rates & Credit', description: 'Yield curves, short-rate models, HJM and credit risk.', icon: 'Landmark' },
+      { id: 'ds-microstructure', title: 'Market Microstructure & Execution', description: 'Order books, informed trading, market making and optimal execution.', icon: 'ChartCandlestick' },
+      { id: 'ds-machine-learning', title: 'Machine Learning for Finance', description: 'Learning from noisy, non-stationary data — without fooling yourself.', icon: 'Brain' },
+      { id: 'ds-research', title: 'Portfolio Construction & Research Rigor', description: 'Shrinkage, risk parity, the statistics of overfitting and production research.', icon: 'Microscope' },
+    ],
+  },
+  {
+    id: 'mission-control',
+    title: 'Mission Control',
+    level: 'Career',
+    tagline: 'Land the job',
+    description: 'Roles, firms, recruiting timelines, interview strategy, projects, resumes and a study plan.',
+    icon: 'Briefcase',
+    theme: {
+      gradient: 'from-amber-400 to-orange-500',
+      text: 'text-amber-600 dark:text-amber-400',
+      soft: 'bg-amber-500/10',
+      ring: 'ring-amber-400/40',
+      dot: 'bg-amber-400',
+      hex: '#fbbf24',
+    },
+    modules: [
+      { id: 'mc-breaking-in', title: 'Breaking Into Quant', description: 'Roles, firms, education paths and the recruiting calendar.', icon: 'Map' },
+      { id: 'mc-interviews', title: 'Interview Mastery', description: 'How quant interviews work and how to handle every round.', icon: 'Trophy' },
+      { id: 'mc-edge', title: 'Build Your Edge', description: 'Projects, resumes, a study plan and the essential reading list.', icon: 'Rocket' },
+    ],
+  },
+];
+
+export interface ProblemTopic {
+  id: string;
+  title: string;
+  icon: string;
+  description: string;
+}
+
+export const PROBLEM_TOPICS: ProblemTopic[] = [
+  { id: 'probability', title: 'Probability', icon: 'Dices', description: 'Classic probability puzzles from trading and research interviews.' },
+  { id: 'expected-value', title: 'Expected Value & Games', icon: 'Coins', description: 'Betting games, optimal stopping and fair prices.' },
+  { id: 'brainteasers', title: 'Brainteasers & Logic', icon: 'Puzzle', description: 'Lateral thinking, invariants and clever counting.' },
+  { id: 'statistics', title: 'Statistics & Data', icon: 'ChartColumn', description: 'Estimation, regression and statistical reasoning.' },
+  { id: 'finance-math', title: 'Finance Math', icon: 'Percent', description: 'Compounding, returns, bonds and risk metrics.' },
+  { id: 'derivatives', title: 'Options & Derivatives', icon: 'Scale', description: 'Payoffs, parity, Greeks and pricing.' },
+  { id: 'stochastic', title: 'Stochastic Calculus', icon: 'Infinity', description: 'Brownian motion, Itô and martingales.' },
+  { id: 'portfolio-risk', title: 'Portfolio & Risk', icon: 'ChartPie', description: 'Diversification, sizing and risk measures.' },
+  { id: 'estimation', title: 'Estimation (Fermi)', icon: 'Telescope', description: 'Order-of-magnitude reasoning under uncertainty.' },
+  { id: 'coding', title: 'Coding Challenges', icon: 'Code', description: 'Implement quant algorithms in Python.' },
+];
+
+/** Modules emphasised for each target role (used for personalised recommendations). */
+export const ROLE_FOCUS: Record<string, { label: string; blurb: string; modules: string[]; topics: string[] }> = {
+  researcher: {
+    label: 'Quant Researcher',
+    blurb: 'Statistics, time series, machine learning and research rigor are your bread and butter.',
+    modules: ['lp-statistics', 'or-time-series', 'or-portfolio', 'ds-machine-learning', 'ds-research'],
+    topics: ['statistics', 'probability', 'coding'],
+  },
+  trader: {
+    label: 'Quant Trader',
+    blurb: 'Probability, expected value, options intuition and fast mental math win trading interviews.',
+    modules: ['lp-probability', 'or-derivatives', 'or-black-scholes', 'ds-microstructure', 'mc-interviews'],
+    topics: ['probability', 'expected-value', 'brainteasers'],
+  },
+  developer: {
+    label: 'Quant Developer',
+    blurb: 'Strong Python, numerical methods and microstructure knowledge set great quant devs apart.',
+    modules: ['lp-python', 'or-simulation-risk', 'ds-derivatives', 'ds-microstructure', 'ds-research'],
+    topics: ['coding', 'probability', 'finance-math'],
+  },
+  risk: {
+    label: 'Risk & Model Validation',
+    blurb: 'Derivatives pricing, risk measures, rates and credit models are core to risk quant work.',
+    modules: ['lp-money', 'or-black-scholes', 'or-simulation-risk', 'ds-rates-credit', 'ds-stochastic-calculus'],
+    topics: ['derivatives', 'portfolio-risk', 'stochastic'],
+  },
+  curious: {
+    label: 'Curious Explorer',
+    blurb: 'Follow the tracks in order — each builds on the last.',
+    modules: ['lp-welcome', 'lp-probability', 'lp-money', 'or-derivatives', 'or-portfolio'],
+    topics: ['probability', 'brainteasers', 'finance-math'],
+  },
+};
