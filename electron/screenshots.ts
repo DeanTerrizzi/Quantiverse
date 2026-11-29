@@ -38,6 +38,12 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
     }
   }
   fs.mkdirSync(outDir, { recursive: true });
+  // Surface renderer problems in the terminal so tours double as smoke tests.
+  win.webContents.on('console-message', (details) => {
+    if (details.level === 'error' || details.level === 'warning') {
+      console.log(`[renderer ${details.level}] ${details.message.slice(0, 300)}`);
+    }
+  });
   await sleep(1500);
   for (const shot of shots) {
     try {
@@ -61,7 +67,8 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
       const size = image.getSize();
       const resized = size.width > 1600 ? image.resize({ width: Math.round(size.width / 2), quality: 'best' }) : image;
       fs.writeFileSync(path.join(outDir, `${shot.name}.png`), resized.toPNG());
-      console.log(`captured ${shot.name}`);
+      const crashed = await win.webContents.executeJavaScript(`document.body.innerText.includes('hit a snag') || document.body.innerText.includes('Lost in space')`);
+      console.log(`captured ${shot.name}${crashed ? '  [CRASH OR NOT FOUND]' : ''}`);
     } catch (err) {
       console.error(`failed ${shot.name}:`, err);
     }
