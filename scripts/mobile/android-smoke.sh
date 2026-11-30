@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
-# Installs the freshly built APK on a running Android emulator, launches it, checks that the app
-# started (it logs "[quantiverse] ready") and saves screenshots plus the WebView console log.
+# Installs the freshly built APK on a running Android emulator, launches it and checks that the app
+# started (it logs "[quantiverse] ready"), that the in-app self-test ran real Python and C++, and that
+# the app comes back when Android recreates it (a system font-size change). Saves screenshots plus
+# the WebView console log.
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
+LOG=mobile-shots/android-logcat.txt
 mkdir -p mobile-shots
+capture() { adb logcat -d -s Capacitor Capacitor/Console chromium > "$LOG" || true; }
+count() { grep -c "$1" "$LOG" || true; }
+
 adb wait-for-device
 adb install -r "$APK"
 adb logcat -c
@@ -14,20 +20,35 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 8
 adb exec-out screencap -p > mobile-shots/android-phone-landscape.png
+adb shell settings put system user_rotation 0
+
 # Wait for the in-app self-test (real Python with NumPy, and a real C++ compile).
 for _ in $(seq 1 90); do
-  adb logcat -d -s Capacitor Capacitor/Console chromium > mobile-shots/android-logcat.txt || true
-  if grep -qE "\[quantiverse\] python (ok|failed)" mobile-shots/android-logcat.txt && grep -qE "\[quantiverse\] cpp (ok|failed)" mobile-shots/android-logcat.txt; then break; fi
+  capture
+  if grep -qE "\[quantiverse\] python (ok|failed)" "$LOG" && grep -qE "\[quantiverse\] cpp (ok|failed)" "$LOG"; then break; fi
   sleep 2
 done
-if grep -q "\\[boot-guard\\]" mobile-shots/android-logcat.txt || ! grep -q "\[quantiverse\] ready" mobile-shots/android-logcat.txt; then
-  echo "::error::The Android app did not start correctly"
-  grep -E "Console|boot-guard" mobile-shots/android-logcat.txt | tail -20 || true
+
+# Android recreates the activity when the font size changes: the app must start again.
+READY=$(count "\[quantiverse\] ready")
+adb shell settings put system font_scale 1.3
+for _ in $(seq 1 45); do
+  capture
+  if [ "$(count "\[quantiverse\] ready")" -gt "$READY" ]; then break; fi
+  sleep 2
+done
+sleep 5
+adb exec-out screencap -p > mobile-shots/android-phone-large-text.png
+capture
+
+if grep -q "\[boot-guard\]" "$LOG" || [ "$READY" -eq 0 ] || [ "$(count "\[quantiverse\] ready")" -le "$READY" ]; then
+  echo "::error::The Android app did not start correctly, or did not come back after being recreated"
+  grep -E "Console|boot-guard|BridgeActivity|App destroyed" "$LOG" | tail -30 || true
   exit 1
 fi
-grep -oE "\[quantiverse\] (python|cpp) [a-z]+.*" mobile-shots/android-logcat.txt || true
-if ! grep -q "\[quantiverse\] python ok" mobile-shots/android-logcat.txt || ! grep -q "\[quantiverse\] cpp ok" mobile-shots/android-logcat.txt; then
+grep -oE "\[quantiverse\] (python|cpp) [a-z]+.*" "$LOG" || true
+if ! grep -q "\[quantiverse\] python ok" "$LOG" || ! grep -q "\[quantiverse\] cpp ok" "$LOG"; then
   echo "::error::Python or C++ did not work in the Android app"
   exit 1
 fi
-echo "Android app started; Python and C++ work."
+echo "Android app started, came back after being recreated, and Python and C++ work."
