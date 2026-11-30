@@ -23,12 +23,22 @@ for kind in iPhone iPad; do
   SIMCTL_CHILD_NSUnbufferedIO=YES xcrun simctl launch --stdout="$PWD/mobile-shots/ios-$name-console.txt" --stderr="$PWD/mobile-shots/ios-$name-stderr.txt" "$UDID" io.github.quantiverse.app
   sleep 30
   xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name.png"
-  if grep -q "\\[boot-guard\\]" "mobile-shots/ios-$name-console.txt" || ! grep -q "\[quantiverse\] ready" "mobile-shots/ios-$name-console.txt"; then
+  log="mobile-shots/ios-$name-console.txt"
+  # Wait for the in-app self-test (real Python with NumPy, and a real C++ compile).
+  for _ in $(seq 1 90); do
+    if grep -qE "\[quantiverse\] python (ok|failed)" "$log" && grep -qE "\[quantiverse\] cpp (ok|failed)" "$log"; then break; fi
+    sleep 2
+  done
+  if grep -q "\\[boot-guard\\]" "$log" || ! grep -q "\[quantiverse\] ready" "$log"; then
     echo "::error::The app did not start correctly on the $kind simulator"
-    tail -20 "mobile-shots/ios-$name-console.txt" || true
+    tail -20 "$log" || true
+    status=1
+  elif ! grep -q "\[quantiverse\] python ok" "$log" || ! grep -q "\[quantiverse\] cpp ok" "$log"; then
+    echo "::error::Python or C++ did not work on the $kind simulator"
+    grep -E "\[quantiverse\]" "$log" || true
     status=1
   else
-    echo "$kind: app started."
+    echo "$kind: app started; Python and C++ work."
   fi
   xcrun simctl shutdown "$UDID" || true
 done

@@ -67,6 +67,7 @@ export function App() {
   // The mobile smoke tests wait for this line to confirm the app started.
   useEffect(() => {
     console.info('[quantiverse] ready');
+    if (import.meta.env.VITE_QV_SELFTEST === '1') void import('./lib/selftest').then((m) => m.runSelfTest());
   }, []);
 
   useEffect(() => {
