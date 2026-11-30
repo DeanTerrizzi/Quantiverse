@@ -65,17 +65,21 @@ Grab the latest installer from the **[Releases page](https://github.com/DeanTerr
 | macOS — Apple Silicon (M1–M4) | `Quantiverse-<version>-mac-arm64.dmg` |
 | macOS — Intel | `Quantiverse-<version>-mac-x64.dmg` |
 | Windows 10/11 (64-bit) | `Quantiverse-Setup-<version>.exe` |
+| Android phones and tablets (Android 7+) | `Quantiverse-<version>-android.apk` |
+| iPhone and iPad (iOS 15+) | `Quantiverse-<version>-ios-unsigned.ipa` (see below) |
 
-Requires macOS 12 (Monterey) or later, or Windows 10 or later.
+Requires macOS 12 (Monterey) or later, Windows 10 or later, Android 7 or later, or iOS 15 or later.
 
 **First launch.** The builds aren't signed with paid Apple/Microsoft certificates yet, so your OS will ask you to confirm:
 
 - **macOS:** drag Quantiverse into Applications, then **right-click → Open** the first time. On macOS 15+, open it once, then go to *System Settings → Privacy & Security* and click **Open Anyway**. If macOS reports the app as "damaged", run `xattr -cr /Applications/Quantiverse.app` in Terminal.
 - **Windows:** if SmartScreen appears, click **More info → Run anyway**.
+- **Android:** open the release page on your phone and download the `.apk`. Android asks you to allow installs from your browser the first time (*Settings → Apps → Special app access → Install unknown apps*). Then open the file and tap **Install**.
+- **iPhone and iPad:** Apple only lets App Store and TestFlight apps install directly, so the `.ipa` is unsigned. You can sideload it with a tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) and a free Apple ID (sideloaded apps must be re-signed every 7 days). TestFlight and App Store builds will follow.
 
-**Updates.** Windows installs update automatically in the background. On macOS, Quantiverse shows a banner with a download link whenever a new version is released.
+**Updates.** Windows installs update automatically in the background. On macOS, Android and iOS, Quantiverse shows a banner with a download link whenever a new version is released.
 
-**Your data.** Progress is stored locally in a JSON file in your user-data folder — no account and no tracking. Export and import backups from Settings. Python runs locally in a sandbox; its runtime (~15 MB) is downloaded from the jsDelivr CDN the first time you run code, then cached. C++ is different: it is compiled and run on [Compiler Explorer](https://godbolt.org), a free public service, so your C++ code is sent there when you run it — the app asks first, and you can turn it off in Settings.
+**Your data.** Progress is stored locally on your device (on desktop, a JSON file in your user-data folder) — no account and no tracking. Export and import backups from Settings. Python runs locally in a sandbox; its runtime (~15 MB) is downloaded from the jsDelivr CDN the first time you run code, then cached. C++ is different: it is compiled and run on [Compiler Explorer](https://godbolt.org), a free public service, so your C++ code is sent there when you run it — the app asks first, and you can turn it off in Settings.
 
 ## Build from source
 

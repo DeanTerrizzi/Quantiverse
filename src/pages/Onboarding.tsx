@@ -68,9 +68,12 @@ export function Onboarding() {
   ][step];
 
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto">
+    <div
+      className="relative flex h-full flex-col overflow-y-auto"
+      style={{ paddingTop: 'var(--safe-area-inset-top, env(safe-area-inset-top))', paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom))' }}
+    >
       {isMac && <div className="drag absolute inset-x-0 top-0 h-8" />}
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-8 py-12">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-12">
         <div className="mb-8 flex items-center justify-center gap-2">
           {Array.from({ length: steps }, (_, i) => (
             <span key={i} className={cn('h-2 rounded-full transition-all duration-500', i === step ? 'w-10 bg-brand-gradient' : i < step ? 'w-2 bg-brand' : 'w-2 bg-line-strong')} />
