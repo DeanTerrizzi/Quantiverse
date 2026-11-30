@@ -15,7 +15,7 @@ adb shell settings put system user_rotation 1
 sleep 8
 adb exec-out screencap -p > mobile-shots/android-phone-landscape.png
 adb logcat -d -s Capacitor Capacitor/Console chromium > mobile-shots/android-logcat.txt || true
-if grep -q "boot-guard" mobile-shots/android-logcat.txt || ! grep -q "\[quantiverse\] ready" mobile-shots/android-logcat.txt; then
+if grep -q "\\[boot-guard\\]" mobile-shots/android-logcat.txt || ! grep -q "\[quantiverse\] ready" mobile-shots/android-logcat.txt; then
   echo "::error::The Android app did not start correctly"
   grep -E "Console|boot-guard" mobile-shots/android-logcat.txt | tail -20 || true
   exit 1

@@ -23,7 +23,7 @@ for kind in iPhone iPad; do
   SIMCTL_CHILD_NSUnbufferedIO=YES xcrun simctl launch --stdout="$PWD/mobile-shots/ios-$name-console.txt" --stderr="$PWD/mobile-shots/ios-$name-stderr.txt" "$UDID" io.github.quantiverse.app
   sleep 30
   xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name.png"
-  if grep -q "boot-guard" "mobile-shots/ios-$name-console.txt" || ! grep -q "\[quantiverse\] ready" "mobile-shots/ios-$name-console.txt"; then
+  if grep -q "\\[boot-guard\\]" "mobile-shots/ios-$name-console.txt" || ! grep -q "\[quantiverse\] ready" "mobile-shots/ios-$name-console.txt"; then
     echo "::error::The app did not start correctly on the $kind simulator"
     tail -20 "mobile-shots/ios-$name-console.txt" || true
     status=1
