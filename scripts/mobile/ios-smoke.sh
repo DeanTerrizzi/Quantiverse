@@ -16,8 +16,10 @@ for kind in iPhone iPad; do
   xcrun simctl boot "$UDID" || true
   xcrun simctl bootstatus "$UDID" -b
   xcrun simctl install "$UDID" "$APP"
-  xcrun simctl launch "$UDID" io.github.quantiverse.app
-  sleep 25
-  xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$(echo "$kind" | tr 'A-Z' 'a-z').png"
+  name=$(echo "$kind" | tr 'A-Z' 'a-z')
+  # Capacitor prints the web console to stdout in debug builds.
+  xcrun simctl launch --stdout="$PWD/mobile-shots/ios-$name-console.txt" --stderr="$PWD/mobile-shots/ios-$name-stderr.txt" "$UDID" io.github.quantiverse.app
+  sleep 30
+  xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name.png"
   xcrun simctl shutdown "$UDID" || true
 done
