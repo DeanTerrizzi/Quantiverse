@@ -253,7 +253,7 @@ export function CppSandbox(props: WidgetProps) {
         <Segmented size="sm" value={opt} onChange={setOpt} options={[{ value: '-O0', label: '-O0' }, { value: '-O2', label: '-O2' }, { value: '-O3', label: '-O3' }]} />
       </div>
       <div className="text-xs text-faint">
-        ⌘/Ctrl + Enter runs. Code is compiled with -std=c++23 on Compiler Explorer (godbolt.org) and runs on a shared server, so timings are noisy: compare within a run, not across runs.
+        <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>Code is compiled with -std=c++23 on Compiler Explorer (godbolt.org) and runs on a shared server, so timings are noisy: compare within a run, not across runs.
       </div>
       {pending && (
         <CppConsentCard

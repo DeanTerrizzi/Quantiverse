@@ -132,7 +132,7 @@ export function CppExercise({ exercise, onPass, compactHeader }: { exercise: Exe
         <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white">
           <Cpu className="h-5 w-5" />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-auto">
           {!compactHeader && <div className="text-xs font-bold tracking-wide text-brand-ink uppercase">C++ exercise</div>}
           <div className="font-display text-lg font-bold text-ink">{exercise.title}</div>
         </div>
@@ -172,7 +172,9 @@ export function CppExercise({ exercise, onPass, compactHeader }: { exercise: Exe
           )}
         </div>
       </div>
-      <div className="mt-1 text-xs text-faint">Compiled with GCC 15 at -std=c++23 -O2. Tip: ⌘/Ctrl + Enter compiles and tests.</div>
+      <div className="mt-1 text-xs text-faint">
+        Compiled with GCC 15 at -std=c++23 -O2.<span className="keyboard-hint"> Tip: ⌘/Ctrl + Enter compiles and tests.</span>
+      </div>
 
       {pending && (
         <CppConsentCard

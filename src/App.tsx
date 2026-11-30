@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { LoaderCircle } from 'lucide-react';
 import { Sidebar } from './components/layout/Sidebar';
+import { BottomNav, MobileHeader } from './components/layout/MobileNav';
 import { Toasts } from './components/Toasts';
 import { LevelUpModal } from './components/LevelUpModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { SearchPalette } from './components/SearchPalette';
 import { configureFx } from './lib/fx';
-import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo } from './lib/platform';
+import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo, checkForUpdatesQuietly } from './lib/platform';
+import { initNativeShell } from './lib/native';
 import { useApplyTheme } from './lib/theme';
 import { cn } from './lib/util';
 import { useProgress } from './store/progress';
@@ -68,6 +70,17 @@ export function App() {
       if (name === 'search') useUI.getState().setSearchOpen(true);
     });
     const offUpd = onUpdateStatus((s) => useUI.getState().setUpdate(s));
+    // iOS/Android: hardware back closes the search first; the apps also check GitHub for new releases.
+    void initNativeShell(() => {
+      if (useUI.getState().searchOpen) {
+        useUI.getState().setSearchOpen(false);
+        return true;
+      }
+      return false;
+    });
+    const updateTimer = setTimeout(() => {
+      void checkForUpdatesQuietly().then((s) => s && useUI.getState().setUpdate(s));
+    }, 5000);
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -79,6 +92,7 @@ export function App() {
       offNav();
       offCmd();
       offUpd();
+      clearTimeout(updateTimer);
       window.removeEventListener('keydown', onKey);
     };
   }, [navigate]);
@@ -108,9 +122,10 @@ export function App() {
       <Sidebar />
       <div className="relative flex min-w-0 flex-1 flex-col">
         {isMac && <div className="drag absolute inset-x-0 top-0 z-20 h-7" />}
+        <MobileHeader />
         <UpdateBanner />
-        <main ref={mainRef} className={cn('min-h-0 flex-1 overflow-y-auto', isMac && 'pt-2')}>
-          <div className="mx-auto w-full max-w-[1240px] px-8 pt-8 pb-16">
+        <main ref={mainRef} className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain', isMac && 'pt-2')}>
+          <div className="mx-auto w-full max-w-[1240px] px-4 pt-5 pb-10 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
             <Suspense fallback={<PageFallback />}>
               <Routes>
                 <Route path="/" element={<Home />} />
@@ -137,6 +152,7 @@ export function App() {
             </Suspense>
           </div>
         </main>
+        <BottomNav />
       </div>
       <Toasts />
       <LevelUpModal />

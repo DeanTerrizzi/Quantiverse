@@ -315,13 +315,17 @@ export function Modal({ open, onClose, children, className, labelledBy }: { open
 
 export function PageHeader({ title, subtitle, icon, right, eyebrow }: { title: ReactNode; subtitle?: ReactNode; icon?: ReactNode; right?: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-4">
-        {icon && <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30">{icon}</div>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+      <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+        {icon && (
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30 sm:h-14 sm:w-14 [&_svg]:h-6 [&_svg]:w-6 sm:[&_svg]:h-7 sm:[&_svg]:w-7">
+            {icon}
+          </div>
+        )}
         <div className="min-w-0">
           {eyebrow && <div className="mb-1 text-xs font-bold tracking-widest text-brand-ink uppercase">{eyebrow}</div>}
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{title}</h1>
-          {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
+          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-1 max-w-2xl text-[0.95rem] text-muted sm:text-base">{subtitle}</p>}
         </div>
       </div>
       {right}

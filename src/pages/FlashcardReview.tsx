@@ -107,16 +107,17 @@ export function FlashcardReview() {
         <>
           <div className="flip-scene">
             <div className={cn('flip-card min-h-[320px] cursor-pointer', flipped && 'is-flipped')} onClick={() => setFlipped((f) => !f)}>
-              <div className="flip-face card absolute inset-0 grid place-items-center p-10 text-center">
+              <div className="flip-face card absolute inset-0 grid place-items-center p-6 text-center sm:p-10">
                 <div>
                   <div className="mb-4 text-xs font-bold tracking-widest text-faint uppercase">Question</div>
                   <Markdown className="text-xl font-semibold [&_p]:text-ink">{card.front}</Markdown>
                   <div className="mt-6 text-sm text-faint">
-                    Click or press <Kbd>Space</Kbd> to flip
+                    <span className="keyboard-hint">Click or press <Kbd>Space</Kbd> to flip</span>
+                    <span className="hidden pointer-coarse:inline">Tap to flip</span>
                   </div>
                 </div>
               </div>
-              <div className="flip-face flip-back card absolute inset-0 grid place-items-center overflow-auto p-10 text-center">
+              <div className="flip-face flip-back card absolute inset-0 grid place-items-center overflow-auto p-6 text-center sm:p-10">
                 <div>
                   <div className="mb-4 text-xs font-bold tracking-widest text-brand-ink uppercase">Answer</div>
                   <Markdown className="text-lg">{card.back}</Markdown>
@@ -124,11 +125,11 @@ export function FlashcardReview() {
               </div>
             </div>
           </div>
-          <div className={cn('mt-6 grid grid-cols-4 gap-3 transition-opacity', flipped ? 'opacity-100' : 'pointer-events-none opacity-30')}>
+          <div className={cn('mt-6 grid grid-cols-4 gap-2 transition-opacity sm:gap-3', flipped ? 'opacity-100' : 'pointer-events-none opacity-30')}>
             {GRADES.map((g) => (
               <button key={g.grade} type="button" onClick={() => grade(g.grade)} className={cn('rounded-2xl py-3 font-bold shadow-md transition-all active:scale-95', g.className)}>
                 {g.label}
-                <span className="ml-2 rounded bg-white/25 px-1.5 text-xs">{g.key}</span>
+                <span className="keyboard-hint ml-2 rounded bg-white/25 px-1.5 text-xs">{g.key}</span>
               </button>
             ))}
           </div>

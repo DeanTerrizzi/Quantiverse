@@ -50,11 +50,11 @@ export function LabFrame({
   }
   return (
     <div className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <div className="space-y-5 self-start rounded-2xl border border-line bg-surface-2/40 p-5">
+      <div className="order-2 space-y-5 self-start rounded-2xl border border-line bg-surface-2/40 p-5 xl:order-none">
         {controls}
         {actions && <div className="flex flex-wrap gap-2 pt-1">{actions}</div>}
       </div>
-      <div className="min-w-0 space-y-4">
+      <div className="order-1 min-w-0 space-y-4 xl:order-none">
         {stats && <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{stats}</div>}
         {children}
         {footer}

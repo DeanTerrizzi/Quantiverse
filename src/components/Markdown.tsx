@@ -44,7 +44,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
       <pre>{children}</pre>
       <button
         type="button"
-        className="absolute top-2.5 right-2.5 rounded-lg border border-line bg-surface p-1.5 text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-ink"
+        className="absolute top-2.5 right-2.5 rounded-lg border border-line bg-surface p-1.5 text-muted opacity-0 transition-opacity group-hover:opacity-100 hover:text-ink pointer-coarse:opacity-100"
         onClick={() => {
           void navigator.clipboard?.writeText(text.replace(/\n$/, ''));
           setCopied(true);

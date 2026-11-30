@@ -1,5 +1,7 @@
 /** Typed access to the Electron preload bridge, with browser fallbacks for `vite dev` in a normal browser. */
 import type { CppRequest, CppResponse } from './cpp';
+import { compileOnGodbolt } from './godbolt';
+import { isNativeApp, mirrorToNative, nativePlatform } from './native';
 
 export interface AppInfo {
   version: string;
@@ -53,11 +55,13 @@ declare global {
 const bridge: Bridge | undefined = typeof window !== 'undefined' ? window.qv : undefined;
 
 export const isElectron = Boolean(bridge);
+/** Running as the iOS or Android app. */
+export const isMobileApp = isNativeApp;
 export const REPO_URL = 'https://github.com/DeanTerrizzi/Quantiverse';
 
 export const appInfo: AppInfo = bridge?.info ?? {
   version: __APP_VERSION__,
-  platform: 'web',
+  platform: isNativeApp ? nativePlatform : 'web',
   arch: '',
   isPackaged: false,
   isScreenshot: typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo'),
@@ -75,9 +79,42 @@ export function showDataFolder() {
   if (bridge) void bridge.showDataFolder();
 }
 
+const RELEASES_API = 'https://api.github.com/repos/DeanTerrizzi/Quantiverse/releases/latest';
+
+/** True if version a is newer than version b (both "x.y.z"). */
+export function isNewerVersion(a: string, b: string): boolean {
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+  return false;
+}
+
+/** Mobile apps: look for a newer GitHub release. Android links straight to the APK. */
+async function checkMobileRelease(manual: boolean): Promise<UpdateStatus> {
+  try {
+    const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) return { state: 'error', message: `GitHub returned HTTP ${res.status}`, manual };
+    const release = (await res.json()) as { tag_name?: string; html_url?: string; assets?: { name: string; browser_download_url: string }[] };
+    const latest = (release.tag_name ?? '').replace(/^v/, '');
+    if (!latest || !isNewerVersion(latest, appInfo.version)) return { state: 'none', version: appInfo.version, manual };
+    const apk = nativePlatform === 'android' ? release.assets?.find((a) => a.name.endsWith('.apk'))?.browser_download_url : undefined;
+    return { state: 'available', version: latest, url: apk ?? release.html_url ?? `${REPO_URL}/releases/latest`, manual, canAutoInstall: false };
+  } catch {
+    return { state: 'error', message: 'Could not reach GitHub. Check your internet connection.', manual };
+  }
+}
+
 export async function checkForUpdates(): Promise<UpdateStatus> {
-  if (!bridge) return { state: 'dev' };
-  return bridge.checkForUpdates();
+  if (bridge) return bridge.checkForUpdates();
+  if (isNativeApp) return checkMobileRelease(true);
+  return { state: 'dev' };
+}
+
+/** Quiet start-up check for the mobile apps (the desktop app does its own in the main process). */
+export async function checkForUpdatesQuietly(): Promise<UpdateStatus | null> {
+  if (!isNativeApp) return null;
+  const status = await checkMobileRelease(false);
+  return status.state === 'available' ? status : null;
 }
 
 export function installUpdate() {
@@ -98,10 +135,9 @@ export function onCommand(cb: (name: string) => void): () => void {
 
 /** Compile (and optionally run) C++ on Compiler Explorer via the main process. Desktop only. */
 export async function compileCppRemote(request: CppRequest): Promise<CppResponse> {
-  if (!bridge) {
-    return { ok: false, error: 'C++ runs in the desktop app.', compiler: '', buildOk: false, diagnostics: '', stdout: '', stderr: '', exitCode: null, timedOut: false };
-  }
-  return bridge.compileCpp(request);
+  if (bridge) return bridge.compileCpp(request);
+  // Mobile apps (and the web) call Compiler Explorer directly: it allows cross-origin requests.
+  return compileOnGodbolt((url, init) => fetch(url, init), request);
 }
 
 /* ------------------------- zustand-compatible storage ------------------------ */
@@ -132,6 +168,7 @@ export const durableStorage = {
       } catch {
         /* storage full or blocked */
       }
+      mirrorToNative(name, value);
       return;
     }
     pending.set(name, value);
@@ -147,6 +184,7 @@ export const durableStorage = {
       } catch {
         /* ignore */
       }
+      mirrorToNative(name, null);
     }
   },
 };

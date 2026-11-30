@@ -9,3 +9,10 @@ release/
 *.tsbuildinfo
 .env
 .env.*
+
+# Mobile build outputs (CI)
+build/ios-sim/
+build/ios-device/
+build/ipa/
+build/*.ipa
+mobile-shots/

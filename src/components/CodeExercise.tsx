@@ -119,7 +119,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
         <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 text-white">
           <Code2 className="h-5 w-5" />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[calc(100%-3rem)] sm:basis-auto">
           {!compactHeader && <div className="text-xs font-bold tracking-wide text-brand-ink uppercase">Coding exercise</div>}
           <div className="font-display text-lg font-bold text-ink">{exercise.title}</div>
         </div>
@@ -164,7 +164,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
           )}
         </div>
       </div>
-      <div className="mt-1 text-xs text-faint">Tip: press ⌘/Ctrl + Enter to run.</div>
+      <div className="keyboard-hint mt-1 text-xs text-faint">Tip: press ⌘/Ctrl + Enter to run.</div>
 
       {showHint && exercise.hint && (
         <div className="animate-rise mt-3 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-4 py-3">

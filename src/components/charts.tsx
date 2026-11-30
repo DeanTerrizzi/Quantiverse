@@ -3,7 +3,7 @@
  * Conventions: categorical colours in fixed order (SERIES), 2px lines, hairline solid grid,
  * legend whenever there are two or more series, crosshair tooltip that snaps to the data.
  */
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { niceNumber } from '@/lib/format';
 import { useMeasure } from '@/lib/hooks';
 import { cn } from '@/lib/util';
@@ -163,6 +163,8 @@ export function Plot({
   const [ref, width] = useMeasure<HTMLDivElement>();
   const clipId = useSafeId('clip');
   const [hover, setHover] = useState<{ left: number; top: number; info: CrosshairInfo } | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   const yTickVals = useMemo(() => niceTicks(yDomain[0], yDomain[1], yTicks), [yDomain, yTicks]);
   const xTickVals = useMemo(() => xTickValues ?? niceTicks(xDomain[0], xDomain[1], Math.max(2, Math.min(xTicks, Math.floor(width / 70)))), [xDomain, xTicks, xTickValues, width]);
@@ -232,7 +234,15 @@ export function Plot({
                 width={w}
                 height={h}
                 fill="transparent"
-                style={{ cursor: onClickData ? 'crosshair' : undefined }}
+                // Touch: horizontal drags scrub the crosshair, vertical swipes still scroll the page.
+                style={{ cursor: onClickData ? 'crosshair' : undefined, touchAction: crosshair ? 'pan-y' : undefined }}
+                onPointerDown={(e) => {
+                  if (!crosshair || e.pointerType === 'mouse') return;
+                  clearTimeout(hideTimer.current);
+                  const rect = (e.currentTarget as SVGRectElement).getBoundingClientRect();
+                  const info = crosshair(s.invX(e.clientX - rect.left));
+                  setHover(info ? { left: m.left + s.x(info.x), top: e.clientY - rect.top + m.top, info } : null);
+                }}
                 onPointerMove={(e) => {
                   if (!crosshair) return;
                   const rect = (e.currentTarget as SVGRectElement).getBoundingClientRect();
@@ -241,7 +251,14 @@ export function Plot({
                   if (!info) return setHover(null);
                   setHover({ left: m.left + s.x(info.x), top: e.clientY - rect.top + m.top, info });
                 }}
-                onPointerLeave={() => setHover(null)}
+                onPointerLeave={(e) => {
+                  // A lifted finger "leaves" immediately: keep the readout visible for a moment.
+                  if (e.pointerType === 'mouse') setHover(null);
+                  else {
+                    clearTimeout(hideTimer.current);
+                    hideTimer.current = setTimeout(() => setHover(null), 2500);
+                  }
+                }}
                 onClick={(e) => {
                   if (!onClickData) return;
                   const rect = (e.currentTarget as SVGRectElement).getBoundingClientRect();

@@ -24,15 +24,15 @@ export function TrackPage() {
       <Link to="/learn" className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> All tracks
       </Link>
-      <div className={cn('relative mb-10 overflow-hidden rounded-[28px] bg-gradient-to-br p-8 text-white shadow-xl', track.theme.gradient)}>
+      <div className={cn('relative mb-8 overflow-hidden rounded-[28px] bg-gradient-to-br p-5 text-white shadow-xl sm:mb-10 sm:p-8', track.theme.gradient)}>
         <div className="absolute -top-16 -right-10 h-64 w-64 rounded-full bg-white/15 blur-md" />
-        <div className="relative flex flex-wrap items-center gap-6">
-          <div className="grid h-20 w-20 place-items-center rounded-3xl bg-white/20 backdrop-blur">
-            <Icon name={track.icon} className="h-10 w-10" />
+        <div className="relative flex flex-wrap items-center gap-4 sm:gap-6">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20 backdrop-blur sm:h-20 sm:w-20 sm:rounded-3xl">
+            <Icon name={track.icon} className="h-7 w-7 sm:h-10 sm:w-10" />
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="order-last min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto">
             <div className="text-xs font-bold tracking-widest uppercase opacity-90">{track.level} track</div>
-            <h1 className="font-display text-4xl font-bold">{track.title}</h1>
+            <h1 className="font-display text-3xl font-bold sm:text-4xl">{track.title}</h1>
             <p className="mt-1 max-w-2xl opacity-90">{track.description}</p>
           </div>
           <ProgressRing value={all.length ? completed / all.length : 0} size={96} stroke={9} colors={['#ffffff', '#ffffff']} track="rgba(255,255,255,0.25)">

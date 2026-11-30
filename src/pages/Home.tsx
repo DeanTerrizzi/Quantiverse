@@ -52,15 +52,15 @@ export function Home() {
   return (
     <div className="space-y-8">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-violet-600 via-fuchsia-600 to-orange-500 p-8 text-white shadow-2xl shadow-violet-500/20">
+      <div className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-violet-600 via-fuchsia-600 to-orange-500 p-5 text-white shadow-2xl shadow-violet-500/20 sm:p-8">
         <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-fuchsia-300/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-8">
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-8">
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-white/80">
               {greeting()}, {s.profile.name || 'explorer'} {s.profile.avatar}
             </div>
-            <h1 className="mt-1 font-display text-4xl font-bold tracking-tight">{streak > 1 ? `${streak} days in a row — keep it up!` : 'Ready for today’s mission?'}</h1>
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">{streak > 1 ? `${streak} days in a row — keep it up!` : 'Ready for today’s mission?'}</h1>
             <p className="mt-2 max-w-xl text-white/85">
               Level {lp.level} · {rank.emoji} {rank.title}. {lp.needed - lp.into} XP to level {lp.level + 1}.
             </p>

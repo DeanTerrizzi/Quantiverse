@@ -29,7 +29,7 @@ export function Sidebar() {
   const goal = Math.min(1, todayXp / Math.max(1, profile.dailyGoal));
 
   return (
-    <aside className="relative z-30 flex w-[252px] shrink-0 flex-col border-r border-line bg-bg-soft/80 backdrop-blur-xl">
+    <aside className="relative z-30 hidden w-[252px] shrink-0 flex-col border-r border-line bg-bg-soft/80 backdrop-blur-xl lg:flex">
       <div className={cn('drag flex items-center gap-2.5 px-5 pb-3', isMac ? 'pt-11' : 'pt-5')}>
         <Mascot size={38} float={false} />
         <div className="no-drag">

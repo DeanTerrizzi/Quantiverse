@@ -31,13 +31,13 @@ export function Labs() {
         icon={<FlaskConical className="h-7 w-7" />}
         right={<Badge tone="brand">{Object.keys(visited).length}/{LABS.length} explored</Badge>}
       />
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {(['all', ...LAB_CATEGORIES] as const).map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => setCat(c)}
-            className={cn('rounded-full border px-3 py-1.5 text-sm font-semibold transition-all', cat === c ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
+            className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', cat === c ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
           >
             {c === 'all' ? `All (${LABS.length})` : c}
           </button>

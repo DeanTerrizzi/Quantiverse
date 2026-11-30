@@ -56,7 +56,7 @@ export function Practice() {
         }
       />
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <TopicChip active={topic === 'all'} onClick={() => setParams({})} icon="Sparkles" label={`All (${problems.length})`} />
         {PROBLEM_TOPICS.map((t) => {
           const n = problems.filter((p) => p.topic === t.id).length;
@@ -133,7 +133,7 @@ function TopicChip({ active, onClick, icon, label }: { active: boolean; onClick:
     <button
       type="button"
       onClick={onClick}
-      className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-all', active ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
+      className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all', active ? 'border-transparent bg-brand-gradient text-white shadow-md shadow-violet-500/25' : 'border-line bg-surface text-muted hover:text-ink')}
     >
       <Icon name={icon} className="h-3.5 w-3.5" /> {label}
     </button>

@@ -177,14 +177,14 @@ export function Gauntlet() {
           </div>
 
           {phase === 'play' ? (
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <input
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && submit(false)}
                 placeholder="e.g. 5/36"
-                className="tabular flex-1 rounded-2xl border border-line bg-surface px-5 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand"
+                className="tabular w-full min-w-0 rounded-2xl border border-line bg-surface px-5 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand sm:flex-1"
               />
               <Button variant="primary" size="lg" onClick={() => submit(false)} disabled={tryEvaluate(input) === null}>
                 Submit

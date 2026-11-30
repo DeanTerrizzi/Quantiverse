@@ -1,34 +1,12 @@
 /**
- * C++ support: code is compiled and run on Compiler Explorer (godbolt.org) through the main
- * process (electron/cpp.ts — keep the shapes below in sync). Nothing is sent until the learner
- * opts in, which is stored as `settings.cppRemote`.
+ * C++ support: code is compiled and run on Compiler Explorer (godbolt.org). The request logic is in
+ * ./godbolt.ts (shared by the desktop main process and the mobile apps). Nothing is sent until the
+ * learner opts in, which is stored as `settings.cppRemote`.
  */
 import { compileCppRemote } from './platform';
 
-export type CppCompiler = 'gcc' | 'clang';
-export type CppOpt = '-O0' | '-O1' | '-O2' | '-O3';
-
-export interface CppRequest {
-  source: string;
-  mode: 'run' | 'asm';
-  compiler?: CppCompiler;
-  opt?: CppOpt;
-  stdin?: string;
-}
-
-export interface CppResponse {
-  ok: boolean;
-  error?: string;
-  compiler: string;
-  buildOk: boolean;
-  diagnostics: string;
-  stdout: string;
-  stderr: string;
-  exitCode: number | null;
-  timedOut: boolean;
-  execMs?: number;
-  asm?: string;
-}
+export type { CppCompiler, CppOpt, CppRequest, CppResponse } from './godbolt';
+import type { CppCompiler, CppOpt, CppResponse } from './godbolt';
 
 export const CPP_SERVICE = 'Compiler Explorer (godbolt.org)';
 export const PASS_MARKER = 'ALL TESTS PASSED';

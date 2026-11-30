@@ -19,6 +19,11 @@ import { runScreenshotTour } from './screenshots';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
 const SCREENSHOT_DIR = process.env.QV_SCREENSHOT_DIR;
+/** Screenshot tours can emulate a phone or tablet viewport, e.g. QV_VIEWPORT=390x844. */
+const VIEWPORT = (() => {
+  const m = /^(\d+)x(\d+)$/.exec(process.env.QV_VIEWPORT ?? '');
+  return SCREENSHOT_DIR && m ? { width: Number(m[1]), height: Number(m[2]) } : null;
+})();
 const SCHEME = 'app';
 const HOST = 'quantiverse';
 export const REPO_URL = 'https://github.com/DeanTerrizzi/Quantiverse';
@@ -182,7 +187,7 @@ const windowStateFile = () => path.join(app.getPath('userData'), 'window-state.j
 
 function loadWindowState(): WindowState {
   const fallback: WindowState = { width: 1380, height: 880 };
-  if (SCREENSHOT_DIR) return { width: 1440, height: 900 };
+  if (SCREENSHOT_DIR) return VIEWPORT ?? { width: 1440, height: 900 };
   try {
     const s = JSON.parse(fs.readFileSync(windowStateFile(), 'utf8')) as WindowState;
     if (typeof s.width !== 'number' || typeof s.height !== 'number') return fallback;
@@ -231,8 +236,8 @@ function createWindow() {
     y: state.y,
     width: state.width,
     height: state.height,
-    minWidth: 1024,
-    minHeight: 680,
+    minWidth: VIEWPORT ? VIEWPORT.width : 1024,
+    minHeight: VIEWPORT ? VIEWPORT.height : 680,
     show: false,
     title: 'Quantiverse',
     backgroundColor: '#0c0a1d',

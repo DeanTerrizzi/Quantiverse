@@ -30,13 +30,13 @@ export function LabPage() {
       <Link to="/labs" className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> All labs
       </Link>
-      <div className="mb-6 flex flex-wrap items-center gap-4">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30">
-          <Icon name={lab.icon} className="h-7 w-7" />
+      <div className="mb-6 flex items-start gap-3 sm:items-center sm:gap-4">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-violet-500/30 sm:h-14 sm:w-14">
+          <Icon name={lab.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{lab.title}</h1>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">{lab.title}</h1>
             <Badge tone={lab.level === 'Beginner' ? 'good' : lab.level === 'Intermediate' ? 'info' : 'warn'}>{lab.level}</Badge>
           </div>
           <div className="mt-1 text-muted">
@@ -45,7 +45,7 @@ export function LabPage() {
         </div>
       </div>
 
-      <div className="card p-6">
+      <div className="card p-4 sm:p-6">
         <LabRenderer id={lab.id} />
       </div>
 

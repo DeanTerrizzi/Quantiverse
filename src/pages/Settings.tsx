@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { Download, FolderOpen, Monitor, Moon, RefreshCw, Sun, Trash2, Upload } from 'lucide-react';
 import { Button, Card, Modal, PageHeader, Segmented, SectionTitle, Toggle } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
-import { appInfo, checkForUpdates, isElectron, openExternal, REPO_URL, showDataFolder } from '@/lib/platform';
+import { appInfo, checkForUpdates, isElectron, isMobileApp, openExternal, REPO_URL, showDataFolder } from '@/lib/platform';
+import { shareTextFile } from '@/lib/native';
 import { useProgress, type Role } from '@/store/progress';
 import { useUI } from '@/store/ui';
 
@@ -22,12 +23,19 @@ export function Settings() {
   const [checking, setChecking] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const doExport = () => {
+  const doExport = async () => {
+    const fileName = `quantiverse-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    if (isMobileApp) {
+      // Phones block download links: hand the file to the system share sheet instead.
+      const ok = await shareTextFile(fileName, exportData(), 'Quantiverse progress backup');
+      if (!ok) pushToast({ kind: 'error', title: 'Export failed', body: 'The backup could not be shared.' });
+      return;
+    }
     const blob = new Blob([exportData()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `quantiverse-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = fileName;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     pushToast({ kind: 'info', title: 'Progress exported', body: 'Keep the file somewhere safe.' });
@@ -109,9 +117,9 @@ export function Settings() {
 
         <Card className="p-6">
           <SectionTitle>Your data</SectionTitle>
-          <p className="mb-4 text-sm text-muted">Your progress is stored locally on this computer — no account, no tracking. Export a backup to move it to another machine.</p>
+          <p className="mb-4 text-sm text-muted">Your progress is stored locally on this {isMobileApp ? 'device' : 'computer'} — no account, no tracking. Export a backup to move it to another device.</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={doExport}>
+            <Button variant="secondary" onClick={() => void doExport()}>
               <Download className="h-4 w-4" /> Export progress
             </Button>
             <Button variant="secondary" onClick={() => fileRef.current?.click()}>
@@ -164,7 +172,7 @@ export function Settings() {
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)}>
         <div className="font-display text-xl font-bold text-ink">Reset all progress?</div>
-        <p className="mt-2 text-sm text-muted">This permanently deletes your XP, lessons, achievements and settings on this computer. Consider exporting a backup first.</p>
+        <p className="mt-2 text-sm text-muted">This permanently deletes your XP, lessons, achievements and settings on this {isMobileApp ? 'device' : 'computer'}. Consider exporting a backup first.</p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setConfirmReset(false)}>
             Cancel

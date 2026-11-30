@@ -140,7 +140,9 @@ export function PythonSandbox(props: WidgetProps) {
             <Square className="h-4 w-4" /> Stop
           </Button>
         )}
-        <span className="text-xs text-faint">⌘/Ctrl + Enter runs. NumPy, pandas and matplotlib (plots appear below) load on demand.</span>
+        <span className="text-xs text-faint">
+          <span className="keyboard-hint">⌘/Ctrl + Enter runs. </span>NumPy, pandas and matplotlib (plots appear below) load on demand.
+        </span>
       </div>
       <OutputConsole output={output} result={result} running={running} />
     </div>

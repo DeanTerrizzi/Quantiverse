@@ -13,6 +13,7 @@
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-pulse-ring: pulse-ring 2s ease-out infinite;
   --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-fade: fade 0.2s ease-out both;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -33,6 +34,10 @@
   @keyframes pulse-ring {
     0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--qv-brand) 55%, transparent); }
     100% { box-shadow: 0 0 0 14px transparent; }
+  }
+  @keyframes fade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
   }
   @keyframes wiggle {
     0%, 100% { transform: translateX(0); }
@@ -187,6 +192,21 @@ body::before {
 #root {
   position: relative;
   z-index: 1;
+  /* Landscape notches and rounded corners on phones (0 everywhere else). */
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+
+/* Native apps: no text selection on chrome, no rubber-band bounce on the page itself. */
+.native body {
+  overscroll-behavior: none;
+}
+.native nav,
+.native header,
+.native button {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 ::selection {
@@ -211,13 +231,49 @@ body::before {
   background: transparent;
 }
 
-:focus-visible {
-  outline: 2px solid var(--qv-brand);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--qv-brand);
+    outline-offset: 2px;
+  }
 }
 
 .drag {
   -webkit-app-region: drag;
+}
+
+/*
+ * Grid containers without explicit columns get one shrinkable column. Otherwise an implicit
+ * "auto" column grows to fit its widest unbreakable content (a long truncated line, a code block),
+ * pushing whole pages wider than a phone screen. Utilities such as grid-cols-2 still win.
+ */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------ Touch devices ------------------------------ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard-only hints ("press Space", "⌘/Ctrl + Enter") are noise on touch screens. */
+@media (pointer: coarse) {
+  .keyboard-hint {
+    display: none !important;
+  }
+}
+
+/* iOS zooms into any focused field smaller than 16px; keep fields at 16px on touch screens. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 .no-drag {
   -webkit-app-region: no-drag;
