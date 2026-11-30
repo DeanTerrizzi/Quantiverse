@@ -2,8 +2,12 @@ import CodeMirror from '@uiw/react-codemirror';
 import { cpp as cppLang } from '@codemirror/lang-cpp';
 import { python as pythonLang } from '@codemirror/lang-python';
 import { EditorView, keymap } from '@codemirror/view';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '@/lib/theme';
+import { CodeKeyBar } from './CodeKeyBar';
+
+/** Touch screens get a row of code keys above the on-screen keyboard. */
+const isTouch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
 
 const baseTheme = EditorView.theme({
   '&': { backgroundColor: 'var(--qv-code-bg)' },
@@ -36,11 +40,15 @@ export function CodeEditor({
   useEffect(() => {
     runRef.current = onRun;
   }, [onRun]);
+  const [view, setView] = useState<EditorView | null>(null);
+  const [focused, setFocused] = useState(false);
   const extensions = useMemo(
     () => [
       language === 'cpp' ? cppLang() : pythonLang(),
       baseTheme,
       EditorView.lineWrapping,
+      // Keep the cursor clear of the code-key row when the editor scrolls it into view.
+      ...(isTouch ? [EditorView.scrollMargins.of(() => ({ bottom: 64 }))] : []),
       keymap.of([
         {
           key: 'Mod-Enter',
@@ -54,10 +62,11 @@ export function CodeEditor({
     [language],
   );
   return (
-    <div className="overflow-hidden rounded-2xl border border-line">
+    <div className="overflow-hidden rounded-2xl border border-line" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       <CodeMirror
         value={value}
         onChange={onChange}
+        onCreateEditor={setView}
         extensions={extensions}
         theme={theme === 'dark' ? 'dark' : 'light'}
         readOnly={readOnly}
@@ -66,6 +75,7 @@ export function CodeEditor({
         maxHeight={maxHeight}
         basicSetup={{ foldGutter: false, highlightActiveLineGutter: true, autocompletion: true, tabSize: 4 }}
       />
+      {isTouch && focused && !readOnly && view && <CodeKeyBar view={view} language={language} />}
     </div>
   );
 }

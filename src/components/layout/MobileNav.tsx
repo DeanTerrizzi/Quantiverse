@@ -60,16 +60,36 @@ const MORE: { to: string; label: string; icon: LucideIcon; blurb: string }[] = [
 ];
 
 /** Bottom tab bar on phones and portrait tablets. */
+/** True while a text field or code editor has focus, i.e. while the on-screen keyboard is likely up. */
+function useTyping(): boolean {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (!window.matchMedia?.('(pointer: coarse)').matches) return;
+    const editable = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes((el as HTMLInputElement).type)));
+    const onIn = (e: FocusEvent) => setTyping(editable(e.target));
+    // Focus moves after focusout fires, so check the new active element on the next tick.
+    const onOut = () => window.setTimeout(() => setTyping(editable(document.activeElement)), 0);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  return typing;
+}
+
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const moreActive = MORE.some((m) => location.pathname.startsWith(m.to));
+  const typing = useTyping();
 
   useEffect(() => setMoreOpen(false), [location.pathname]);
 
   return (
     <>
-      <nav className="relative z-30 grid grid-cols-5 border-t border-line bg-bg-soft/90 backdrop-blur-xl lg:hidden" style={{ paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom))' }} aria-label="Main">
+      <nav className={cn('relative z-30 grid-cols-5 border-t border-line bg-bg-soft/90 backdrop-blur-xl lg:hidden', typing ? 'hidden' : 'grid')} style={{ paddingBottom: 'var(--safe-area-inset-bottom, env(safe-area-inset-bottom))' }} aria-label="Main">
         {TABS.map(({ to, label, icon: IconCmp, end }) => (
           <NavLink
             key={to}

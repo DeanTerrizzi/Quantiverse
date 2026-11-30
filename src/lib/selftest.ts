@@ -19,4 +19,28 @@ export async function runSelfTest(): Promise<void> {
   } catch (e) {
     console.info(`[quantiverse] cpp failed: ${String(e)}`);
   }
+  await openCodeEditor();
+}
+
+/**
+ * Opens the Python sandbox with its editor centred on screen, so the Android script can tap the middle
+ * of the screen to bring up the real on-screen keyboard and check the row of code keys.
+ */
+async function openCodeEditor(): Promise<void> {
+  const { useProgress } = await import('@/store/progress');
+  if (!useProgress.getState().profile.onboarded) {
+    useProgress.getState().completeOnboarding({ name: 'Test', avatar: '🧑‍🚀', experience: 'some', role: 'developer', dailyGoal: 50 });
+  }
+  window.location.hash = '#/labs/python-sandbox';
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    const editor = document.querySelector('.cm-editor');
+    if (!editor) continue;
+    editor.scrollIntoView({ block: 'center' });
+    await new Promise((r) => setTimeout(r, 800));
+    const r = editor.getBoundingClientRect();
+    console.info(`[quantiverse] editor ready ${Math.round(r.top)}-${Math.round(r.bottom)} of ${window.innerHeight}`);
+    return;
+  }
+  console.info('[quantiverse] editor not found');
 }

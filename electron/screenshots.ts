@@ -45,6 +45,20 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
     }
   });
   await sleep(1500);
+  // QV_TOUCH=1 emulates a touch screen (pointer: coarse), for checking phone-only UI such as the code keys.
+  if (process.env.QV_TOUCH === '1') {
+    try {
+      win.webContents.debugger.attach('1.3');
+      await win.webContents.debugger.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await win.webContents.debugger.sendCommand('Emulation.setEmitTouchEventsForMouse', { enabled: true, configuration: 'mobile' });
+      // The tour window usually isn't the focused app; emulate focus so focus events fire.
+      await win.webContents.debugger.sendCommand('Emulation.setFocusEmulationEnabled', { enabled: true });
+      win.webContents.reload();
+      await sleep(2500);
+    } catch (err) {
+      console.error('touch emulation failed:', err);
+    }
+  }
   for (const shot of shots) {
     try {
       const theme = shot.theme ?? 'dark';
