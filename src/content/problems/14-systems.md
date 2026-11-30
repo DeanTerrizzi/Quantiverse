@@ -298,3 +298,66 @@ Store prices and quantities in vectors of size `window`. The slot for trade numb
 --- solution
 A ring buffer plus running sums gives $O(1)$ updates and no allocation after construction: exactly the shape of the rolling statistics in market-data and execution systems. Over very long runs, periodically recompute the sums from the buffer to stop floating-point drift.
 :::
+
+:::problem
+id: sys-varint-bytes
+title: How Many Varint Bytes?
+difficulty: 1
+tags: encoding, compression, storage
+answer: 2
+tolerance: 0
+added: 0.5.0
+--- prompt
+A price delta of $-70$ ticks is zigzag-encoded ($z = -2d - 1$ for negative $d$) and written as a varint (7 bits per byte). How many bytes does it take?
+--- hint
+Zigzag first, then count 7-bit groups.
+--- solution
+$z = 139$, which needs 8 bits. One varint byte carries 7, so it takes **2 bytes**. Deltas within $\pm 63$ fit in one byte, which is why tick-by-tick prices compress so well.
+:::
+
+:::problem
+id: sys-dollar-bars
+title: Dollar Bars per Day
+difficulty: 1
+tags: bars, market data
+answer: 80
+tolerance: 0
+added: 0.5.0
+--- prompt
+A stock trades \$3.2 billion a day. You build dollar bars with a threshold of \$40 million. How many bars per day do you get on average?
+--- solution
+$3.2\text{bn} / 40\text{m} = 80$ bars. If the price doubled with the same *share* volume, dollar volume would double and so would the bar count. Recalibrate thresholds from a trailing estimate of dollar volume.
+:::
+
+:::problem
+id: sys-tick-imbalance
+title: Tick-Rule Imbalance
+difficulty: 2
+tags: microstructure, bars, tick rule
+answer: 3
+tolerance: 0
+added: 0.5.0
+--- prompt
+Trades print at 10.00, 10.01, 10.01, 10.00, 10.00, 10.02, 10.03, 10.03. Sign each trade after the first with the **tick rule** (+1 for an uptick, −1 for a downtick, and the previous sign when the price is unchanged). What is the cumulative signed imbalance $\sum b_t$ over those seven trades?
+--- hint
+Unchanged prices inherit the sign of the previous trade.
+--- solution
+Signs: +1, +1 (unchanged), −1, −1 (unchanged), +1, +1, +1 (unchanged). The sum is **3**. Tick imbalance bars close when this running sum exceeds its expected size.
+:::
+
+:::problem
+id: sys-asof-join
+title: Joining Trades to Quotes
+difficulty: 2
+tags: joins, algorithms, time series
+added: 0.5.0
+--- prompt
+You need the prevailing quote for each of 50 million trades from a table of 2 billion quotes, both sorted by time. Which approach is best?
+--- choices
++ A two-pointer as-of merge: walk both tables once, linear in their combined size
+- For each trade, scan the quotes from the start
+- A hash join on the timestamp column
+- Sort both tables again by price, then join
+--- solution
+Both inputs are already sorted, so one linear pass assigns every trade its latest earlier quote. A hash join can't do "latest at or before" matches, and rescanning is quadratic. kdb+'s `aj`, pandas' `merge_asof` and DuckDB's `ASOF JOIN` all exploit sortedness the same way.
+:::

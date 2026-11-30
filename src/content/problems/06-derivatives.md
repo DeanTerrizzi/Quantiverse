@@ -175,3 +175,92 @@ A cash-or-nothing call pays \$100 if the stock ends above the strike in one year
 --- solution
 $100\,e^{-rT}N(d_2) = 100 \times e^{-0.03} \times 0.62 \approx 60.17$.
 :::
+
+:::problem
+id: der-normal-vol
+title: Black Vol to Normal Vol
+difficulty: 1
+tags: rates, volatility, bachelier
+answer: 80
+tolerance: 2
+added: 0.5.0
+--- prompt
+A swaption has a Black (lognormal) volatility of 25% and the forward swap rate is 3.2%. Roughly what is its normal volatility, in basis points per year?
+--- solution
+Near the money $\sigma_N \approx \sigma_B F = 0.25 \times 3.2\% = 0.8\%$: about **80bp**.
+:::
+
+:::problem
+id: der-straddle
+title: Pricing a Swaption Straddle
+difficulty: 2
+tags: rates, swaptions, bachelier
+answer: 2*4.6*0.009*sqrt(2)/sqrt(2*pi)*100
+tolerance: 0.02
+added: 0.5.0
+--- prompt
+An at-the-money 2-year expiry swaption straddle has an underlying annuity of 4.6 and a normal volatility of 90bp. What does it cost, as a percentage of notional? (2 decimals)
+--- hint
+Each leg is worth $A\,\sigma_N\sqrt T/\sqrt{2\pi}$ at the money.
+--- solution
+$2 \times 4.6 \times 0.009 \times \sqrt2 / \sqrt{2\pi} \approx$ **4.67%** of notional. The price is linear in volatility, which is why straddles are the cleanest way to trade it.
+:::
+
+:::problem
+id: der-swaption-parity
+title: Payer Minus Receiver
+difficulty: 2
+tags: rates, swaptions, parity
+answer: -84
+tolerance: 0.5
+added: 0.5.0
+--- prompt
+A payer and a receiver swaption have the same strike of 4%, expiry and underlying swap. The forward swap rate is 3.8% and the annuity is 4.2. What is the payer price minus the receiver price, in basis points of notional?
+--- solution
+Parity gives $A(S - K) = 4.2 \times (-0.002) = -0.0084$, or **−84bp**: the payer is cheaper because the forward rate is below its strike.
+:::
+
+:::problem
+id: der-sofr-caplet-expiry
+title: The Effective Expiry of a SOFR Caplet
+difficulty: 3
+tags: rates, caps, SOFR
+answer: 1 + 0.25/3
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+A caplet on compounded SOFR accrues from year 1.00 to year 1.25 and pays at year 1.25. With a volatility that fades linearly to zero through the accrual period, the effective variance is $\sigma^2(T_s + (T_e - T_s)/3)$. What effective expiry, in years, should go into the Bachelier formula? (3 decimals)
+--- solution
+$1 + 0.25/3 \approx$ **1.083** years: the rate keeps moving during the accrual period, unlike a LIBOR fixing at its start.
+:::
+
+:::problem
+id: der-futures-convexity
+title: Futures Convexity Adjustment
+difficulty: 3
+tags: rates, futures, convexity
+answer: 4.875
+tolerance: 0.05
+added: 0.5.0
+--- prompt
+Using the approximation $\text{forward} \approx \text{futures} - \tfrac12\sigma^2T_1T_2$ with a short-rate normal volatility of 100bp a year, how many basis points lower than the futures rate is the forward rate for a contract covering years 3 to 3.25?
+--- solution
+$\tfrac12 \times 0.01^2 \times 3 \times 3.25 = 0.0004875$: about **4.9bp**. The adjustment grows roughly with the square of maturity.
+:::
+
+:::problem
+id: der-bermudan-bound
+title: Bounds on a Bermudan
+difficulty: 2
+tags: rates, bermudan swaptions
+added: 0.5.0
+--- prompt
+A Bermudan payer swaption can be exercised annually from year 2 to year 9 into a swap ending at year 10. Which statement is always true?
+--- choices
++ It is worth at least the most valuable of the co-terminal European swaptions (2y into 8y, 3y into 7y, …)
+- It is worth exactly the sum of the co-terminal European swaptions
+- It is worth less than the 2y into 8y European swaption
+- It is worth the same as a 10-year swap
+--- solution
+Holding the Bermudan, you could commit today to exercising only on one date, so its value is at least that of each European it contains. The extra value is the switch option, which depends on the model.
+:::

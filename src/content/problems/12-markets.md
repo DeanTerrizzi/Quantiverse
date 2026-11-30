@@ -196,3 +196,76 @@ Which of these FX relationships is enforced by **arbitrage**, apart from small f
 --- solution
 Covered interest parity can be locked in with a spot trade, two deposits and a forward, so deviations are arbitrage (limited only by balance-sheet costs, the cross-currency basis). Uncovered interest parity and PPP are statements about *expected* or long-run movements, and the data reject UIP, which is why the carry trade earns a premium.
 :::
+
+:::problem
+id: mkt-cds-upfront
+title: Upfront on a High-Yield CDS
+difficulty: 2
+tags: credit, CDS
+answer: -4.92
+tolerance: 0.02
+added: 0.5.0
+--- prompt
+A high-yield name's 5-year CDS has a par spread of 380bp and trades with the standard 500bp coupon. Its RPV01 is 4.1. What upfront does the protection **buyer** pay, as a percentage of notional? (Negative means the buyer receives.)
+--- solution
+$(0.038 - 0.05) \times 4.1 = -0.0492$: the buyer **receives 4.92%** upfront, because the coupon it will pay is above the fair spread.
+:::
+
+:::problem
+id: mkt-credit-triangle-survival
+title: From Spread to Survival
+difficulty: 2
+tags: credit, hazard rates
+answer: exp(-0.25)
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+A 5-year CDS trades at 300bp with an assumed recovery of 40%. Using the credit triangle and a flat hazard rate, what is the risk-neutral probability of surviving 5 years? (3 decimals)
+--- solution
+$\lambda \approx 0.03/0.6 = 5\%$, so $Q(5) = e^{-0.25} \approx$ **0.779**.
+:::
+
+:::problem
+id: mkt-xccy-forward
+title: An FX Forward from Two Curves
+difficulty: 2
+tags: FX, cross-currency, forwards
+answer: 1.08*0.93/0.88
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+Spot EUR/USD is 1.08 (dollars per euro). The 3-year discount factors are 0.88 for USD and 0.93 for euro cash flows collateralised in dollars. What is the 3-year forward? (3 decimals)
+--- solution
+$F = 1.08 \times 0.93 / 0.88 \approx$ **1.141**. The currency with lower interest rates (here the euro) trades at a forward premium.
+:::
+
+:::problem
+id: mkt-xccy-basis
+title: The Cross-Currency Basis
+difficulty: 2
+tags: FX, cross-currency, funding
+added: 0.5.0
+--- prompt
+Why has the EUR/USD cross-currency basis stayed persistently negative since 2008, instead of being arbitraged away?
+--- choices
++ Exploiting it uses bank balance sheet, which regulation made costly, while demand for synthetic dollar funding stays high
+- Covered interest parity never held, even before 2008
+- The basis is negative only because of FX transaction costs
+- Central banks set the basis directly
+--- solution
+The arbitrage requires borrowing and lending on balance sheet. With leverage and capital constraints, especially binding at quarter-ends, banks charge for it, and the gap persists (Du, Tepper and Verdelhan, 2018).
+:::
+
+:::problem
+id: mkt-sofr-futures
+title: Reading a SOFR Futures Price
+difficulty: 1
+tags: rates, futures, SOFR
+answer: 3.875
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+A 3-month SOFR futures contract trades at 96.125. What compounded SOFR rate, in percent, does that imply for its reference quarter (before any convexity adjustment)?
+--- solution
+Price = 100 − rate, so the rate is $100 - 96.125 = $ **3.875%**.
+:::

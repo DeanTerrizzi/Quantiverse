@@ -74,6 +74,7 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
       { id: 'er-numerics', title: 'Numerical Engines', description: 'Monte Carlo, tree and calibration engines, built to be fast and testable, plus how to verify numerical code.', icon: 'Calculator' },
       { id: 'er-performance', title: 'Performance Engineering', description: 'Caches, pipelines, SIMD, multicore and lock-free concurrency: the hardware behind low latency.', icon: 'Gauge' },
       { id: 'er-systems', title: 'Trading Systems Engineering', description: 'Trading-system architecture, backtest engines, going live and running models in production.', icon: 'Server' },
+      { id: 'er-data', title: 'Research Data Engineering', description: 'Cleaning market data, sampling bars from ticks and storing billions of rows so research can trust them.', icon: 'Database' },
     ],
   },
   {
@@ -95,8 +96,10 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
       { id: 'ds-stochastic-calculus', title: 'Stochastic Calculus', description: 'Itô integrals, Itô’s lemma, SDEs, Girsanov and Feynman–Kac.', icon: 'Infinity' },
       { id: 'ds-derivatives', title: 'Advanced Derivatives Pricing', description: 'Exotics, American options, PDE methods and the volatility surface.', icon: 'Atom' },
       { id: 'ds-rates-credit', title: 'Fixed Income, Rates & Credit', description: 'Yield curves, short-rate models, HJM and credit risk.', icon: 'Landmark' },
+      { id: 'ds-rates-code', title: 'Rates & Credit in Code', description: 'Build a SOFR curve, price caps and swaptions with normal vols, Bermudans by Monte Carlo, CDS and cross-currency swaps.', icon: 'ChartSpline' },
       { id: 'ds-microstructure', title: 'Market Microstructure & Execution', description: 'Order books, informed trading, market making and optimal execution.', icon: 'ChartCandlestick' },
       { id: 'ds-machine-learning', title: 'Machine Learning for Finance', description: 'Learning from noisy, non-stationary data — without fooling yourself.', icon: 'Brain' },
+      { id: 'ds-financial-ml', title: 'Financial ML, Hands-On', description: 'Fractional differentiation, sample weights, purged and combinatorial cross-validation, feature importance and bet sizing, in code.', icon: 'FlaskConical' },
       { id: 'ds-research', title: 'Portfolio Construction & Research Rigor', description: 'Shrinkage, risk parity, the statistics of overfitting and production research.', icon: 'Microscope' },
     ],
   },
@@ -152,7 +155,7 @@ export const ROLE_FOCUS: Record<string, { label: string; blurb: string; modules:
   researcher: {
     label: 'Quant Researcher',
     blurb: 'Statistics, time series, machine learning and research rigor are your bread and butter.',
-    modules: ['lp-statistics', 'or-time-series', 'or-portfolio', 'ds-machine-learning', 'ds-research'],
+    modules: ['lp-statistics', 'or-time-series', 'or-portfolio', 'ds-machine-learning', 'ds-financial-ml', 'ds-research'],
     topics: ['statistics', 'probability', 'coding'],
   },
   trader: {
@@ -164,13 +167,13 @@ export const ROLE_FOCUS: Record<string, { label: string; blurb: string; modules:
   developer: {
     label: 'Quant Developer',
     blurb: 'Modern C++, numerical engines, performance engineering and solid systems design set great quant devs apart.',
-    modules: ['lp-engineering', 'er-cpp', 'er-numerics', 'er-performance', 'er-systems', 'ds-microstructure'],
+    modules: ['lp-engineering', 'er-cpp', 'er-numerics', 'er-performance', 'er-systems', 'er-data', 'ds-microstructure'],
     topics: ['systems', 'algorithms', 'coding', 'math'],
   },
   risk: {
     label: 'Risk & Model Validation',
     blurb: 'Derivatives pricing, risk measures, rates and credit models are core to risk quant work.',
-    modules: ['lp-money', 'or-black-scholes', 'or-simulation-risk', 'ds-rates-credit', 'ds-stochastic-calculus'],
+    modules: ['lp-money', 'or-black-scholes', 'or-simulation-risk', 'ds-rates-credit', 'ds-rates-code', 'ds-stochastic-calculus'],
     topics: ['derivatives', 'portfolio-risk', 'stochastic'],
   },
   curious: {

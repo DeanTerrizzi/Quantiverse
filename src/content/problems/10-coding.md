@@ -809,3 +809,106 @@ Start from 0 and, for each coefficient, multiply the running result by `x` and a
 --- solution
 Horner's rule needs $n$ multiplications for degree $n$ and is numerically stable. Rational approximations to the normal CDF and its inverse (such as Acklam's) are evaluated exactly this way.
 :::
+
+:::problem
+id: code-time-bars
+title: OHLCV Time Bars
+difficulty: 2
+tags: python, bars, market data
+added: 0.5.0
+--- prompt
+Write `time_bars(trades, seconds)`. `trades` is a list of `(t, price, size)` sorted by time `t` (in seconds). Group trades into bars by `int(t // seconds)` and return one tuple per **non-empty** bar, in order: `(bar_start, open, high, low, close, volume)`, where `bar_start = bucket * seconds`.
+--- starter
+def time_bars(trades, seconds):
+    return []
+--- reference
+def time_bars(trades, seconds):
+    bars = []
+    for t, price, size in trades:
+        start = int(t // seconds) * seconds
+        if bars and bars[-1][0] == start:
+            s, o, h, l, c, v = bars[-1]
+            bars[-1] = (s, o, max(h, price), min(l, price), price, v + size)
+        else:
+            bars.append((start, price, price, price, price, size))
+    return bars
+--- tests
+trades = [(0.5, 10.0, 100), (12.0, 10.2, 50), (59.9, 9.9, 10), (61.0, 10.1, 5), (185.0, 10.4, 7)]
+assert time_bars(trades, 60) == [(0, 10.0, 10.2, 9.9, 9.9, 160), (60, 10.1, 10.1, 10.1, 10.1, 5), (180, 10.4, 10.4, 10.4, 10.4, 7)], "three non-empty one-minute bars"
+assert time_bars([], 60) == [], "no trades, no bars"
+assert time_bars([(5.0, 1.0, 1), (6.0, 2.0, 1)], 1) == [(5, 1.0, 1.0, 1.0, 1.0, 1), (6, 2.0, 2.0, 2.0, 2.0, 1)], "one-second bars"
+--- hint
+Compute each trade's bucket start. If it matches the last bar's start, update high, low, close and volume; otherwise open a new bar.
+--- solution
+A single pass with constant work per trade, the same shape as a streaming bar builder. Empty intervals produce no bar, so downstream code must not assume bars are evenly spaced.
+:::
+
+:::problem
+id: code-tick-rule
+title: Sign Trades with the Tick Rule
+difficulty: 1
+tags: python, microstructure
+added: 0.5.0
+--- prompt
+Write `tick_rule(prices)` returning one sign per trade **after the first**: +1 if the price rose from the previous trade, −1 if it fell, and the previous sign if it was unchanged. If the very first change is zero, use +1.
+--- starter
+def tick_rule(prices):
+    return []
+--- reference
+def tick_rule(prices):
+    signs, last = [], 1
+    for prev, cur in zip(prices, prices[1:]):
+        if cur > prev:
+            last = 1
+        elif cur < prev:
+            last = -1
+        signs.append(last)
+    return signs
+--- tests
+assert tick_rule([10.00, 10.01, 10.01, 10.00, 10.00, 10.02]) == [1, 1, -1, -1, 1], "unchanged prices keep the previous sign"
+assert tick_rule([5, 5, 4]) == [1, -1], "a first zero change defaults to +1"
+assert tick_rule([7]) == [] and tick_rule([]) == [], "fewer than two trades: no signs"
+--- hint
+Track the last non-zero direction and append it for every trade after the first.
+--- solution
+The tick rule is a quick way to classify trades as buyer- or seller-initiated when quotes aren't available. With quotes, Lee and Ready's method compares the trade price with the prevailing midpoint first and falls back to the tick rule at the midpoint.
+:::
+
+:::problem
+id: code-survival
+title: Survival from Piecewise Hazard Rates
+difficulty: 2
+tags: python, credit
+added: 0.5.0
+--- prompt
+Write `survival(hazards, tenors, t)`. Hazard rate `hazards[k]` applies between `tenors[k-1]` (or 0 for `k = 0`) and `tenors[k]`, and the last rate continues beyond the last tenor. Return $Q(t) = \exp\left(-\int_0^t \lambda(s)\,ds\right)$.
+--- starter
+import math
+
+def survival(hazards, tenors, t):
+    return 1.0
+--- reference
+import math
+
+def survival(hazards, tenors, t):
+    total, prev = 0.0, 0.0
+    for k, (lam, end) in enumerate(zip(hazards, tenors)):
+        last = k == len(tenors) - 1
+        upper = t if last else min(t, end)
+        if upper > prev:
+            total += lam * (upper - prev)
+        prev = end
+        if t <= end:
+            break
+    return math.exp(-total)
+--- tests
+import math
+assert abs(survival([0.01, 0.03], [2, 5], 5) - math.exp(-0.11)) < 1e-12, "1% for two years, then 3% for three"
+assert abs(survival([0.01, 0.03], [2, 5], 1) - math.exp(-0.01)) < 1e-12, "inside the first interval"
+assert abs(survival([0.01, 0.03], [2, 5], 7) - math.exp(-0.17)) < 1e-12, "the last rate continues beyond the last tenor"
+assert survival([0.02], [5], 0) == 1.0, "survival at time 0 is 1"
+--- hint
+Accumulate $\lambda_k$ times the overlap of $[0, t]$ with each interval, letting the last interval run to $t$.
+--- solution
+Piecewise-constant hazards are the market standard (the ISDA CDS model uses them), so survival curves are products of exponentials, cheap to evaluate and easy to bootstrap one interval at a time.
+:::

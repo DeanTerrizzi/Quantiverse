@@ -156,3 +156,61 @@ You borrow \$20,000 at 6% per year (0.5% per month), repaid with 48 equal monthl
 --- solution
 $$C = \frac{20{,}000 \times 0.005}{1 - 1.005^{-48}} \approx 469.70.$$
 :::
+
+:::problem
+id: fm-split-adjust
+title: Two Splits Later
+difficulty: 1
+tags: corporate actions, data
+answer: 100
+tolerance: 0
+added: 0.5.0
+--- prompt
+A stock closed at \$600. Later it split 3-for-1, and later still 2-for-1. What is that \$600 close on today's back-adjusted series?
+--- solution
+Factors multiply: $600 / 3 / 2 = $ **\$100**.
+:::
+
+:::problem
+id: fm-dividend-adjust
+title: Dividend Adjustment
+difficulty: 2
+tags: corporate actions, total return
+answer: 39.4
+tolerance: 0.01
+added: 0.5.0
+--- prompt
+A stock closes at \$50 the day before going ex-dividend for \$0.75. A month earlier it closed at \$40. What is that earlier close on a dividend-adjusted (total return) series?
+--- solution
+The factor is $1 - 0.75/50 = 0.985$, so $40 \times 0.985 = $ **\$39.40**. Returns computed from the adjusted series include the dividend.
+:::
+
+:::problem
+id: fm-bootstrap-df
+title: Bootstrap a Discount Factor
+difficulty: 2
+tags: yield curve, bootstrapping, swaps
+answer: (1 - 0.045/1.04)/1.045
+tolerance: 0.0001
+added: 0.5.0
+--- prompt
+Annual-pay par swap rates are 4% for 1 year and 4.5% for 2 years (year fractions of 1). What is the 2-year discount factor $P(0, 2)$? (4 decimals)
+--- hint
+$P_1 = 1/1.04$, then solve $0.045(P_1 + P_2) = 1 - P_2$.
+--- solution
+$P_2 = (1 - 0.045P_1)/1.045 = $ **0.9155**.
+:::
+
+:::problem
+id: fm-piecewise-survival
+title: Survival with Changing Hazard Rates
+difficulty: 2
+tags: credit, hazard rates
+answer: exp(-0.11)
+tolerance: 0.0005
+added: 0.5.0
+--- prompt
+A credit's hazard rate is 1% a year for the first two years and 3% a year from year 2 to year 5. What is the probability it survives five years? (4 decimals)
+--- solution
+$Q(5) = e^{-(0.01 \times 2 + 0.03 \times 3)} = e^{-0.11} \approx$ **0.8958**.
+:::

@@ -20,6 +20,9 @@ const learning: Loader = () => import('./labs/learning');
 const markets: Loader = () => import('./labs/markets');
 const cppLabs: Loader = () => import('./labs/cpp');
 const hardware: Loader = () => import('./labs/hardware');
+const dataLabs: Loader = () => import('./labs/data');
+const financeMl: Loader = () => import('./labs/financeml');
+const curves: Loader = () => import('./labs/curves');
 
 function from(loader: Loader, name: string): LazyExoticComponent<ComponentType<WidgetProps>> {
   return lazy(async () => {
@@ -52,10 +55,14 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   'order-book': from(trading, 'OrderBook'),
   'market-making': from(trading, 'MarketMakingSim'),
   execution: from(trading, 'Execution'),
+  'price-bars': from(dataLabs, 'PriceBars'),
   overfitting: from(research, 'Overfitting'),
   'bias-variance': from(research, 'BiasVariance'),
+  fracdiff: from(financeMl, 'FracDiffLab'),
+  'cv-leakage': from(financeMl, 'CvLeakage'),
   'bond-calculator': from(rates, 'BondCalculator'),
   'short-rate': from(rates, 'ShortRate'),
+  'curve-builder': from(curves, 'CurveBuilder'),
   compounding: from(rates, 'Compounding'),
   'python-sandbox': from(sandbox, 'PythonSandbox'),
   'cpp-sandbox': from(cppLabs, 'CppSandbox'),

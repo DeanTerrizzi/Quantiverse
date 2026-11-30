@@ -174,3 +174,78 @@ Fund managers' returns are ranked each year. The top-decile managers from year 1
 --- solution
 Observed performance = skill + luck. Selecting on extreme outcomes selects for good luck as well as skill. In the next period luck averages out, so performance regresses toward the mean, even if skill is persistent. The more noise relative to skill, the stronger the regression — and in fund returns, noise dominates.
 :::
+
+:::problem
+id: stat-uniqueness
+title: Uniqueness of Overlapping Labels
+difficulty: 1
+tags: machine learning, overlapping labels
+answer: 0.2
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+A new label starts at every bar and each label spans the next 5 bars. Far from the start and end of the sample, what is a label's average uniqueness?
+--- solution
+Every bar is covered by 5 labels, so each label owns $1/5$ of each of its bars: average uniqueness **0.2**. Ten thousand such rows hold roughly the information of two thousand independent ones.
+:::
+
+:::problem
+id: stat-cpcv-paths
+title: Counting CPCV Paths
+difficulty: 2
+tags: cross-validation, backtesting
+answer: 21
+tolerance: 0
+added: 0.5.0
+--- prompt
+Combinatorial purged cross-validation splits the data into $N = 8$ groups and uses $k = 3$ groups for testing in each split. How many complete backtest paths does it produce?
+--- hint
+$\varphi[N, k] = \frac{k}{N}\binom{N}{k}$.
+--- solution
+There are $\binom{8}{3} = 56$ splits, each testing 3 groups: 168 group-tests spread evenly over 8 groups, so each group is tested 21 times. That gives $\varphi = \binom{7}{2} = $ **21** paths.
+:::
+
+:::problem
+id: stat-bet-size
+title: Bet Size from a Probability
+difficulty: 2
+tags: bet sizing, meta-labeling
+answer: 0.5467
+tolerance: 0.001
+added: 0.5.0
+--- prompt
+A meta-labeling model says the primary signal is right with probability $p = 0.8$. Using $z = (p - 0.5)/\sqrt{p(1-p)}$ and $m = 2\Phi(z) - 1$, what fraction of the maximum position should you take? (4 decimals)
+--- solution
+$z = 0.3/0.4 = 0.75$, $\Phi(0.75) \approx 0.7734$, so $m \approx$ **0.5467**: just over half the maximum size.
+:::
+
+:::problem
+id: stat-ffd-weight
+title: A Fractional Differencing Weight
+difficulty: 2
+tags: fractional differentiation, time series
+answer: -0.064
+tolerance: 0.0005
+added: 0.5.0
+--- prompt
+With $\omega_0 = 1$ and $\omega_k = -\omega_{k-1}(d - k + 1)/k$, what is $\omega_3$ for $d = 0.4$?
+--- solution
+$\omega_1 = -0.4$, $\omega_2 = 0.4 \cdot (-0.6)/2 = -0.12$, $\omega_3 = 0.12 \cdot (-1.6)/3 = $ **−0.064**. For $0 < d < 1$ every weight after the first is negative and shrinks slowly.
+:::
+
+:::problem
+id: stat-shuffled-cv
+title: Too Good to Be True
+difficulty: 2
+tags: cross-validation, leakage
+added: 0.5.0
+--- prompt
+Features are 100-day moving averages, labels are the sign of the next 20 days' return, and a new sample starts every day. Shuffled 5-fold cross-validation reports 74% accuracy. What is the most likely explanation?
+--- choices
++ Leakage: shuffled folds put near-identical neighbours (similar features, overlapping labels) of each test row into training
+- The model has found a strong signal
+- Five folds are too few
+- The moving averages are not stationary
+--- solution
+Test rows have neighbours in time in the training set with almost the same features and labels sharing most of the same returns, so the model looks the answer up. Use purged, embargoed folds without shuffling; the accuracy usually collapses toward 50%.
+:::
