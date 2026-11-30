@@ -17,15 +17,20 @@ const MIRRORED = ['quantiverse-progress'];
 const pending = new Map<string, string>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-async function prefs() {
-  return (await import('@capacitor/preferences')).Preferences;
+/**
+ * Load the Preferences plugin lazily. Returns the *module*, never the plugin itself: plugin proxies
+ * answer to every property name, including `then`, so awaiting or returning one from an async
+ * function makes JavaScript treat it as a promise and call a native method named "then".
+ */
+function preferencesModule() {
+  return import('@capacitor/preferences');
 }
 
 /** Copy mirrored keys back into localStorage when the WebView lost them. Call before the store loads. */
 export async function restoreNativeStorage(): Promise<void> {
   if (!isNativeApp) return;
   try {
-    const Preferences = await prefs();
+    const { Preferences } = await preferencesModule();
     for (const key of MIRRORED) {
       if (localStorage.getItem(key) !== null) continue;
       const { value } = await Preferences.get({ key });
@@ -42,7 +47,7 @@ async function flushMirror(): Promise<void> {
   const batch = [...pending];
   pending.clear();
   try {
-    const Preferences = await prefs();
+    const { Preferences } = await preferencesModule();
     for (const [key, value] of batch) await Preferences.set({ key, value });
   } catch {
     /* best effort: localStorage still has the data */
@@ -54,7 +59,9 @@ export function mirrorToNative(key: string, value: string | null): void {
   if (!isNativeApp || !MIRRORED.includes(key)) return;
   if (value === null) {
     pending.delete(key);
-    void prefs().then((p) => p.remove({ key })).catch(() => undefined);
+    void preferencesModule()
+      .then(({ Preferences }) => Preferences.remove({ key }))
+      .catch(() => undefined);
     return;
   }
   pending.set(key, value);

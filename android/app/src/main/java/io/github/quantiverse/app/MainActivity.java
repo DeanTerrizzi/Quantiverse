@@ -7,8 +7,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Draw behind the status and navigation bars; the web layer pads itself with the safe-area insets.
-        EdgeToEdge.enable(this);
+        // BridgeActivity switches from the launch theme to AppTheme.NoActionBar inside onCreate, so
+        // edge-to-edge must be enabled afterwards (enabling it earlier installs the launch theme's decor).
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
     }
 }

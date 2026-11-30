@@ -64,6 +64,11 @@ export function App() {
     mainRef.current?.scrollTo({ top: 0 });
   }, [location.pathname]);
 
+  // The mobile smoke tests wait for this line to confirm the app started.
+  useEffect(() => {
+    console.info('[quantiverse] ready');
+  }, []);
+
   useEffect(() => {
     const offNav = onNavigate((route) => navigate(route));
     const offCmd = onCommand((name) => {

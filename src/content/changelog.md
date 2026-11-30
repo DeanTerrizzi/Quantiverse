@@ -1,3 +1,22 @@
+## Version 0.4.0 — Pocket Universe 📱
+
+Quantiverse now runs on phones and tablets.
+
+**iOS and Android apps**
+
+- Native apps for **Android phones and tablets** (Android 7+) and **iPhone and iPad** (iOS 15+), built from the same lessons, labs, games and practice problems as the desktop app.
+- A layout designed for touch: a bottom tab bar on phones, a "More" menu, labs that put the chart first, and charts you can scrub with a finger.
+- Python runs on your phone too, and C++ exercises compile on Compiler Explorer just like on the desktop.
+- Your progress is saved on the device, protected against the system clearing web storage. Back it up or move it between devices with the share sheet in Settings.
+- The apps tell you when a new version is out.
+
+**Everywhere**
+
+- Phones and tablets get their own app icons and launch screens.
+- If the app ever fails to start, it now shows the error instead of a blank screen.
+
+---
+
 ## Version 0.3.0 — Engine Room ⚙️
 
 A new track for programmers who want to become quant developers, and real C++ in the app.
