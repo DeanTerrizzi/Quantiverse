@@ -2,46 +2,43 @@
 
 Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
 
+## Shipped in 0.2.0
+
+Generating functions and recursions; SQL, C++ and reproducible research; futures curves and roll yield; FX markets; volatility trading; event studies; jumps and Lévy processes; Fourier pricing and the Heston calibration lab; rough volatility; XVA; crypto market structure and AMMs; reinforcement learning for execution; NLP signals; sample interview transcripts and sprint plans; the Probability Gauntlet and Sequences Sprint; card and Fermi market-making modes; Developer, Risk and Sell-side mock interviews; algorithms and markets problem sets; and matplotlib plotting in Python.
+
 ## Next content drops
 
 **Launchpad**
-- Probability generating functions and recursion techniques for puzzles
-- SQL and data wrangling for researchers
-- Intro to C++ for quants (memory, performance, templates)
+- Linear algebra in code: eigen-decompositions, PCA and SVD with NumPy
+- Data wrangling with real-world messiness: corporate actions, calendars and time zones
 
 **Orbit**
-- Volatility trading strategies: straddles, dispersion and variance swaps
-- Futures term structure, carry and roll
-- Event studies and earnings-announcement research
-- FX and cross-currency basics
+- Fixed income in practice: swaps, curve building and bond risk
+- Factor investing: constructing and evaluating long–short factors
+- Options strategies desk: spreads, calendars and skew trades
 
 **Deep Space**
-- Heston calibration lab with the characteristic-function pricer
-- Rough volatility and the modern view of the volatility surface
-- Jump processes and Lévy models; Fourier (Carr–Madan / COS) pricing
-- Reinforcement learning for execution and market making
 - NLP signal pipeline lab: from documents to a backtested factor
-- XVA and counterparty credit in depth
-- Crypto market structure, perpetual futures and funding rates
+- Local–stochastic volatility and exotic pricing in practice
+- Market-making with RL vs Avellaneda–Stoikov
+- Portfolio optimisation with transaction costs and constraints
+- High-frequency econometrics: realised measures and microstructure noise
 
 **Mission Control**
-- Role-specific 30-day sprint plans
-- Annotated sample interview transcripts
-- More mock-interview packs (developer, risk, sell-side)
+- More mock-interview packs and role-specific question banks
+- Take-home assignment walkthroughs
 
 ## Practice & games
 
-- Coding-interview track with timed algorithmic challenges
-- Sequence and pattern-recognition drills (online-assessment style)
-- Probability "gauntlet" with streak scoring
-- More market-making scenarios (cards, Fermi markets, multi-player style bots)
+- Timed coding-interview track with an in-app judge
+- Multi-player style market-making bots with different strategies
+- Estimation duel: rapid Fermi questions against the clock
 
 ## App features
 
 - Downloadable content packs so new lessons can arrive without reinstalling
 - Optional progress sync between devices
 - Notes and highlights inside lessons
-- Python plotting (matplotlib) in exercises and the sandbox
 - Offline bundle of the Python runtime
 - Signed and notarized builds for macOS; signed Windows installer
 - Linux builds (AppImage)

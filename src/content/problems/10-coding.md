@@ -357,3 +357,298 @@ assert 2.5 < low_vol < 3.0, "With tiny volatility the price is close to the disc
 --- solution
 Averaging dampens volatility, so the Asian call is much cheaper than the vanilla. With near-zero volatility the average approaches $\frac{1}{12}\sum_k S_0e^{rt_k} \approx 102.7$, giving a price near $e^{-r}(102.7 - 100) \approx 2.6$ — a useful sanity check. The geometric-average Asian (closed form) makes an excellent control variate.
 :::
+
+:::problem
+id: code-vwap
+title: Volume-Weighted Average Price
+difficulty: 1
+tags: python, vwap, execution
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `vwap(trades)` where `trades` is a list of `(price, qty)` tuples. Return the volume-weighted average price, or `None` if the total quantity is zero (including an empty list).
+--- starter
+def vwap(trades):
+    pass
+
+print(vwap([(10, 100), (12, 300)]))
+--- reference
+def vwap(trades):
+    volume = sum(q for _, q in trades)
+    if volume == 0:
+        return None
+    return sum(p * q for p, q in trades) / volume
+--- tests
+assert vwap([(10, 100), (12, 300)]) == 11.5, "VWAP of 100 @ 10 and 300 @ 12 is 11.5"
+assert vwap([]) is None, "No trades: return None"
+assert vwap([(100.0, 0)]) is None, "Zero volume: return None"
+assert abs(vwap([(99.5, 10), (100.5, 30), (100.0, 60)]) - 100.1) < 1e-12, "Check a three-trade example"
+--- hint
+Total notional divided by total quantity: `sum(p * q) / sum(q)`.
+--- solution
+VWAP $= \sum p_i q_i / \sum q_i$. Guard the zero-volume case explicitly. Returning `None` (or raising) is better than silently dividing by zero or returning 0, which looks like a real price.
+:::
+
+:::problem
+id: code-sliding-max
+title: Sliding-Window Maximum
+difficulty: 2
+tags: python, deque, sliding window
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `sliding_max(prices, k)` returning the maximum of every window of `k` consecutive prices: `len(prices) - k + 1` values. Aim for $O(n)$ total time using a `collections.deque` of indices.
+--- starter
+from collections import deque
+
+def sliding_max(prices, k):
+    pass
+
+print(sliding_max([1, 3, -1, -3, 5, 3, 6, 7], 3))
+--- reference
+from collections import deque
+
+def sliding_max(prices, k):
+    dq, out = deque(), []
+    for i, p in enumerate(prices):
+        while dq and prices[dq[-1]] <= p:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            out.append(prices[dq[0]])
+    return out
+--- tests
+import random
+assert sliding_max([1, 3, -1, -3, 5, 3, 6, 7], 3) == [3, 3, 5, 5, 6, 7], "Classic example"
+assert sliding_max([4, 2, 9], 1) == [4, 2, 9], "Window of 1 returns the input"
+assert sliding_max([4, 2, 9, 1], 4) == [9], "One window covering everything"
+rng = random.Random(3)
+xs = [rng.randint(0, 1000) for _ in range(3000)]
+assert sliding_max(xs, 40) == [max(xs[i:i + 40]) for i in range(len(xs) - 39)], "Must match brute force on random data"
+--- hint
+Keep indices in the deque with *decreasing* prices. Pop from the back while the new price is at least as large, and pop from the front when the index leaves the window.
+--- solution
+The deque holds candidate maxima in decreasing order. A price smaller than a newer one can never be a window maximum again, so it is discarded. The front is always the current maximum. Every index is pushed and popped at most once, so the algorithm is $O(n)$ rather than the brute-force $O(nk)$.
+:::
+
+:::problem
+id: code-running-median
+title: Running Median With Two Heaps
+difficulty: 3
+tags: python, heaps, streaming
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `running_median(stream)` returning a list whose $i$-th entry is the median of the first $i + 1$ values. For an even count, use the average of the two middle values. Use two heaps (a max-heap for the lower half and a min-heap for the upper half) so that each update is $O(\log n)$.
+--- starter
+import heapq
+
+def running_median(stream):
+    low, high = [], []   # low is a max-heap (store negatives), high is a min-heap
+    out = []
+    for x in stream:
+        pass
+    return out
+
+print(running_median([5, 15, 1, 3]))
+--- reference
+import heapq
+
+def running_median(stream):
+    low, high = [], []
+    out = []
+    for x in stream:
+        if low and x > -low[0]:
+            heapq.heappush(high, x)
+        else:
+            heapq.heappush(low, -x)
+        if len(low) > len(high) + 1:
+            heapq.heappush(high, -heapq.heappop(low))
+        elif len(high) > len(low):
+            heapq.heappush(low, -heapq.heappop(high))
+        out.append(-low[0] if len(low) > len(high) else (-low[0] + high[0]) / 2)
+    return out
+--- tests
+import random
+from statistics import median
+assert running_median([5, 15, 1, 3]) == [5, 10, 5, 4], "Medians of prefixes of [5, 15, 1, 3]"
+assert running_median([]) == [], "Empty stream"
+rng = random.Random(1)
+xs = [rng.uniform(-100, 100) for _ in range(500)]
+got = running_median(xs)
+assert len(got) == 500, "One median per element"
+assert all(abs(g - median(xs[:i + 1])) < 1e-9 for i, g in enumerate(got)), "Must match the median of every prefix"
+--- hint
+Push into `low` (as a negative) or `high` depending on which side of the current median the value falls, then rebalance so `len(low)` is `len(high)` or `len(high) + 1`.
+--- solution
+The lower half lives in a max-heap and the upper half in a min-heap, with sizes kept within one of each other. The median is the top of the larger heap, or the average of both tops. Each insertion and rebalance costs $O(\log n)$, against $O(n)$ for re-sorting a list each time.
+:::
+
+:::problem
+id: code-top-k-symbols
+title: Most-Traded Symbols
+difficulty: 2
+tags: python, counting, sorting
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `top_k_symbols(trades, k)` where `trades` is a list of `(symbol, qty)` tuples. Return the `k` symbols with the largest total quantity, sorted by total quantity descending, with ties broken alphabetically.
+--- starter
+from collections import Counter
+
+def top_k_symbols(trades, k):
+    pass
+
+print(top_k_symbols([("AAPL", 100), ("MSFT", 50), ("AAPL", 20), ("TSLA", 90)], 2))
+--- reference
+from collections import Counter
+
+def top_k_symbols(trades, k):
+    totals = Counter()
+    for sym, qty in trades:
+        totals[sym] += qty
+    return [s for s, _ in sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))[:k]]
+--- tests
+assert top_k_symbols([("AAPL", 100), ("MSFT", 50), ("AAPL", 20), ("TSLA", 90)], 2) == ["AAPL", "TSLA"], "AAPL 120, TSLA 90, MSFT 50"
+assert top_k_symbols([("B", 5), ("A", 5), ("C", 5)], 2) == ["A", "B"], "Ties break alphabetically"
+assert top_k_symbols([("X", 1)], 3) == ["X"], "k larger than the number of symbols"
+assert top_k_symbols([], 2) == [], "No trades"
+--- hint
+Aggregate with a `Counter`, then sort the items by the key `(-total, symbol)`.
+--- solution
+Aggregate first ($O(n)$), then sort the distinct symbols by `(-volume, symbol)`. Negating the volume gives descending order while the symbol sorts ascending. For a huge number of symbols, `heapq.nsmallest(k, ..., key=...)` avoids sorting everything.
+:::
+
+:::problem
+id: code-merge-intervals
+title: Merge Trading Sessions
+difficulty: 2
+tags: python, intervals, sorting
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `merge_intervals(intervals)` that merges overlapping `[start, end]` intervals. Intervals that merely touch, such as `[1, 4]` and `[4, 5]`, also merge. Return the merged intervals sorted by start. The input may be unsorted.
+--- starter
+def merge_intervals(intervals):
+    pass
+
+print(merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]))
+--- reference
+def merge_intervals(intervals):
+    out = []
+    for s, e in sorted(intervals):
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+--- tests
+assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]], "Classic example"
+assert merge_intervals([[1, 4], [4, 5]]) == [[1, 5]], "Touching intervals merge"
+assert merge_intervals([[5, 7], [1, 2], [2, 3], [6, 10]]) == [[1, 3], [5, 10]], "Unsorted input"
+assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]], "A contained interval disappears"
+assert merge_intervals([]) == [], "Empty input"
+--- hint
+Sort by start. Walk through the intervals, extending the last merged interval whenever the next one starts at or before its end.
+--- solution
+After sorting by start, overlapping intervals are adjacent, so one pass suffices. Extend the current interval's end with `max` (to handle containment) or start a new one. Sorting dominates: $O(n \log n)$.
+:::
+
+:::problem
+id: code-max-profit-k
+title: Best Profit With k Trades
+difficulty: 3
+tags: python, dynamic programming, trading
+source: Developer interview
+added: 0.2.0
+--- prompt
+Write `max_profit(prices, k)` returning the maximum profit from at most `k` round trips (buy, then later sell), holding at most one unit at a time and never shorting. Use dynamic programming in $O(nk)$ time.
+--- starter
+def max_profit(prices, k):
+    pass
+
+print(max_profit([3, 2, 6, 5, 0, 3], 2))
+--- reference
+def max_profit(prices, k):
+    if not prices or k == 0:
+        return 0
+    buy = [-float("inf")] * (k + 1)
+    sell = [0] * (k + 1)
+    for p in prices:
+        for j in range(1, k + 1):
+            buy[j] = max(buy[j], sell[j - 1] - p)
+            sell[j] = max(sell[j], buy[j] + p)
+    return sell[k]
+--- tests
+assert max_profit([3, 2, 6, 5, 0, 3], 2) == 7, "Buy 2 sell 6, buy 0 sell 3"
+assert max_profit([2, 4, 1], 2) == 2, "Only one profitable trade exists"
+assert max_profit([1, 2, 3, 4, 5], 1) == 4, "One trade: buy at 1, sell at 5"
+assert max_profit([5, 4, 3, 2, 1], 3) == 0, "Falling prices: don't trade"
+assert max_profit([3, 3, 5, 0, 0, 3, 1, 4], 2) == 6, "Two trades: 0 to 3, then 1 to 4"
+assert max_profit([1, 5, 2, 8], 0) == 0, "Zero trades allowed"
+--- hint
+Keep `buy[j]` (best cash after the j-th purchase) and `sell[j]` (best cash after the j-th sale). For each price, update `buy[j] = max(buy[j], sell[j-1] - p)` and `sell[j] = max(sell[j], buy[j] + p)`.
+--- solution
+The state is how many trades you have used and whether you are holding. `buy[j]` is the most cash you can have while holding after your $j$-th purchase; `sell[j]` is the most after your $j$-th sale. Each price updates them in $O(k)$, so the total is $O(nk)$. With unlimited trades the answer is the sum of all positive daily moves.
+:::
+
+:::problem
+id: code-lru-cache
+title: LRU Cache
+difficulty: 2
+tags: python, data structures, caching
+source: Developer interview
+added: 0.2.0
+--- prompt
+Implement `LRUCache(capacity)` with `get(key)`, which returns the value or `None` and marks the key as recently used, and `put(key, value)`, which inserts or updates and evicts the **least recently used** key when over capacity. Both operations should be $O(1)$. `collections.OrderedDict` helps.
+--- starter
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    def get(self, key):
+        pass
+
+    def put(self, key, value):
+        pass
+--- reference
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)
+--- tests
+c = LRUCache(2)
+c.put("a", 1); c.put("b", 2)
+assert c.get("a") == 1, "get returns the stored value"
+c.put("c", 3)
+assert c.get("b") is None, "b was least recently used, so it is evicted"
+assert c.get("c") == 3, "c is present"
+c.put("a", 10)
+c.put("d", 4)
+assert c.get("c") is None, "Updating a made c the least recently used"
+assert c.get("a") == 10 and c.get("d") == 4, "a was updated, d inserted"
+assert len(c.data) == 2, "Never exceed capacity"
+--- hint
+`OrderedDict.move_to_end(key)` marks a key as most recent; `popitem(last=False)` removes the oldest.
+--- solution
+An LRU cache pairs a hash map (O(1) lookup) with a recency order (O(1) move and evict). `OrderedDict` provides both. In C++ you would combine `std::unordered_map` with a doubly linked list of keys, storing list iterators in the map.
+:::

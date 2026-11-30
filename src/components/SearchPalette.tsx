@@ -19,6 +19,8 @@ const PAGES: Item[] = [
   { kind: 'Page', title: 'Mental Math Sprint', sub: '80-in-8 style arithmetic drill', to: '/interview/mental-math', haystack: 'mental math arithmetic optiver 80 in 8 speed' },
   { kind: 'Page', title: 'Market-Making Game', sub: 'Quote bid/ask on dice', to: '/interview/market-making', haystack: 'market making game trading dice bid ask' },
   { kind: 'Page', title: 'Mock Interview', sub: 'Timed mixed problems', to: '/interview/mock', haystack: 'mock interview timed practice' },
+  { kind: 'Page', title: 'Probability Gauntlet', sub: 'Rapid-fire probability with lives and streaks', to: '/interview/gauntlet', haystack: 'probability gauntlet streak quick questions dice cards' },
+  { kind: 'Page', title: 'Sequences Sprint', sub: 'Find the next number', to: '/interview/sequences', haystack: 'sequences pattern recognition next number online assessment' },
   { kind: 'Page', title: 'Flashcards', sub: 'Spaced-repetition review', to: '/flashcards', haystack: 'flashcards review memory formulas' },
   { kind: 'Page', title: 'Settings', sub: 'Theme, sound, data', to: '/settings', haystack: 'settings theme dark light sound export import' },
   { kind: 'Page', title: 'Profile & Badges', sub: 'Stats and achievements', to: '/profile', haystack: 'profile achievements badges stats level' },

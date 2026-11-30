@@ -44,8 +44,15 @@ export function OutputConsole({ output, result, running }: { output: string; res
         {output}
         {running && <span className="text-faint">Running…</span>}
         {result && !result.ok && result.phase !== 'tests' && result.error && <span className="text-bad-ink">{`${output ? '\n' : ''}${result.error}`}</span>}
-        {!output && result?.ok && <span className="text-faint">(no output)</span>}
+        {!output && result?.ok && !result.figures?.length && <span className="text-faint">(no output)</span>}
       </pre>
+      {result?.figures && result.figures.length > 0 && (
+        <div className="grid gap-3 border-t border-line p-3 sm:grid-cols-2">
+          {result.figures.map((b64, i) => (
+            <img key={i} src={`data:image/png;base64,${b64}`} alt={`Figure ${i + 1}`} className="w-full rounded-xl bg-white" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

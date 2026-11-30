@@ -15,6 +15,9 @@ const trading: Loader = () => import('./labs/trading');
 const research: Loader = () => import('./labs/research');
 const rates: Loader = () => import('./labs/rates');
 const sandbox: Loader = () => import('./labs/sandbox');
+const volatility: Loader = () => import('./labs/volatility');
+const learning: Loader = () => import('./labs/learning');
+const markets: Loader = () => import('./labs/markets');
 
 function from(loader: Loader, name: string): LazyExoticComponent<ComponentType<WidgetProps>> {
   return lazy(async () => {
@@ -53,6 +56,11 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   'short-rate': from(rates, 'ShortRate'),
   compounding: from(rates, 'Compounding'),
   'python-sandbox': from(sandbox, 'PythonSandbox'),
+  heston: from(volatility, 'HestonLab'),
+  'rough-vol': from(volatility, 'RoughVol'),
+  'rl-execution': from(learning, 'RLExecution'),
+  'futures-curve': from(markets, 'FuturesCurve'),
+  amm: from(markets, 'AMMLab'),
 };
 
 export function WidgetLoading() {

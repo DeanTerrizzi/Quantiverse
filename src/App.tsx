@@ -26,6 +26,8 @@ const Interview = lazy(() => import('./pages/Interview').then((m) => ({ default:
 const MentalMath = lazy(() => import('./pages/MentalMath').then((m) => ({ default: m.MentalMath })));
 const MarketMakingGame = lazy(() => import('./pages/MarketMakingGame').then((m) => ({ default: m.MarketMakingGame })));
 const MockInterview = lazy(() => import('./pages/MockInterview').then((m) => ({ default: m.MockInterview })));
+const Gauntlet = lazy(() => import('./pages/Gauntlet').then((m) => ({ default: m.Gauntlet })));
+const Sequences = lazy(() => import('./pages/Sequences').then((m) => ({ default: m.Sequences })));
 const Flashcards = lazy(() => import('./pages/Flashcards').then((m) => ({ default: m.Flashcards })));
 const FlashcardReview = lazy(() => import('./pages/FlashcardReview').then((m) => ({ default: m.FlashcardReview })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
@@ -123,6 +125,8 @@ export function App() {
                 <Route path="/interview/mental-math" element={<MentalMath />} />
                 <Route path="/interview/market-making" element={<MarketMakingGame />} />
                 <Route path="/interview/mock" element={<MockInterview />} />
+                <Route path="/interview/gauntlet" element={<Gauntlet />} />
+                <Route path="/interview/sequences" element={<Sequences />} />
                 <Route path="/flashcards" element={<Flashcards />} />
                 <Route path="/flashcards/review" element={<FlashcardReview />} />
                 <Route path="/profile" element={<Profile />} />

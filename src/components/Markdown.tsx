@@ -1,4 +1,4 @@
-import { memo, useState, type ReactNode } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -6,6 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
 import { headingId } from '@/content/parser';
+import { expandDisplayMath } from '@/lib/markdown';
 import { openExternal } from '@/lib/platform';
 import { cn } from '@/lib/util';
 
@@ -80,11 +81,12 @@ const components: Components = {
   ),
 };
 
-function MarkdownInner({ children, className, small }: { children: string; className?: string; small?: boolean }) {
+function MarkdownInner({ children, className, small, inline }: { children: string; className?: string; small?: boolean; inline?: boolean }) {
+  const source = useMemo(() => (inline ? children : expandDisplayMath(children)), [children, inline]);
   return (
     <div className={cn('prose-qv', small && 'prose-sm', className)}>
       <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins as never} components={components}>
-        {children}
+        {source}
       </ReactMarkdown>
     </div>
   );
@@ -94,5 +96,9 @@ export const Markdown = memo(MarkdownInner);
 
 /** Inline markdown for short strings (choices, labels) without paragraph margins. */
 export function InlineMarkdown({ children, className }: { children: string; className?: string }) {
-  return <Markdown small className={cn('[&_p]:m-0 [&_p]:inline', className)}>{children}</Markdown>;
+  return (
+    <Markdown small inline className={cn('[&_p]:m-0 [&_p]:inline', className)}>
+      {children}
+    </Markdown>
+  );
 }

@@ -15,12 +15,23 @@ import { Random } from '@/lib/random';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 
-type Track = 'trader' | 'researcher' | 'mixed';
+type Track = 'trader' | 'researcher' | 'developer' | 'risk' | 'sellside' | 'mixed';
 const TOPICS: Record<Track, string[]> = {
-  trader: ['probability', 'expected-value', 'brainteasers', 'finance-math'],
+  trader: ['probability', 'expected-value', 'brainteasers', 'finance-math', 'markets'],
   researcher: ['probability', 'statistics', 'derivatives', 'stochastic', 'portfolio-risk'],
-  mixed: ['probability', 'expected-value', 'brainteasers', 'statistics', 'derivatives', 'finance-math', 'portfolio-risk', 'stochastic'],
+  developer: ['algorithms', 'probability', 'brainteasers'],
+  risk: ['portfolio-risk', 'statistics', 'finance-math', 'markets'],
+  sellside: ['derivatives', 'stochastic', 'finance-math', 'markets'],
+  mixed: ['probability', 'expected-value', 'brainteasers', 'statistics', 'derivatives', 'finance-math', 'portfolio-risk', 'stochastic', 'markets', 'algorithms'],
 };
+const TRACKS: { value: Track; label: string }[] = [
+  { value: 'trader', label: 'Trading' },
+  { value: 'researcher', label: 'Research' },
+  { value: 'developer', label: 'Developer' },
+  { value: 'risk', label: 'Risk' },
+  { value: 'sellside', label: 'Sell-side' },
+  { value: 'mixed', label: 'Mixed' },
+];
 
 interface Answer {
   value: string;
@@ -96,7 +107,7 @@ export function MockInterview() {
           <div className="min-w-0 flex-1 space-y-4">
             <div>
               <div className="mb-2 text-sm font-semibold text-ink-soft">Interview flavour</div>
-              <Segmented value={track} onChange={setTrack} options={[{ value: 'trader', label: 'Trading' }, { value: 'researcher', label: 'Research' }, { value: 'mixed', label: 'Mixed' }]} />
+              <Segmented value={track} onChange={setTrack} options={TRACKS} />
             </div>
             <p className="text-sm text-muted">{pool.length} problems in this pool. Answers accept fractions and expressions like 1/6 or e^-1.</p>
             <Button variant="primary" size="lg" onClick={start} disabled={pool.length < 5}>

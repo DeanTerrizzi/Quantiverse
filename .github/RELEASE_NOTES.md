@@ -1,3 +1,11 @@
+## What's new in 0.2.0: Escape Velocity 🌠
+
+- **17 new lessons**, including a new *Engineer's Toolkit* module (SQL, C++, testing and reproducibility), futures curves, FX markets, volatility trading, event studies, jumps and Lévy processes, Fourier pricing and Heston, rough volatility, XVA, crypto and DeFi, reinforcement learning, NLP signals, and three full sample interviews.
+- **5 new labs:** Heston Smile Studio (with live calibration), Rough Volatility Explorer, Q-Learning Execution Agent, Futures Curve & Roll Yield, and AMM & Impermanent Loss.
+- **New interview drills:** the Probability Gauntlet and the Sequences Sprint; dice, cards and Fermi modes in the Market-Making Game; and Developer, Risk and Sell-side mock interviews.
+- **37 new practice problems** (including the new Algorithms & CS and Markets & Products topics), **2 new flashcard decks**, and **matplotlib plotting** in Python exercises and the sandbox.
+- Display equations in every lesson now render as proper centred blocks.
+
 ## Download
 
 | Platform | File |

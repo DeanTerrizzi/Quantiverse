@@ -80,6 +80,7 @@ export interface ProgressData {
   mentalMath: { best: Record<string, number>; history: MentalMathResult[] };
   marketMaking: { games: number; wins: number; bestPnl: number | null; totalPnl: number };
   mock: { sessions: number; best: number; history: { at: string; score: number; total: number }[] };
+  drills: { gauntlet: { games: number; best: number; bestStreak: number }; sequences: { games: number; best: number } };
   streak: { current: number; best: number; lastDate: string | null };
   lastLessonId: string | null;
   lastSeenVersion: string | null;
@@ -105,6 +106,8 @@ interface Actions {
   recordMentalMath(r: Omit<MentalMathResult, 'at'>): void;
   recordMarketMaking(pnl: number): void;
   recordMock(score: number, total: number): void;
+  recordGauntlet(score: number, bestStreak: number): void;
+  recordSequences(correct: number): void;
   markVersionSeen(version: string): void;
   checkAchievements(): void;
   exportData(): string;
@@ -131,6 +134,7 @@ export function initialData(): ProgressData {
     mentalMath: { best: {}, history: [] },
     marketMaking: { games: 0, wins: 0, bestPnl: null, totalPnl: 0 },
     mock: { sessions: 0, best: 0, history: [] },
+    drills: { gauntlet: { games: 0, best: 0, bestStreak: 0 }, sequences: { games: 0, best: 0 } },
     streak: { current: 0, best: 0, lastDate: null },
     lastLessonId: null,
     lastSeenVersion: null,
@@ -327,6 +331,27 @@ export const useProgress = create<ProgressState>()(
         get().awardXp(10 + score * 8, 'Mock interview completed');
       },
 
+      recordGauntlet(score, bestStreak) {
+        const g = get().drills;
+        set({
+          drills: {
+            ...g,
+            gauntlet: { games: g.gauntlet.games + 1, best: Math.max(g.gauntlet.best, score), bestStreak: Math.max(g.gauntlet.bestStreak, bestStreak) },
+          },
+        });
+        const xp = Math.min(60, score);
+        if (xp > 0) get().awardXp(xp, 'Probability Gauntlet');
+        else get().checkAchievements();
+      },
+
+      recordSequences(correct) {
+        const g = get().drills;
+        set({ drills: { ...g, sequences: { games: g.sequences.games + 1, best: Math.max(g.sequences.best, correct) } } });
+        const xp = Math.min(40, correct * 2);
+        if (xp > 0) get().awardXp(xp, 'Sequence drill');
+        else get().checkAchievements();
+      },
+
       markVersionSeen(version) {
         set({ lastSeenVersion: version });
       },
@@ -380,6 +405,10 @@ export const useProgress = create<ProgressState>()(
           mentalMath: { ...base.mentalMath, ...p.mentalMath },
           marketMaking: { ...base.marketMaking, ...p.marketMaking },
           mock: { ...base.mock, ...p.mock },
+          drills: {
+            gauntlet: { ...base.drills.gauntlet, ...p.drills?.gauntlet },
+            sequences: { ...base.drills.sequences, ...p.drills?.sequences },
+          },
           streak: { ...base.streak, ...p.streak },
         };
       },

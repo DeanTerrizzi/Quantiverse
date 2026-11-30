@@ -1,7 +1,7 @@
 {
   "name": "quantiverse",
   "productName": "Quantiverse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Learn quantitative finance, programming and research from first principles to PhD level, with interactive lessons, labs, exercises and interview prep.",
   "main": "dist-electron/main.cjs",
   "author": "Quantiverse",

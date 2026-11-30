@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, Calculator, Mic, Puzzle, Target } from 'lucide-react';
+import { ArrowRight, Briefcase, Calculator, ListOrdered, Mic, Puzzle, Swords, Target } from 'lucide-react';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, SectionTitle } from '@/components/ui';
 import { Icon } from '@/content/icons';
@@ -11,6 +11,7 @@ export function Interview() {
   const mm = useProgress((s) => s.mentalMath);
   const mk = useProgress((s) => s.marketMaking);
   const mock = useProgress((s) => s.mock);
+  const drills = useProgress((s) => s.drills);
   const lessonsDone = useProgress((s) => s.lessons);
   const career = trackById['mission-control'];
   const puzzles = problems.filter((p) => p.topic === 'brainteasers' || p.topic === 'probability' || p.topic === 'expected-value').length;
@@ -40,6 +41,22 @@ export function Interview() {
       color: 'from-fuchsia-500 to-violet-600',
       stat: mock.sessions ? `${mock.sessions} sessions · best ${mock.best}/5` : 'Not attempted yet',
     },
+    {
+      to: '/interview/gauntlet',
+      title: 'Probability Gauntlet',
+      body: 'Rapid-fire probability and expected-value questions with three lives, a 30-second clock and a streak multiplier.',
+      icon: <Swords className="h-7 w-7" />,
+      color: 'from-rose-400 to-red-500',
+      stat: drills.gauntlet.games ? `Best ${drills.gauntlet.best} · streak ${drills.gauntlet.bestStreak}` : 'Not attempted yet',
+    },
+    {
+      to: '/interview/sequences',
+      title: 'Sequences Sprint',
+      body: 'Find the next number, two minutes on the clock — the pattern-recognition questions online assessments love.',
+      icon: <ListOrdered className="h-7 w-7" />,
+      color: 'from-emerald-400 to-teal-500',
+      stat: drills.sequences.games ? `Best ${drills.sequences.best} correct` : 'Not attempted yet',
+    },
   ];
 
   return (
@@ -50,7 +67,7 @@ export function Interview() {
         subtitle="Quant interviews test probability, mental math, trading intuition, coding and how clearly you think out loud. Train every muscle here."
         icon={<Briefcase className="h-7 w-7" />}
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {games.map((g) => (
           <Link key={g.to} to={g.to} className="card group overflow-hidden transition-all hover:-translate-y-1 hover:border-line-strong">
             <div className={cn('flex h-32 items-center justify-between bg-gradient-to-br p-6 text-white', g.color)}>

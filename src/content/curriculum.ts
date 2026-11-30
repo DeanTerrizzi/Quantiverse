@@ -10,7 +10,7 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
     title: 'Launchpad',
     level: 'Beginner',
     tagline: 'Build the foundations',
-    description: 'Probability, statistics, the math toolkit, markets and Python — everything you need before the fun really starts.',
+    description: 'Probability, statistics, the math toolkit, markets, Python and engineering basics — everything you need before the fun really starts.',
     icon: 'Rocket',
     theme: {
       gradient: 'from-emerald-400 to-teal-500',
@@ -27,6 +27,7 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
       { id: 'lp-math', title: 'The Math Toolkit', description: 'Calculus, linear algebra and optimization, taught the way quants use them.', icon: 'Sigma' },
       { id: 'lp-money', title: 'Returns, Risk & Money', description: 'Compounding, returns, volatility, Sharpe ratios and your first bond.', icon: 'Coins' },
       { id: 'lp-python', title: 'Python for Quants', description: 'NumPy, pandas and your first simulations — real code, run right here.', icon: 'Code' },
+      { id: 'lp-engineering', title: 'The Engineer’s Toolkit', description: 'SQL, C++, version control and testing — the engineering habits that make research trustworthy.', icon: 'Wrench' },
     ],
   },
   {
@@ -118,6 +119,8 @@ export const PROBLEM_TOPICS: ProblemTopic[] = [
   { id: 'portfolio-risk', title: 'Portfolio & Risk', icon: 'ChartPie', description: 'Diversification, sizing and risk measures.' },
   { id: 'estimation', title: 'Estimation (Fermi)', icon: 'Telescope', description: 'Order-of-magnitude reasoning under uncertainty.' },
   { id: 'coding', title: 'Coding Challenges', icon: 'Code', description: 'Implement quant algorithms in Python.' },
+  { id: 'algorithms', title: 'Algorithms & CS', icon: 'Cpu', description: 'Data structures, complexity and classic developer-interview questions.' },
+  { id: 'markets', title: 'Markets & Products', icon: 'Globe', description: 'FX, futures curves, volatility trading, crypto and counterparty risk.' },
 ];
 
 /** Modules emphasised for each target role (used for personalised recommendations). */
@@ -137,8 +140,8 @@ export const ROLE_FOCUS: Record<string, { label: string; blurb: string; modules:
   developer: {
     label: 'Quant Developer',
     blurb: 'Strong Python, numerical methods and microstructure knowledge set great quant devs apart.',
-    modules: ['lp-python', 'or-simulation-risk', 'ds-derivatives', 'ds-microstructure', 'ds-research'],
-    topics: ['coding', 'probability', 'finance-math'],
+    modules: ['lp-python', 'lp-engineering', 'or-simulation-risk', 'ds-microstructure', 'ds-research'],
+    topics: ['coding', 'algorithms', 'probability'],
   },
   risk: {
     label: 'Risk & Model Validation',

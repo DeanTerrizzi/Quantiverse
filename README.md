@@ -28,13 +28,13 @@ Quantiverse is a free, open-source desktop app that takes you from "what is a pr
 
 | | |
 |---|---|
-| 🚀 **84 interactive lessons** | Four tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and 400+ quiz questions. |
-| 🧪 **29 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting and more. |
-| 🎯 **112 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics, derivatives, stochastic calculus, risk and Fermi questions — with hints and full solutions — plus a daily challenge. |
-| 🐍 **Real Python, built in** | 21 coding exercises and challenges with hidden tests, plus a Python sandbox with NumPy and pandas, running locally via [Pyodide](https://pyodide.org). |
-| 🎤 **Interview prep** | An 80-in-8 **Mental Math Sprint**, a **Market-Making Game** where informed traders try to pick you off, and timed **Mock Interviews**. |
-| 🧠 **Spaced repetition** | 120 flashcards across 8 decks (formulas, Greeks, stochastic calculus, interview numbers) on a Leitner schedule. |
-| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 30 achievements and a cheerful mascot named Quasi. Light and dark themes. |
+| 🚀 **101 interactive lessons** | Four tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and 500 quiz questions. Topics run from probability and SQL to Heston, rough volatility, XVA, crypto market structure and reinforcement learning. |
+| 🧪 **34 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs and more. |
+| 🎯 **149 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics, derivatives, stochastic calculus, risk, markets, algorithms and Fermi questions — with hints and full solutions — plus a daily challenge. |
+| 🐍 **Real Python, built in** | 48 coding exercises and challenges with hidden tests, plus a Python sandbox with NumPy, pandas, SQLite and matplotlib plotting, running locally via [Pyodide](https://pyodide.org). |
+| 🎤 **Interview prep** | An 80-in-8 **Mental Math Sprint**, a **Probability Gauntlet**, a **Sequences Sprint**, a **Market-Making Game** (dice, cards and Fermi modes) where informed traders try to pick you off, and timed **Mock Interviews** in six flavours. |
+| 🧠 **Spaced repetition** | 155 flashcards across 10 decks (formulas, Greeks, stochastic calculus, markets, advanced models, interview numbers) on a Leitner schedule. |
+| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 32 achievements and a cheerful mascot named Quasi. Light and dark themes. |
 
 ### The curriculum
 

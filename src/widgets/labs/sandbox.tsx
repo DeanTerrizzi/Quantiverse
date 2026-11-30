@@ -54,6 +54,27 @@ print("\\nMonthly returns:")
 print(prices.resample("ME").last().pct_change().dropna().round(4).head(6))
 `,
   },
+  plot: {
+    label: 'Plot paths',
+    code: `import numpy as np
+import matplotlib.pyplot as plt
+
+# 20 geometric Brownian motion paths — figures appear below the output.
+rng = np.random.default_rng(1)
+days, mu, sigma = 252, 0.08, 0.25
+dt = 1 / 252
+z = rng.standard_normal((20, days))
+paths = 100 * np.exp(np.cumsum((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * z, axis=1))
+
+fig, ax = plt.subplots(figsize=(7, 3.6))
+ax.plot(np.arange(1, days + 1), paths.T, lw=1, alpha=0.7)
+ax.axhline(100, color="black", lw=1, ls="--")
+ax.set(title="Simulated stock prices", xlabel="Trading day", ylabel="Price")
+plt.show()
+
+print("Median final price:", round(float(np.median(paths[:, -1])), 2))
+`,
+  },
   bs: {
     label: 'Black–Scholes',
     code: `from math import log, sqrt, exp, erf
@@ -119,7 +140,7 @@ export function PythonSandbox(props: WidgetProps) {
             <Square className="h-4 w-4" /> Stop
           </Button>
         )}
-        <span className="text-xs text-faint">⌘/Ctrl + Enter runs. NumPy and pandas are available; other pure-Python packages load on demand.</span>
+        <span className="text-xs text-faint">⌘/Ctrl + Enter runs. NumPy, pandas and matplotlib (plots appear below) load on demand.</span>
       </div>
       <OutputConsole output={output} result={result} running={running} />
     </div>

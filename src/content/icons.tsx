@@ -42,6 +42,18 @@ import {
   Trophy,
   Waves,
   Zap,
+  ArrowLeftRight,
+  Bot,
+  Cpu,
+  Database,
+  Fuel,
+  Globe,
+  HandCoins,
+  ListOrdered,
+  Mountain,
+  Newspaper,
+  Swords,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -89,6 +101,18 @@ export const ICONS: Record<string, LucideIcon> = {
   Trophy,
   Waves,
   Zap,
+  ArrowLeftRight,
+  Bot,
+  Cpu,
+  Database,
+  Fuel,
+  Globe,
+  HandCoins,
+  ListOrdered,
+  Mountain,
+  Newspaper,
+  Swords,
+  Wrench,
 };
 
 export function Icon({ name, className, strokeWidth }: { name: string; className?: string; strokeWidth?: number }) {

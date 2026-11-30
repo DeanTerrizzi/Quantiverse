@@ -8,12 +8,15 @@ export interface RunResult {
   error?: string;
   ms?: number;
   output: string;
+  /** Base64 PNGs of matplotlib figures the program created. */
+  figures?: string[];
 }
 
 interface Pending {
   resolve(r: RunResult): void;
   onOutput?(text: string, stream: 'stdout' | 'stderr'): void;
   output: string;
+  figures: string[];
   timeoutMs: number;
   timer?: ReturnType<typeof setTimeout>;
 }
@@ -22,6 +25,7 @@ type WorkerMsg =
   | { type: 'status'; status: PythonStatus; detail?: string }
   | { type: 'out'; id: number; stream: 'stdout' | 'stderr'; text: string }
   | { type: 'started'; id: number }
+  | { type: 'figures'; id: number; images: string[] }
   | { type: 'result'; id: number; ok: boolean; phase: RunResult['phase']; error?: string; ms?: number };
 
 class PythonRuntime {
@@ -64,7 +68,7 @@ class PythonRuntime {
     this.warmUp();
     const id = this.nextId++;
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve, onOutput: opts.onOutput, output: '', timeoutMs: opts.timeoutMs ?? 20000 });
+      this.pending.set(id, { resolve, onOutput: opts.onOutput, output: '', figures: [], timeoutMs: opts.timeoutMs ?? 20000 });
       this.ensureWorker().postMessage({ type: 'run', id, code, tests: opts.tests });
     });
   }
@@ -99,6 +103,11 @@ class PythonRuntime {
         }
         break;
       }
+      case 'figures': {
+        const p = this.pending.get(m.id);
+        if (p) p.figures.push(...m.images);
+        break;
+      }
       case 'started': {
         const p = this.pending.get(m.id);
         if (p) p.timer = setTimeout(() => this.stop('timeout'), p.timeoutMs);
@@ -109,7 +118,7 @@ class PythonRuntime {
         if (!p) break;
         clearTimeout(p.timer);
         this.pending.delete(m.id);
-        p.resolve({ ok: m.ok, phase: m.phase, error: m.error, ms: m.ms, output: p.output });
+        p.resolve({ ok: m.ok, phase: m.phase, error: m.error, ms: m.ms, output: p.output, figures: p.figures });
         break;
       }
     }

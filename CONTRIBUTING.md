@@ -30,6 +30,8 @@ Markdown with inline math $\sigma\sqrt{T}$ and display math:
 $$C = S N(d_1) - K e^{-rT} N(d_2)$$
 ```
 
+A line that holds nothing but `$$ … $$` is rendered as a centred display equation (the renderer expands it into a fenced math block). Use single `$` for math inside a sentence.
+
 ### Directives
 
 **Callouts** — variants: `tip`, `note`, `warning`, `key`, `interview`, `example`, `history`, `formula`. An optional title follows the variant.
@@ -83,7 +85,7 @@ E: Fair games are martingales; drifting walks are not.
 
 Choices are displayed in a stable shuffled order (numeric choices are sorted; "…of the above" stays last).
 
-**Coding exercises** (Python, run in Pyodide with NumPy/pandas):
+**Coding exercises** (Python, run in Pyodide). NumPy and pandas are preloaded; other bundled packages such as `sqlite3` and `matplotlib` load automatically when imported. Figures shown with `plt.show()` appear under the output:
 
 ```markdown
 :::exercise

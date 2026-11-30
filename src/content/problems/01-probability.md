@@ -378,3 +378,84 @@ Posterior: $P(\text{two-headed} \mid HHH) = \frac{1 \cdot \tfrac12}{1 \cdot \tfr
 Predictive probability:
 $$P(H) = \tfrac89 \times 1 + \tfrac19 \times \tfrac12 = \tfrac{17}{18} \approx 0.944.$$
 :::
+
+:::problem
+id: pattern-hth
+title: Waiting for HTH
+difficulty: 2
+tags: waiting times, patterns, first-step analysis
+answer: 10
+tolerance: 0
+source: Trading interview
+added: 0.2.0
+--- prompt
+How many flips of a fair coin do you need, on average, until the pattern HTH first appears?
+--- hint
+Track progress through the states "nothing", "H", "HT". After HT, a T sends you back to the start, but an H completes the pattern.
+--- solution
+Let $E_0, E_1, E_2$ be the expected remaining flips with progress nothing, H and HT. Then $E_0 = 1 + \tfrac12E_1 + \tfrac12E_0$, $E_1 = 1 + \tfrac12E_1 + \tfrac12E_2$ (an H keeps you at "H"), and $E_2 = 1 + \tfrac12\cdot 0 + \tfrac12E_0$. Solving gives $E_0 = 10$. Shortcut: HTH overlaps itself at length 1 and 3, so the wait is $2^3 + 2^1 = 10$.
+:::
+
+:::problem
+id: double-six-wait
+title: Two Sixes in a Row
+difficulty: 2
+tags: waiting times, dice, first-step analysis
+answer: 42
+tolerance: 0
+source: Trading interview
+added: 0.2.0
+--- prompt
+You roll a fair die repeatedly. What is the expected number of rolls until you see two sixes in a row?
+--- solution
+With $E_0$ (no progress) and $E_1$ (last roll was a six): $E_0 = 1 + \tfrac16E_1 + \tfrac56E_0$ and $E_1 = 1 + \tfrac56E_0$. Substituting gives $E_0 = 42$. The overlap shortcut agrees: $6^2 + 6^1 = 42$.
+:::
+
+:::problem
+id: gamblers-ruin-biased
+title: Gambler's Ruin With an Edge
+difficulty: 3
+tags: gamblers ruin, random walk, recursion
+answer: (1-(2/3)^2)/(1-(2/3)^5)
+tolerance: 0.5%
+source: Classic
+added: 0.2.0
+--- prompt
+You start with \$2 and bet \$1 at a time, winning each bet with probability 0.6. You stop at \$5 or when you go broke. What is the probability you reach \$5?
+--- hint
+With $q/p = 2/3$, $P_k = \dfrac{1 - (q/p)^k}{1 - (q/p)^N}$.
+--- solution
+$P_2 = \dfrac{1 - (2/3)^2}{1 - (2/3)^5} = \dfrac{0.5556}{0.8683} \approx 0.640$. Compare with $2/5 = 0.4$ in a fair game: a 60/40 edge changes everything.
+:::
+
+:::problem
+id: ruin-duration
+title: How Long Does Ruin Take?
+difficulty: 2
+tags: gamblers ruin, expected duration
+answer: 75
+tolerance: 0
+source: Classic
+added: 0.2.0
+--- prompt
+In a fair \$1-per-flip game, you start with \$5 and stop at \$20 or \$0. What is the expected number of flips until the game ends?
+--- solution
+For a fair game, $D_k = k(N - k)$ solves $D_k = 1 + \tfrac12D_{k+1} + \tfrac12D_{k-1}$ with $D_0 = D_N = 0$. So $D_5 = 5 \times 15 = 75$.
+:::
+
+:::problem
+id: branching-extinction
+title: Will the Colony Survive?
+difficulty: 3
+tags: branching processes, generating functions
+answer: 1/2
+tolerance: 0.001
+source: Classic
+added: 0.2.0
+--- prompt
+Each cell independently leaves 0, 1 or 2 offspring with probabilities $\tfrac14$, $\tfrac14$ and $\tfrac12$. Starting from one cell, what is the probability that the population eventually dies out?
+--- hint
+The extinction probability is the smallest non-negative root of $s = G(s)$, where $G$ is the offspring PGF.
+--- solution
+$G(s) = \tfrac14 + \tfrac14s + \tfrac12s^2$. Setting $s = G(s)$ gives $2s^2 - 3s + 1 = 0$, so $s \in \{\tfrac12, 1\}$. The mean offspring is $1.25 > 1$, so the extinction probability is the smaller root, $\tfrac12$.
+:::
