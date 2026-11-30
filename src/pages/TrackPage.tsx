@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, Clock, Code2, Play, Sparkles } from 'lucide-react';
-import { Badge, ProgressRing } from '@/components/ui';
+import { ArrowLeft, CircleCheck, Clock, Code2, Play } from 'lucide-react';
+import { Badge, NewBadge, ProgressRing } from '@/components/ui';
 import { Icon } from '@/content/icons';
 import { lessons, trackById } from '@/content';
 import { cn } from '@/lib/util';
@@ -86,11 +86,7 @@ export function TrackPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate font-semibold text-ink">{l.title}</span>
-                          {isNew && (
-                            <Badge tone="warn">
-                              <Sparkles className="h-3 w-3" /> NEW
-                            </Badge>
-                          )}
+                          {isNew && <NewBadge />}
                         </div>
                         <div className="truncate text-sm text-muted">{l.summary}</div>
                       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/util';
 
 /* --------------------------------- Button --------------------------------- */
@@ -56,6 +56,15 @@ export function Card({ className, children, hover, ...rest }: React.HTMLAttribut
 }
 
 /* ---------------------------------- Badge --------------------------------- */
+
+/** Marks content from the newest release until the learner has used it. */
+export function NewBadge({ className }: { className?: string }) {
+  return (
+    <Badge tone="warn" className={className}>
+      <Sparkles className="h-3 w-3" /> NEW
+    </Badge>
+  );
+}
 
 export function Badge({ children, className, tone = 'neutral' }: { children: ReactNode; className?: string; tone?: 'neutral' | 'brand' | 'good' | 'bad' | 'warn' | 'info' }) {
   const tones = {

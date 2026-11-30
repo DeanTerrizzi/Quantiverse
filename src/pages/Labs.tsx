@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleCheck, FlaskConical } from 'lucide-react';
+import { CircleCheck, FlaskConical, Sparkles } from 'lucide-react';
 import { Badge, PageHeader } from '@/components/ui';
 import { Icon } from '@/content/icons';
+import { newestAdded } from '@/content/releases';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 import { LAB_CATEGORIES, LABS, type LabCategory } from '@/widgets/registry';
@@ -17,6 +18,8 @@ const CAT_GRADIENT: Record<LabCategory, string> = {
   'Rates & Money': 'from-cyan-400 to-blue-500',
   Coding: 'from-slate-500 to-slate-700',
 };
+
+const newestLab = newestAdded(LABS);
 
 export function Labs() {
   const [cat, setCat] = useState<LabCategory | 'all'>('all');
@@ -51,10 +54,17 @@ export function Labs() {
               <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20 backdrop-blur">
                 <Icon name={l.icon} className="h-6 w-6" />
               </div>
-              {visited[l.id] && (
+              {visited[l.id] ? (
                 <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-xs font-semibold backdrop-blur">
                   <CircleCheck className="h-3.5 w-3.5" /> explored
                 </span>
+              ) : (
+                newestLab &&
+                l.added === newestLab && (
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-xs font-bold tracking-wide backdrop-blur">
+                    <Sparkles className="h-3.5 w-3.5" /> NEW
+                  </span>
+                )
               )}
             </div>
             <div className="p-4">

@@ -34,6 +34,11 @@ Twelve hands-on lessons on research data, financial machine learning, and rates 
 - 27 new problems on data engineering, financial ML, rates, credit and FX, including 3 coding challenges, and 18 new coding exercises inside the lessons.
 - Two new flashcard decks: Research Data & Financial ML, and Rates & Credit in Code.
 
+**Everywhere**
+
+- After an update, a short card shows what's new, with a button that takes you straight to the new lessons. Small bug-fix updates just get a quiet note.
+- New labs and practice problems now carry a **NEW** badge, like new lessons.
+
 **Phones and tablets**
 
 - A row of code keys (Tab, brackets, operators, cursor keys and undo) appears above the on-screen keyboard while you write code, and the tab bar steps aside while you type.

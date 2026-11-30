@@ -49,6 +49,7 @@ declare global {
   interface Window {
     qv?: Bridge;
     __qvSetTheme?: (theme: 'dark' | 'light') => void;
+    __qvShowWhatsNew?: () => void;
   }
 }
 

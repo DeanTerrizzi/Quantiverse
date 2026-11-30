@@ -7,6 +7,8 @@ import { Toasts } from './components/Toasts';
 import { LevelUpModal } from './components/LevelUpModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { SearchPalette } from './components/SearchPalette';
+import { WhatsNewCard } from './components/WhatsNewCard';
+import { RELEASES, whatsNewStep } from './content/releases';
 import { configureFx } from './lib/fx';
 import { isMac, onCommand, onNavigate, onUpdateStatus, appInfo, checkForUpdatesQuietly } from './lib/platform';
 import { initNativeShell } from './lib/native';
@@ -76,8 +78,12 @@ export function App() {
       if (name === 'search') useUI.getState().setSearchOpen(true);
     });
     const offUpd = onUpdateStatus((s) => useUI.getState().setUpdate(s));
-    // iOS/Android: hardware back closes the search first; the apps also check GitHub for new releases.
+    // iOS/Android: hardware back closes the search or the what's-new card first; the apps also check GitHub for new releases.
     void initNativeShell(() => {
+      if (useUI.getState().whatsNew) {
+        useUI.getState().showWhatsNew(null);
+        return true;
+      }
       if (useUI.getState().searchOpen) {
         useUI.getState().setSearchOpen(false);
         return true;
@@ -103,16 +109,21 @@ export function App() {
     };
   }, [navigate]);
 
-  // After an update, show "What's new" once.
+  // After an update, show what's new once: a short card for feature releases, a quiet note for fixes.
   useEffect(() => {
     if (!onboarded) return;
-    if (lastSeenVersion === null) {
-      markVersionSeen(appInfo.version);
-    } else if (lastSeenVersion !== appInfo.version && !appInfo.isScreenshot) {
-      markVersionSeen(appInfo.version);
-      navigate('/whats-new');
-    }
-  }, [onboarded, lastSeenVersion, markVersionSeen, navigate]);
+    const step = whatsNewStep(lastSeenVersion, appInfo.version);
+    if (step.kind === 'none') return;
+    markVersionSeen(appInfo.version);
+    if (appInfo.isScreenshot) return;
+    if (step.kind === 'card') useUI.getState().showWhatsNew(step.release);
+    else if (step.kind === 'toast') useUI.getState().pushToast({ kind: 'info', title: `Updated to ${appInfo.version}`, body: 'Fixes and improvements. See What’s new for details.' });
+  }, [onboarded, lastSeenVersion, markVersionSeen]);
+
+  // Lets the screenshot tour show the card (window.__qvShowWhatsNew()).
+  useEffect(() => {
+    if (appInfo.isScreenshot) window.__qvShowWhatsNew = () => useUI.getState().showWhatsNew(RELEASES[0]);
+  }, []);
 
   if (!onboarded) {
     return (
@@ -163,6 +174,13 @@ export function App() {
       <Toasts />
       <LevelUpModal />
       <SearchPalette />
+      <WhatsNewHost />
     </div>
   );
+}
+
+function WhatsNewHost() {
+  const release = useUI((s) => s.whatsNew);
+  const close = useUI((s) => s.showWhatsNew);
+  return release ? <WhatsNewCard release={release} onClose={() => close(null)} /> : null;
 }

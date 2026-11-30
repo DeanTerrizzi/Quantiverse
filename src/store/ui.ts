@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ReleaseHighlights } from '@/content/releases';
 import type { UpdateStatus } from '@/lib/platform';
 import { celebrate, playSound } from '@/lib/fx';
 
@@ -19,6 +20,8 @@ interface UIState {
   searchOpen: boolean;
   update: UpdateStatus | null;
   updateDismissed: boolean;
+  /** The "what's new" card shown once after an update. */
+  whatsNew: ReleaseHighlights | null;
   pushToast(t: Omit<Toast, 'id'>): void;
   dismissToast(id: number): void;
   showLevelUp(level: number): void;
@@ -26,12 +29,14 @@ interface UIState {
   setSearchOpen(open: boolean): void;
   setUpdate(status: UpdateStatus): void;
   dismissUpdate(): void;
+  showWhatsNew(release: ReleaseHighlights | null): void;
 }
 
 let nextId = 1;
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
 
 export const useUI = create<UIState>()((set, get) => ({
+  whatsNew: null,
   toasts: [],
   levelUp: null,
   searchOpen: false,
@@ -68,6 +73,9 @@ export const useUI = create<UIState>()((set, get) => ({
   },
   closeLevelUp() {
     set({ levelUp: null });
+  },
+  showWhatsNew(release) {
+    set({ whatsNew: release });
   },
   setSearchOpen(open) {
     set({ searchOpen: open });

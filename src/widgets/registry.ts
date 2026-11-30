@@ -21,6 +21,8 @@ export interface LabMeta {
   experiments: string[];
   /** Lesson ids that use or explain this lab. */
   related?: string[];
+  /** Release that introduced the lab (labs from the newest release get a NEW badge). */
+  added?: string;
 }
 
 export const LAB_CATEGORIES: LabCategory[] = [
@@ -371,6 +373,7 @@ export const LABS: LabMeta[] = [
       'Look at volatility clustering for time bars, then for volume bars. Sampling on a business clock removes most of it.',
     ],
     related: ['bars-from-ticks'],
+    added: '0.5.0',
   },
   {
     id: 'overfitting',
@@ -414,6 +417,7 @@ export const LABS: LabMeta[] = [
       'Look at the weights: for 0 < d < 1 every weight after the first is negative and they fade slowly, like a long memory.',
     ],
     related: ['fractional-differentiation', 'stationarity'],
+    added: '0.5.0',
   },
   {
     id: 'cv-leakage',
@@ -429,6 +433,7 @@ export const LABS: LabMeta[] = [
       'Change the number of folds. Does purging ever let the leak back in?',
     ],
     related: ['purged-cv', 'financial-ml-pitfalls'],
+    added: '0.5.0',
   },
   {
     id: 'bond-calculator',
@@ -472,6 +477,7 @@ export const LABS: LabMeta[] = [
       'Try the inverted curve. Where do forward rates sit relative to zero rates when the curve slopes down?',
     ],
     related: ['sofr-curve', 'yield-curves'],
+    added: '0.5.0',
   },
   {
     id: 'compounding',

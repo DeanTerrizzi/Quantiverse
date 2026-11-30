@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Eye, Search, Target } from 'lucide-react';
-import { Badge, DifficultyBadge, PageHeader, Segmented } from '@/components/ui';
+import { Badge, DifficultyBadge, NewBadge, PageHeader, Segmented } from '@/components/ui';
 import { PROBLEM_TOPICS } from '@/content/curriculum';
 import { Icon } from '@/content/icons';
 import { problems } from '@/content';
+import { newestAdded } from '@/content/releases';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
+
+const newestProblem = newestAdded(problems);
 
 export function Practice() {
   const [params, setParams] = useSearchParams();
@@ -99,6 +102,7 @@ export function Practice() {
           {filtered.map((p) => {
             const rec = records[p.id];
             const t = PROBLEM_TOPICS.find((x) => x.id === p.topic);
+            const isNew = newestProblem !== null && p.added === newestProblem && rec?.status !== 'solved';
             return (
               <Link key={p.id} to={`/practice/${p.id}${topic !== 'all' ? `?topic=${topic}` : ''}`} className={cn('card group flex flex-col p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong', rec?.status === 'solved' && 'border-emerald-400/35')}>
                 <div className="flex items-start gap-3">
@@ -112,9 +116,10 @@ export function Practice() {
                   {rec?.status === 'solved' ? <CircleCheck className="h-5 w-5 text-good" /> : rec?.status === 'revealed' ? <Eye className="h-5 w-5 text-faint" /> : null}
                 </div>
                 <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
+                  {isNew && <NewBadge />}
                   <DifficultyBadge level={p.difficulty} />
                   {p.kind === 'code' && <Badge tone="info">Python</Badge>}
-                  {p.tags.slice(0, 2).map((tag) => (
+                  {p.tags.slice(0, isNew ? 1 : 2).map((tag) => (
                     <Badge key={tag}>{tag}</Badge>
                   ))}
                   <span className="ml-auto text-xs font-semibold text-brand-ink">+{p.xp} XP</span>
