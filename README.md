@@ -74,7 +74,7 @@ Requires macOS 12 (Monterey) or later, Windows 10 or later, Android 7 or later, 
 
 - **macOS:** drag Quantiverse into Applications, then **right-click → Open** the first time. On macOS 15+, open it once, then go to *System Settings → Privacy & Security* and click **Open Anyway**. If macOS reports the app as "damaged", run `xattr -cr /Applications/Quantiverse.app` in Terminal.
 - **Windows:** if SmartScreen appears, click **More info → Run anyway**.
-- **Android:** open the release page on your phone and download the `.apk`. Android asks you to allow installs from your browser the first time (*Settings → Apps → Special app access → Install unknown apps*). Then open the file and tap **Install**.
+- **Android:** open the release page on your phone and download the `.apk`. Android asks you to allow installs from your browser the first time (*Settings → Apps → Special app access → Install unknown apps*). Then open the file and tap **Install**. If Google Play Protect says it doesn't recognise the developer, tap **More details → Install anyway**.
 - **iPhone and iPad:** Apple only lets App Store and TestFlight apps install directly, so the `.ipa` is unsigned. You can sideload it with a tool such as [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) and a free Apple ID (sideloaded apps must be re-signed every 7 days). TestFlight and App Store builds will follow.
 
 **Updates.** Windows installs update automatically in the background. On macOS, Android and iOS, Quantiverse shows a banner with a download link whenever a new version is released.

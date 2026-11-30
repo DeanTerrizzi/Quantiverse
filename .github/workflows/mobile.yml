@@ -1,10 +1,10 @@
 name: Mobile
 
 # Builds the Android and iOS apps, launches each one in an emulator/simulator and saves screenshots.
-# Runs on pushes to mobile branches and on demand. Release builds are attached by release.yml.
+# Runs on pushes to main and to mobile branches, and on demand. Release builds are attached by release.yml.
 on:
   push:
-    branches: ['next/mobile', 'mobile/**']
+    branches: [main, 'next/mobile', 'mobile/**']
   workflow_dispatch:
 
 permissions:
