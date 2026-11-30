@@ -6,7 +6,7 @@
  *   :::quiz            one or more questions (see parseQuiz)
  *   :::widget <id>     an interactive lab, optional JSON props in the body
  *   :::callout <variant> [title]
- *   :::exercise        a Python coding exercise (see parseExercise)
+ *   :::exercise        a coding exercise, Python or C++ (see parseExercise)
  *   :::reveal [title]  a collapsible section (derivations, solutions)
  *   :::                closes a directive
  *
@@ -207,9 +207,12 @@ function parseSections(text: string): { header: Record<string, string>; sections
 export function parseExercise(text: string, fallbackId: string, ctx: ParseContext): CodeExercise {
   const { header, sections } = parseSections(text);
   const get = (name: string) => sections.find((s) => s.name === name)?.text ?? '';
+  const lang = (header.lang ?? 'python').toLowerCase();
+  if (lang !== 'python' && lang !== 'cpp') ctx.issues.push({ file: ctx.file, message: `Exercise ${header.id || fallbackId} has unknown lang "${header.lang}"` });
   const ex: CodeExercise = {
     id: header.id || fallbackId,
     title: header.title || 'Coding exercise',
+    lang: lang === 'cpp' ? 'cpp' : 'python',
     prompt: get('prompt'),
     starter: get('starter'),
     solution: get('solution'),
@@ -218,6 +221,7 @@ export function parseExercise(text: string, fallbackId: string, ctx: ParseContex
   };
   if (!ex.tests) ctx.issues.push({ file: ctx.file, message: `Exercise ${ex.id} has no tests` });
   if (!ex.solution) ctx.issues.push({ file: ctx.file, message: `Exercise ${ex.id} has no solution` });
+  if (ex.lang === 'cpp' && /\bint\s+main\s*\(/.test(ex.tests)) ctx.issues.push({ file: ctx.file, message: `C++ exercise ${ex.id}: tests are wrapped in main() automatically, so they must not define main` });
   return ex;
 }
 
@@ -330,6 +334,7 @@ export function parseProblems(raw: string, topic: string, ctx: ParseContext): Pr
       exercise = {
         id: `problem:${id}`,
         title: header.title ?? id,
+        lang: header.lang === 'cpp' ? 'cpp' : 'python',
         prompt: '',
         starter,
         tests,

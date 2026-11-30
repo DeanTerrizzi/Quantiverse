@@ -26,6 +26,8 @@ export interface Settings {
   sound: boolean;
   reduceMotion: boolean;
   confetti: boolean;
+  /** The learner agreed to compile C++ on Compiler Explorer (godbolt.org). */
+  cppRemote: boolean;
 }
 
 export interface LessonRecord {
@@ -138,7 +140,7 @@ export function initialData(): ProgressData {
     streak: { current: 0, best: 0, lastDate: null },
     lastLessonId: null,
     lastSeenVersion: null,
-    settings: { theme: 'dark', sound: true, reduceMotion: false, confetti: true },
+    settings: { theme: 'dark', sound: true, reduceMotion: false, confetti: true, cppRemote: false },
   };
 }
 

@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkForUpdates, installUpdate } from './updater';
+import { compileCpp } from './cpp';
 import { runScreenshotTour } from './screenshots';
 
 const DEV_URL = process.env.VITE_DEV_SERVER_URL;
@@ -164,6 +165,7 @@ function registerIpc() {
   ipcMain.handle('shell:showData', () => shell.openPath(dataDir()));
   ipcMain.handle('update:check', () => checkForUpdates(true));
   ipcMain.handle('update:install', () => installUpdate());
+  ipcMain.handle('cpp:compile', (_event, request: unknown) => compileCpp(request));
 }
 
 /* ------------------------------- Window state ------------------------------- */

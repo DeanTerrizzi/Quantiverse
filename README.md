@@ -28,13 +28,13 @@ Quantiverse is a free, open-source desktop app that takes you from "what is a pr
 
 | | |
 |---|---|
-| 🚀 **101 interactive lessons** | Four tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and 500 quiz questions. Topics run from probability and SQL to Heston, rough volatility, XVA, crypto market structure and reinforcement learning. |
-| 🧪 **34 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs and more. |
-| 🎯 **149 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics, derivatives, stochastic calculus, risk, markets, algorithms and Fermi questions — with hints and full solutions — plus a daily challenge. |
-| 🐍 **Real Python, built in** | 48 coding exercises and challenges with hidden tests, plus a Python sandbox with NumPy, pandas, SQLite and matplotlib plotting, running locally via [Pyodide](https://pyodide.org). |
+| 🚀 **117 interactive lessons** | Five tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Engine Room** (quant developer), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and nearly 600 quiz questions. Topics run from probability, SQL and modern C++ to Heston, rough volatility, XVA, low-latency systems and reinforcement learning. |
+| 🧪 **38 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs, a CPU cache simulator, a branch predictor, parallel speedup and a C++ playground. |
+| 🎯 **191 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics, derivatives, stochastic calculus, risk, markets, algorithms, calculus and linear algebra, C++ and systems, and Fermi questions — with hints and full solutions — plus a daily challenge. |
+| 🐍 **Real Python and C++** | 69 coding exercises and challenges with hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, SQLite and matplotlib. C++23 is compiled with GCC 15 on [Compiler Explorer](https://godbolt.org), with an assembly view. |
 | 🎤 **Interview prep** | An 80-in-8 **Mental Math Sprint**, a **Probability Gauntlet**, a **Sequences Sprint**, a **Market-Making Game** (dice, cards and Fermi modes) where informed traders try to pick you off, and timed **Mock Interviews** in six flavours. |
-| 🧠 **Spaced repetition** | 155 flashcards across 10 decks (formulas, Greeks, stochastic calculus, markets, advanced models, interview numbers) on a Leitner schedule. |
-| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 32 achievements and a cheerful mascot named Quasi. Light and dark themes. |
+| 🧠 **Spaced repetition** | 177 flashcards across 11 decks (formulas, Greeks, stochastic calculus, markets, advanced models, systems and C++, interview numbers) on a Leitner schedule. |
+| 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 33 achievements and a cheerful mascot named Quasi. Light and dark themes. |
 
 ### The curriculum
 
@@ -75,7 +75,7 @@ Requires macOS 12 (Monterey) or later, or Windows 10 or later.
 
 **Updates.** Windows installs update automatically in the background. On macOS, Quantiverse shows a banner with a download link whenever a new version is released.
 
-**Your data.** Progress is stored locally in a JSON file in your user-data folder — no account and no tracking. Export and import backups from Settings. Python runs locally in a sandbox; its runtime (~15 MB) is downloaded from the jsDelivr CDN the first time you run code, then cached.
+**Your data.** Progress is stored locally in a JSON file in your user-data folder — no account and no tracking. Export and import backups from Settings. Python runs locally in a sandbox; its runtime (~15 MB) is downloaded from the jsDelivr CDN the first time you run code, then cached. C++ is different: it is compiled and run on [Compiler Explorer](https://godbolt.org), a free public service, so your C++ code is sent there when you run it — the app asks first, and you can turn it off in Settings.
 
 ## Build from source
 

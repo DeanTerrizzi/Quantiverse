@@ -19,10 +19,10 @@ type Track = 'trader' | 'researcher' | 'developer' | 'risk' | 'sellside' | 'mixe
 const TOPICS: Record<Track, string[]> = {
   trader: ['probability', 'expected-value', 'brainteasers', 'finance-math', 'markets'],
   researcher: ['probability', 'statistics', 'derivatives', 'stochastic', 'portfolio-risk'],
-  developer: ['algorithms', 'probability', 'brainteasers'],
+  developer: ['algorithms', 'systems', 'math', 'probability'],
   risk: ['portfolio-risk', 'statistics', 'finance-math', 'markets'],
   sellside: ['derivatives', 'stochastic', 'finance-math', 'markets'],
-  mixed: ['probability', 'expected-value', 'brainteasers', 'statistics', 'derivatives', 'finance-math', 'portfolio-risk', 'stochastic', 'markets', 'algorithms'],
+  mixed: ['probability', 'expected-value', 'brainteasers', 'statistics', 'derivatives', 'finance-math', 'portfolio-risk', 'stochastic', 'markets', 'algorithms', 'systems', 'math'],
 };
 const TRACKS: { value: Track; label: string }[] = [
   { value: 'trader', label: 'Trading' },

@@ -652,3 +652,160 @@ assert len(c.data) == 2, "Never exceed capacity"
 --- solution
 An LRU cache pairs a hash map (O(1) lookup) with a recency order (O(1) move and evict). `OrderedDict` provides both. In C++ you would combine `std::unordered_map` with a doubly linked list of keys, storing list iterators in the map.
 :::
+
+:::problem
+id: code-kadane
+title: Best Consecutive Run
+difficulty: 2
+tags: python, dynamic programming, arrays
+source: Developer interview
+added: 0.3.0
+--- prompt
+Write `best_run(xs)` returning `(total, start, end)` for the contiguous slice `xs[start:end]` with the largest sum. The list is non-empty. If all values are negative, return the single largest value. Use Kadane's algorithm: one pass, $O(1)$ extra memory.
+--- starter
+def best_run(xs):
+    pass
+
+print(best_run([3, -5, 4, -1, 2, 1, -5, 4]))
+--- reference
+def best_run(xs):
+    best, best_start, best_end = xs[0], 0, 1
+    here, start = 0, 0
+    for i, x in enumerate(xs):
+        if here <= 0:
+            here, start = x, i
+        else:
+            here += x
+        if here > best:
+            best, best_start, best_end = here, start, i + 1
+    return best, best_start, best_end
+--- tests
+assert best_run([3, -5, 4, -1, 2, 1, -5, 4]) == (6, 2, 6), "the best run is xs[2:6] = [4, -1, 2, 1]"
+assert best_run([-3, -1, -2]) == (-1, 1, 2), "all negative: take the single largest value"
+assert best_run([5]) == (5, 0, 1), "a single element"
+assert best_run([1, 2, 3]) == (6, 0, 3), "all positive: the whole list"
+import random
+rng = random.Random(4)
+for _ in range(200):
+    xs = [rng.randint(-10, 10) for _ in range(rng.randint(1, 15))]
+    total, s, e = best_run(xs)
+    brute = max(sum(xs[i:j]) for i in range(len(xs)) for j in range(i + 1, len(xs) + 1))
+    assert total == brute and sum(xs[s:e]) == total, f"wrong answer for {xs}"
+--- hint
+Track the best sum of a run ending at the current element (`here`). If `here` has dropped to zero or below, a new run starting at the current element can only be better.
+--- solution
+Kadane's insight is that the best run ending at position $i$ either extends the best run ending at $i - 1$ or starts fresh at $i$, whichever is larger. One pass, constant memory, and returning the indices too is what turns a puzzle answer into production code (for example, finding a strategy's worst drawdown window).
+:::
+
+:::problem
+id: code-fisher-yates
+title: An Unbiased Shuffle
+difficulty: 2
+tags: python, randomised algorithms
+source: Developer interview
+added: 0.3.0
+--- prompt
+Write `shuffle(a, rng)` that shuffles the list `a` **in place** with the Fisher–Yates algorithm, drawing random integers only with `rng.randint(lo, hi)` (inclusive bounds). Do not call `random.shuffle`.
+--- starter
+def shuffle(a, rng):
+    pass
+--- reference
+def shuffle(a, rng):
+    for i in range(len(a) - 1, 0, -1):
+        j = rng.randint(0, i)
+        a[i], a[j] = a[j], a[i]
+--- tests
+import random
+from collections import Counter
+a = list(range(10))
+shuffle(a, random.Random(1))
+assert sorted(a) == list(range(10)), "a shuffle must be a permutation of the input"
+assert a != list(range(10)), "the list should actually be shuffled"
+rng = random.Random(7)
+counts = Counter()
+for _ in range(60_000):
+    b = [0, 1, 2]
+    shuffle(b, rng)
+    counts[tuple(b)] += 1
+assert len(counts) == 6, "all six permutations of three items must be possible"
+assert all(abs(c - 10_000) < 450 for c in counts.values()), f"each permutation should appear about 10,000 times, got {dict(counts)}"
+--- hint
+Loop `i` from `len(a) - 1` down to 1, pick `j = rng.randint(0, i)`, and swap `a[i]` with `a[j]`.
+--- solution
+Each step picks the element for position $i$ uniformly from the not-yet-placed elements, so every permutation has probability $1/n!$. The tempting variant that picks $j$ from the whole array is biased: it has $n^n$ equally likely choice sequences, which cannot divide evenly among $n!$ permutations.
+:::
+
+:::problem
+id: code-fib-mod
+title: Fibonacci Modulo m, Fast
+difficulty: 3
+tags: python, recursion, number theory
+source: Developer interview
+added: 0.3.0
+--- prompt
+Write `fib_mod(n, m)` returning $F(n) \bmod m$ (with $F(0) = 0$, $F(1) = 1$) in $O(\log n)$ time, for $n$ up to $10^{18}$. Use fast doubling: $F(2k) = F(k)\,[2F(k+1) - F(k)]$ and $F(2k+1) = F(k)^2 + F(k+1)^2$.
+--- starter
+def fib_mod(n, m):
+    pass
+--- reference
+def fib_mod(n, m):
+    def pair(k):
+        if k == 0:
+            return 0, 1
+        a, b = pair(k // 2)
+        c = a * ((2 * b - a) % m) % m
+        d = (a * a + b * b) % m
+        return (d, (c + d) % m) if k % 2 else (c, d)
+    return pair(n)[0]
+--- tests
+assert fib_mod(10, 1000) == 55, "F(10) = 55"
+assert fib_mod(0, 7) == 0 and fib_mod(1, 7) == 1, "base cases"
+a, b = 0, 1
+for k in range(300):
+    assert fib_mod(k, 1_000_003) == a % 1_000_003, f"wrong value at n = {k}"
+    a, b = b, a + b
+def check(n, m):
+    x, y = 0, 1
+    M = [[1, 1], [1, 0]]
+    R = [[1, 0], [0, 1]]
+    while n:
+        if n & 1:
+            R = [[(R[0][0]*M[0][0] + R[0][1]*M[1][0]) % m, (R[0][0]*M[0][1] + R[0][1]*M[1][1]) % m], [(R[1][0]*M[0][0] + R[1][1]*M[1][0]) % m, (R[1][0]*M[0][1] + R[1][1]*M[1][1]) % m]]
+        M = [[(M[0][0]*M[0][0] + M[0][1]*M[1][0]) % m, (M[0][0]*M[0][1] + M[0][1]*M[1][1]) % m], [(M[1][0]*M[0][0] + M[1][1]*M[1][0]) % m, (M[1][0]*M[0][1] + M[1][1]*M[1][1]) % m]]
+        n >>= 1
+    return R[0][1]
+assert fib_mod(10**18, 10**9 + 7) == check(10**18, 10**9 + 7), "n = 10^18 must work, and fast"
+--- hint
+Write a recursive helper returning the pair $(F(k), F(k+1))$ for $k = n // 2$, apply the doubling formulas, and pick the right pair depending on whether $n$ is odd.
+--- solution
+Fast doubling halves $n$ at each step, so $10^{18}$ needs only about 60 levels of recursion. Reducing modulo $m$ at each step keeps the numbers small. The same "exponentiation by squaring" idea computes powers of matrices, modular powers in cryptography, and many-step transition probabilities of Markov chains.
+:::
+
+:::problem
+id: code-horner
+title: Evaluate a Polynomial
+difficulty: 1
+tags: python, numerical methods
+source: Developer interview
+added: 0.3.0
+--- prompt
+Write `horner(coeffs, x)` that evaluates the polynomial whose coefficients are given from the **highest** degree down (for example `[2, -3, 1]` is $2x^2 - 3x + 1$), using Horner's rule: one multiplication and one addition per coefficient.
+--- starter
+def horner(coeffs, x):
+    pass
+--- reference
+def horner(coeffs, x):
+    result = 0.0
+    for c in coeffs:
+        result = result * x + c
+    return result
+--- tests
+assert horner([2, -3, 1], 2) == 3, "2*4 - 3*2 + 1 = 3"
+assert horner([5], 10) == 5, "a constant polynomial"
+assert horner([], 3) == 0, "the empty polynomial is zero"
+assert abs(horner([1, 0, 0, 0, -1], 1.5) - (1.5**4 - 1)) < 1e-12, "x^4 - 1 at 1.5"
+--- hint
+Start from 0 and, for each coefficient, multiply the running result by `x` and add the coefficient.
+--- solution
+Horner's rule needs $n$ multiplications for degree $n$ and is numerically stable. Rational approximations to the normal CDF and its inverse (such as Acklam's) are evaluated exactly this way.
+:::

@@ -1,10 +1,9 @@
-## What's new in 0.2.0: Escape Velocity 🌠
+## What's new in 0.3.0: Engine Room ⚙️
 
-- **17 new lessons**, including a new *Engineer's Toolkit* module (SQL, C++, testing and reproducibility), futures curves, FX markets, volatility trading, event studies, jumps and Lévy processes, Fourier pricing and Heston, rough volatility, XVA, crypto and DeFi, reinforcement learning, NLP signals, and three full sample interviews.
-- **5 new labs:** Heston Smile Studio (with live calibration), Rough Volatility Explorer, Q-Learning Execution Agent, Futures Curve & Roll Yield, and AMM & Impermanent Loss.
-- **New interview drills:** the Probability Gauntlet and the Sequences Sprint; dice, cards and Fermi modes in the Market-Making Game; and Developer, Risk and Sell-side mock interviews.
-- **37 new practice problems** (including the new Algorithms & CS and Markets & Products topics), **2 new flashcard decks**, and **matplotlib plotting** in Python exercises and the sandbox.
-- Display equations in every lesson now render as proper centred blocks.
+- **A new developer track, the Engine Room:** 16 lessons on modern C++ for quant libraries, numerical engines (Monte Carlo, trees, calibration, verification), performance engineering (caches, branch prediction, parallelism, lock-free concurrency) and trading-systems engineering (architecture, market data, backtest engines, production safety).
+- **Real C++ in the app:** C++23 exercises compiled with GCC 15 on Compiler Explorer, with an assembly view, and a C++ Playground. The app asks before sending any code, and you can switch it off in Settings.
+- **New labs:** a CPU cache simulator, a branch predictor, and parallel speedup with false sharing.
+- **42 new practice problems** (new topics: Calculus & Linear Algebra, C++ & Systems), five new coding challenges and a Systems & C++ flashcard deck.
 
 ## Download
 

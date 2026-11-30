@@ -36,7 +36,7 @@ export function seedDemoProfile() {
     mentalMath: { best: { sprint: 47 }, history: [] },
     marketMaking: { games: 4, wins: 3, bestPnl: 42, totalPnl: 61 },
     cardReviews: 64,
-    settings: { theme: 'dark', sound: false, reduceMotion: false, confetti: false },
+    settings: { theme: 'dark', sound: false, reduceMotion: false, confetti: false, cppRemote: true },
   });
   useProgress.getState().checkAchievements();
   useProgress.setState({ xp: 2380, dailyXp });

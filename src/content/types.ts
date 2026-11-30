@@ -1,6 +1,6 @@
 import type { Tolerance } from '@/lib/expr';
 
-export type TrackId = 'launchpad' | 'orbit' | 'deep-space' | 'mission-control';
+export type TrackId = 'launchpad' | 'orbit' | 'engine-room' | 'deep-space' | 'mission-control';
 
 export interface TrackTheme {
   /** Tailwind gradient stops, e.g. "from-emerald-400 to-teal-500". */
@@ -60,6 +60,8 @@ export interface Question {
 export interface CodeExercise {
   id: string;
   title: string;
+  /** Python runs locally in Pyodide; C++ runs on Compiler Explorer once the learner opts in. */
+  lang: 'python' | 'cpp';
   prompt: string;
   starter: string;
   solution: string;

@@ -1,7 +1,7 @@
 {
   "name": "quantiverse",
   "productName": "Quantiverse",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Learn quantitative finance, programming and research from first principles to PhD level, with interactive lessons, labs, exercises and interview prep.",
   "main": "dist-electron/main.cjs",
   "author": "Quantiverse",
@@ -28,6 +28,7 @@
     "check:exercises": "node scripts/check-exercises.mjs src/content"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {

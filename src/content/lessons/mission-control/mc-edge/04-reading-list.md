@@ -34,6 +34,7 @@ Quantiverse covers the essentials, but great quants read widely. These are the c
 
 - **Richard Grinold & Ronald Kahn — *Active Portfolio Management***: the fundamental law and quant portfolio construction.
 - **Antti Ilmanen — *Expected Returns***: a broad survey of what's known about return premia.
+- **Giuseppe Paleologo — *The Elements of Quantitative Investing***: factor models, risk and portfolio construction from a practitioner.
 
 ## Time series, ML and research
 
@@ -46,11 +47,16 @@ Quantiverse covers the essentials, but great quants read widely. These are the c
 - **Larry Harris — *Trading and Exchanges***: how markets really work.
 - **Álvaro Cartea, Sebastian Jaimungal & José Penalva — *Algorithmic and High-Frequency Trading***.
 - **Jean-Philippe Bouchaud, Julius Bonart, Jonathan Donier & Martin Gould — *Trades, Quotes and Prices***.
+- **Ernest Chan — *Quantitative Trading*** (2nd ed.): building and running a systematic trading business, from backtests to execution.
+- **Peng Liu — *Quantitative Trading Strategies Using Python***: hands-on strategy research in Python, from order types to Bayesian optimisation.
 
 ## Programming
 
 - **Wes McKinney — *Python for Data Analysis*** (by pandas' creator).
 - **Scott Meyers — *Effective Modern C++***.
+- **Aaron De la Rosa — *Mastering Quantitative Finance with Modern C++*** and ***Advanced Quantitative Finance with Modern C++***: a C++23 pricing library from first principles, then interest-rate and credit models in production-style code.
+- **John Hennessy & David Patterson — *Computer Architecture: A Quantitative Approach***: caches, pipelines and parallelism, the hardware every low-latency developer must understand.
+- **Chris Kelliher — *Quantitative Finance with Case Studies in Python*** (2nd ed.): a broad practitioner's tour, strong on data cleaning, model validation and real market case studies.
 
 ## Landmark papers
 

@@ -231,3 +231,172 @@ Roughly how much slower is reading from main memory (a cache miss to DRAM) than 
 --- solution
 An L1 hit takes about a nanosecond (a few cycles); a DRAM access takes on the order of 100 ns. That factor of roughly 100 is why cache-friendly data layouts (contiguous arrays, struct-of-arrays) dominate low-latency engineering.
 :::
+
+:::problem
+id: algo-max-subarray
+title: The Best Run of Days
+difficulty: 2
+tags: arrays, dynamic programming, kadane
+answer: 6
+tolerance: 0
+source: Developer interview
+added: 0.3.0
+--- prompt
+A strategy's daily P&L is `[3, −5, 4, −1, 2, 1, −5, 4]`. What is the largest total P&L over any run of **consecutive** days?
+--- hint
+Kadane's algorithm: keep the best sum of a run ending today, `best_here = max(x, best_here + x)`.
+--- solution
+The run `[4, −1, 2, 1]` sums to **6**. Kadane's algorithm finds it in one pass: at each day, either extend the current run or start a new one at today, whichever is larger, and track the best value seen. That is $O(n)$ time and $O(1)$ memory, instead of $O(n^2)$ for checking every run.
+:::
+
+:::problem
+id: algo-poisoned-barrels
+title: The Poisoned Barrel
+difficulty: 2
+tags: bits, binary encoding, puzzles
+answer: 10
+tolerance: 0
+source: Developer interview
+added: 0.3.0
+--- prompt
+One of 1,000 barrels is poisoned. A test strip reveals overnight whether any of the samples dripped on it contains poison. You have one night. What is the minimum number of strips needed to identify the poisoned barrel?
+--- hint
+Number the barrels in binary.
+--- solution
+Number the barrels 0–999 in binary and give strip $k$ a drop from every barrel whose bit $k$ is 1. The pattern of strips that react spells out the poisoned barrel's number in binary. Ten bits cover $2^{10} = 1024 \ge 1000$ barrels, and nine ($512$) would not, so the answer is **10**.
+:::
+
+:::problem
+id: algo-missing-number
+title: The Missing Number
+difficulty: 1
+tags: arrays, arithmetic
+answer: 50
+tolerance: 0
+source: Developer interview
+added: 0.3.0
+--- prompt
+An unsorted array contains every integer from 1 to 100 except one. Its elements sum to 5,000. Which number is missing?
+--- solution
+The full sum is $100 \times 101/2 = 5050$, so the missing number is $5050 - 5000 = $ **50**. This takes one pass and $O(1)$ memory. XOR-ing all the numbers with $1 \oplus 2 \oplus \cdots \oplus 100$ does the same without any risk of overflow.
+:::
+
+:::problem
+id: algo-xor-single
+title: The Odd One Out
+difficulty: 2
+tags: bits, xor, arrays
+source: Developer interview
+added: 0.3.0
+--- prompt
+Every value in an array of integers appears exactly twice, except one value that appears once. How do you find it in $O(n)$ time and $O(1)$ extra memory?
+--- choices
++ XOR all the values together: pairs cancel, leaving the single value
+- Sort the array and scan for a value without a neighbour
+- Count occurrences in a hash map
+- Sum the values and divide by two
+--- solution
+$x \oplus x = 0$ and $x \oplus 0 = x$, and XOR is associative and commutative, so XOR-ing everything cancels every pair and leaves the lone value. Sorting takes $O(n\log n)$ time and a hash map takes $O(n)$ memory.
+:::
+
+:::problem
+id: algo-horner
+title: Horner's Rule
+difficulty: 1
+tags: polynomials, numerical methods
+answer: 10
+tolerance: 0
+source: Developer interview
+added: 0.3.0
+--- prompt
+How many multiplications does Horner's method need to evaluate a polynomial of degree 10 at one point?
+--- solution
+Horner rewrites $a_{10}x^{10} + \cdots + a_1x + a_0$ as $(\cdots((a_{10}x + a_9)x + a_8)x \cdots)x + a_0$: one multiplication and one addition per degree, so **10** multiplications. Evaluating each power separately would take dozens. Horner is also numerically stable, which is why it is used inside the rational approximations for $N(x)$ and $N^{-1}(x)$.
+:::
+
+:::problem
+id: algo-fair-shuffle
+title: A Fair Shuffle
+difficulty: 2
+tags: randomised algorithms, permutations
+source: Developer interview
+added: 0.3.0
+--- prompt
+Which loop produces a **uniformly** random permutation of an array `a` of length $n$?
+--- choices
++ For i from n−1 down to 1: swap `a[i]` with `a[j]`, where j is uniform in [0, i]
+- For i from 0 to n−1: swap `a[i]` with `a[j]`, where j is uniform in [0, n−1]
+- Sort the array using a comparator that returns a random result
+- Swap two random positions n times
+--- solution
+That is the Fisher–Yates (Knuth) shuffle: each of the $n!$ permutations arises from exactly one sequence of choices. The "swap with any position" loop has $n^n$ equally likely sequences, and since $n^n$ is not divisible by $n!$ for $n > 2$, some permutations must be more likely than others. A random comparator violates sorting's assumptions, and $n$ random swaps leave the result far from uniform.
+:::
+
+:::problem
+id: algo-fibonacci-fast
+title: Fibonacci at Scale
+difficulty: 2
+tags: recursion, matrix exponentiation, complexity
+source: Developer interview
+added: 0.3.0
+--- prompt
+You need $F(n) \bmod m$ for $n = 10^{18}$. What is the best approach?
+--- choices
++ Matrix exponentiation (or fast doubling) by repeated squaring: $O(\log n)$ multiplications
+- A loop from 1 to n: $O(n)$
+- Naive recursion with memoisation
+- Binet's formula in double precision
+--- solution
+$\begin{pmatrix}1&1\\1&0\end{pmatrix}^n$ contains $F(n)$, and squaring computes the power in about $\log_2 n \approx 60$ steps, reducing mod $m$ along the way. A loop of $10^{18}$ steps would take decades, and Binet's formula loses all precision long before $n = 10^{18}$.
+:::
+
+:::problem
+id: algo-times-seven
+title: Multiply by Seven With Shifts
+difficulty: 1
+tags: bits, low level
+source: Developer interview
+added: 0.3.0
+--- prompt
+Without the multiplication operator, which expression computes `7 * x` for an integer `x`?
+--- choices
++ `(x << 3) - x`
+- `(x << 7)`
+- `(x << 2) + 3`
+- `x ^ 7`
+--- solution
+`x << 3` is $8x$, and $8x - x = 7x$. Compilers do this kind of strength reduction automatically. The trick matters more for understanding generated assembly than for writing code.
+:::
+
+:::problem
+id: algo-rolling-mean
+title: A Rolling Mean on Every Tick
+difficulty: 1
+tags: streaming, data structures
+source: Developer interview
+added: 0.3.0
+--- prompt
+Each new trade price must update the mean of the last $k$ prices. What is the best achievable cost per update?
+--- choices
++ $O(1)$: keep a running sum and a ring buffer, add the new price and subtract the one leaving the window
+- $O(k)$: re-sum the window each time
+- $O(\log k)$ with a balanced tree
+- $O(k \log k)$ by sorting the window
+--- solution
+A ring buffer of size $k$ plus a running sum gives constant time and memory proportional to $k$. A rolling **median** is harder; it needs two heaps or an order-statistic tree, at $O(\log k)$ per update. For very long streams of floating-point sums, recompute the sum periodically or use compensated summation to stop error drifting.
+:::
+
+:::problem
+id: algo-dice-from-coin
+title: A Die From a Coin
+difficulty: 3
+tags: probability, rejection sampling, randomised algorithms
+answer: 4
+tolerance: 0.001
+source: Developer interview
+added: 0.3.0
+--- prompt
+You simulate a fair six-sided die with a fair coin: flip three times to get a number from 0 to 7, accept 0–5 as the roll, and start again on 6 or 7. What is the expected number of coin flips per die roll?
+--- solution
+Each attempt uses 3 flips and succeeds with probability $6/8 = 3/4$, so the number of attempts is geometric with mean $4/3$. Expected flips $= 3 \times 4/3 = $ **4**. Rejection sampling like this is how uniform integers are drawn from random bits without bias.
+:::

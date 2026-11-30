@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('qv', {
   showDataFolder: () => ipcRenderer.invoke('shell:showData'),
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
+  compileCpp: (request: unknown) => ipcRenderer.invoke('cpp:compile', request),
   onUpdateStatus: (cb: (status: unknown) => void) => subscribe('update:status', cb),
   onNavigate: (cb: (route: string) => void) => subscribe('app:navigate', cb),
   onCommand: (cb: (name: string) => void) => subscribe('app:command', cb),

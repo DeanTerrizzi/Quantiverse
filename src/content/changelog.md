@@ -1,3 +1,39 @@
+## Version 0.3.0 — Engine Room ⚙️
+
+A new track for programmers who want to become quant developers, and real C++ in the app.
+
+**The Engine Room: a new developer track**
+
+- **Modern C++ for Quant Libraries:** Modern C++ Essentials, Designing a Pricing Library, Generic Programming & Automatic Differentiation, and Linear Algebra in Code.
+- **Numerical Engines:** Building a Monte Carlo Engine, Tree Engines in Practice, Root Finding & Calibration Engines, and Verifying Numerical Code.
+- **Performance Engineering:** The Memory Hierarchy, Inside the CPU (pipelines, branches and ILP), Parallelism (SIMD, multicore and GPUs), and Concurrency for Low-Latency Systems.
+- **Trading Systems Engineering:** Anatomy of a Trading System, Market Data Engineering, Designing a Backtesting Engine, and Production Engineering.
+
+**Real C++, built in**
+
+- C++ exercises are compiled and run on **Compiler Explorer** (godbolt.org) with GCC 15 and C++23, with an assembly view to see what the compiler generates. The app asks once before any code is sent, and the setting lives in Settings.
+- A new **C++ Playground** lab with examples covering C++23 basics, Black–Scholes, Monte Carlo, cache effects, branch prediction and automatic Greeks.
+- 12 C++ exercises with hidden tests, from parsing trades with `std::expected` to a lock-free queue tested with real threads.
+
+**New labs**
+
+- **Cache Simulator:** strides, working sets, matrix walks and data layouts on a simulated CPU cache.
+- **Branch Predictor:** classic predictors against real data patterns, and when branchless code wins.
+- **Parallel Speedup & False Sharing:** Amdahl, Gustafson, coordination costs, and padding counters apart.
+
+**Practice**
+
+- 42 new problems, including two new topics, **Calculus & Linear Algebra** and **C++ & Systems**, plus algorithm puzzles and five new coding challenges (one in C++).
+- A new flashcard deck: Systems & C++ for Quant Devs.
+- The Developer mock interview now draws on systems and maths questions.
+
+**Fixes and polish**
+
+- A new achievement for completing the Engine Room.
+- The reading list credits the new reference books behind this release.
+
+---
+
 ## Version 0.2.0 — Escape Velocity 🌠
 
 The first big content drop: 17 new lessons, 5 new labs, 2 new games and 37 new problems.

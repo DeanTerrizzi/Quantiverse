@@ -111,6 +111,26 @@ assert len(r) == 2, "There should be one fewer return than prices"
 
 Tests are plain Python `assert`s with helpful messages; the learner sees the message of the first failing assert. Make sure the **starter fails** and the **solution passes** — `npm run check:exercises` verifies both.
 
+**C++ exercises** add `lang: cpp` to the header. They run on [Compiler Explorer](https://godbolt.org) (GCC 15, `-std=c++23 -O2`) once the learner has opted in. The `tests` section holds plain statements: the app wraps them in `int main()` after the learner's code and provides two macros, `QV_CHECK(condition, "message")` and `QV_CLOSE(a, b, tolerance, "message")`. A test passes when every check holds. Put every `#include` the tests need in the starter and solution, since tests run inside `main`. `npm run check:exercises` compiles each C++ solution and starter on Compiler Explorer (pass `--skip-cpp` to skip them when offline).
+
+```markdown
+:::exercise
+id: cpp-clamp
+title: Clamp a value
+lang: cpp
+--- prompt
+Implement `clamp01(x)`.
+--- starter
+double clamp01(double x) { return x; }
+--- solution
+#include <algorithm>
+double clamp01(double x) { return std::min(std::max(x, 0.0), 1.0); }
+--- tests
+    QV_CLOSE(clamp01(-2.0), 0.0, 1e-12, "negative values clamp to 0");
+    QV_CLOSE(clamp01(0.25), 0.25, 1e-12, "values inside the range are unchanged");
+:::
+```
+
 ## Practice problems
 
 Problems live in `src/content/problems/NN-topic.md` (topics are listed in `PROBLEM_TOPICS` in `curriculum.ts`):

@@ -55,6 +55,28 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
     ],
   },
   {
+    id: 'engine-room',
+    title: 'Engine Room',
+    level: 'Developer',
+    tagline: 'Build the machinery',
+    description: 'Modern C++, numerical engines, performance engineering and trading-system design: the craft of the quant developer.',
+    icon: 'Cog',
+    theme: {
+      gradient: 'from-rose-500 to-red-600',
+      text: 'text-rose-600 dark:text-rose-400',
+      soft: 'bg-rose-500/10',
+      ring: 'ring-rose-400/40',
+      dot: 'bg-rose-400',
+      hex: '#fb7185',
+    },
+    modules: [
+      { id: 'er-cpp', title: 'Modern C++ for Quant Libraries', description: 'C++23 essentials, pricing-library design, generic numerics and linear algebra in code.', icon: 'Braces' },
+      { id: 'er-numerics', title: 'Numerical Engines', description: 'Monte Carlo, tree and calibration engines, built to be fast and testable, plus how to verify numerical code.', icon: 'Calculator' },
+      { id: 'er-performance', title: 'Performance Engineering', description: 'Caches, pipelines, SIMD, multicore and lock-free concurrency: the hardware behind low latency.', icon: 'Gauge' },
+      { id: 'er-systems', title: 'Trading Systems Engineering', description: 'Trading-system architecture, backtest engines, going live and running models in production.', icon: 'Server' },
+    ],
+  },
+  {
     id: 'deep-space',
     title: 'Deep Space',
     level: 'Advanced',
@@ -121,6 +143,8 @@ export const PROBLEM_TOPICS: ProblemTopic[] = [
   { id: 'coding', title: 'Coding Challenges', icon: 'Code', description: 'Implement quant algorithms in Python.' },
   { id: 'algorithms', title: 'Algorithms & CS', icon: 'Cpu', description: 'Data structures, complexity and classic developer-interview questions.' },
   { id: 'markets', title: 'Markets & Products', icon: 'Globe', description: 'FX, futures curves, volatility trading, crypto and counterparty risk.' },
+  { id: 'math', title: 'Calculus & Linear Algebra', icon: 'Sigma', description: 'Limits, Taylor series, integrals, optimisation and matrices: the math warm-ups interviewers love.' },
+  { id: 'systems', title: 'C++ & Systems', icon: 'Braces', description: 'Memory, caches, concurrency and modern C++ questions from quant-developer interviews.' },
 ];
 
 /** Modules emphasised for each target role (used for personalised recommendations). */
@@ -139,9 +163,9 @@ export const ROLE_FOCUS: Record<string, { label: string; blurb: string; modules:
   },
   developer: {
     label: 'Quant Developer',
-    blurb: 'Strong Python, numerical methods and microstructure knowledge set great quant devs apart.',
-    modules: ['lp-python', 'lp-engineering', 'or-simulation-risk', 'ds-microstructure', 'ds-research'],
-    topics: ['coding', 'algorithms', 'probability'],
+    blurb: 'Modern C++, numerical engines, performance engineering and solid systems design set great quant devs apart.',
+    modules: ['lp-engineering', 'er-cpp', 'er-numerics', 'er-performance', 'er-systems', 'ds-microstructure'],
+    topics: ['systems', 'algorithms', 'coding', 'math'],
   },
   risk: {
     label: 'Risk & Model Validation',

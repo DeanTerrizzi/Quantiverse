@@ -1,4 +1,5 @@
 import CodeMirror from '@uiw/react-codemirror';
+import { cpp as cppLang } from '@codemirror/lang-cpp';
 import { python as pythonLang } from '@codemirror/lang-python';
 import { EditorView, keymap } from '@codemirror/view';
 import { useEffect, useMemo, useRef } from 'react';
@@ -17,6 +18,7 @@ export function CodeEditor({
   onChange,
   onRun,
   readOnly,
+  language = 'python',
   minHeight = '160px',
   maxHeight = '460px',
 }: {
@@ -24,6 +26,7 @@ export function CodeEditor({
   onChange?: (v: string) => void;
   onRun?: () => void;
   readOnly?: boolean;
+  language?: 'python' | 'cpp';
   minHeight?: string;
   maxHeight?: string;
 }) {
@@ -35,7 +38,7 @@ export function CodeEditor({
   }, [onRun]);
   const extensions = useMemo(
     () => [
-      pythonLang(),
+      language === 'cpp' ? cppLang() : pythonLang(),
       baseTheme,
       EditorView.lineWrapping,
       keymap.of([
@@ -48,7 +51,7 @@ export function CodeEditor({
         },
       ]),
     ],
-    [],
+    [language],
   );
   return (
     <div className="overflow-hidden rounded-2xl border border-line">

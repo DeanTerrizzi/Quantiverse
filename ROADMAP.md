@@ -2,31 +2,34 @@
 
 Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
 
+## Shipped in 0.3.0
+
+The **Engine Room** developer track (modern C++, numerical engines, performance engineering, trading-systems engineering), real C++ execution through Compiler Explorer with an assembly view, a C++ playground, cache, branch-prediction and parallel-speedup labs, Calculus & Linear Algebra and C++ & Systems problem sets, and a Systems & C++ flashcard deck.
+
 ## Shipped in 0.2.0
 
 Generating functions and recursions; SQL, C++ and reproducible research; futures curves and roll yield; FX markets; volatility trading; event studies; jumps and Lévy processes; Fourier pricing and the Heston calibration lab; rough volatility; XVA; crypto market structure and AMMs; reinforcement learning for execution; NLP signals; sample interview transcripts and sprint plans; the Probability Gauntlet and Sequences Sprint; card and Fermi market-making modes; Developer, Risk and Sell-side mock interviews; algorithms and markets problem sets; and matplotlib plotting in Python.
 
-## Next content drops
+## Next: 0.4.0
 
-**Launchpad**
-- Linear algebra in code: eigen-decompositions, PCA and SVD with NumPy
-- Data wrangling with real-world messiness: corporate actions, calendars and time zones
+**Engine Room**
+- Data engineering: cleaning market data (corporate actions, survivorship, bad ticks), alternative price bars, tick storage
 
-**Orbit**
-- Fixed income in practice: swaps, curve building and bond risk
-- Factor investing: constructing and evaluating long–short factors
-- Options strategies desk: spreads, calendars and skew trades
+**Deep Space: financial machine learning, hands-on**
+- Information-driven bars, fractional differentiation, sample uniqueness and the sequential bootstrap
+- Combinatorial purged cross-validation, feature importance and bet sizing
+- Labs: price bars, fractional differentiation, cross-validation leakage
 
-**Deep Space**
-- NLP signal pipeline lab: from documents to a backtested factor
-- Local–stochastic volatility and exotic pricing in practice
-- Market-making with RL vs Avellaneda–Stoikov
-- Portfolio optimisation with transaction costs and constraints
-- High-frequency econometrics: realised measures and microstructure noise
+**Deep Space: rates and credit in code**
+- Building SOFR curves: bootstrapping and interpolation, with a curve-builder lab
+- Caps, floors and swaptions with normal (Bachelier) volatility; Bermudan swaptions by least-squares Monte Carlo
+- CDS pricing and survival-curve bootstrapping; cross-currency swaps
 
-**Mission Control**
-- More mock-interview packs and role-specific question banks
-- Take-home assignment walkthroughs
+**Also planned**
+- Smile dynamics and smile-adjusted Greeks
+- Strategy parameter optimisation: grid search, Bayesian optimisation (with a lab) and overfitting guardrails
+- Performance attribution and impact-aware portfolio construction
+- Market case studies: the 2015 CHF de-pegging, negative rates, the 2021 meme-stock squeeze, the 2022 inflation shock
 
 ## Practice & games
 

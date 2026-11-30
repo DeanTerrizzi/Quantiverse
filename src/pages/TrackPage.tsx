@@ -61,7 +61,7 @@ export function TrackPage() {
                 </span>
               </div>
               <p className="mb-4 max-w-2xl text-muted">{m.description}</p>
-              <div className="grid gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 {m.lessons.map((l, i) => {
                   const isDone = Boolean(done[l.id]);
                   const isNext = l.id === nextId;
@@ -71,7 +71,7 @@ export function TrackPage() {
                       key={l.id}
                       to={`/lesson/${l.id}`}
                       className={cn(
-                        'group flex items-center gap-4 rounded-2xl border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong',
+                        'group flex min-w-0 items-center gap-4 rounded-2xl border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong',
                         isNext ? cn('border-transparent ring-2', track.theme.ring) : 'border-line',
                       )}
                     >

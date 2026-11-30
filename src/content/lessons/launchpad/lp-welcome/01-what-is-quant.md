@@ -63,10 +63,11 @@ This simple calculation — probability times payoff, compared against price —
 
 ## How this app will take you there
 
-Quantiverse is organised into four tracks:
+Quantiverse is organised into five tracks:
 
-- **Launchpad** (beginner): probability, statistics, calculus, linear algebra, returns, bonds and Python.
+- **Launchpad** (beginner): probability, statistics, calculus, linear algebra, returns, bonds, Python and engineering basics.
 - **Orbit** (intermediate): stochastic processes, derivatives, Black–Scholes, portfolio theory, time series, Monte Carlo and risk.
+- **Engine Room** (developer): modern C++, numerical engines, performance engineering and trading-system design.
 - **Deep Space** (advanced): stochastic calculus, exotic and American options, interest-rate and credit models, market microstructure, machine learning and research rigor.
 - **Mission Control** (career): roles, firms, interviews, projects and a study plan.
 

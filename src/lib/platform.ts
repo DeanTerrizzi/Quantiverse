@@ -1,4 +1,5 @@
 /** Typed access to the Electron preload bridge, with browser fallbacks for `vite dev` in a normal browser. */
+import type { CppRequest, CppResponse } from './cpp';
 
 export interface AppInfo {
   version: string;
@@ -39,6 +40,7 @@ interface Bridge {
   onUpdateStatus(cb: (s: UpdateStatus) => void): () => void;
   onNavigate(cb: (route: string) => void): () => void;
   onCommand(cb: (name: string) => void): () => void;
+  compileCpp(request: CppRequest): Promise<CppResponse>;
 }
 
 declare global {
@@ -92,6 +94,14 @@ export function onNavigate(cb: (route: string) => void): () => void {
 
 export function onCommand(cb: (name: string) => void): () => void {
   return bridge ? bridge.onCommand(cb) : () => undefined;
+}
+
+/** Compile (and optionally run) C++ on Compiler Explorer via the main process. Desktop only. */
+export async function compileCppRemote(request: CppRequest): Promise<CppResponse> {
+  if (!bridge) {
+    return { ok: false, error: 'C++ runs in the desktop app.', compiler: '', buildOk: false, diagnostics: '', stdout: '', stderr: '', exitCode: null, timedOut: false };
+  }
+  return bridge.compileCpp(request);
 }
 
 /* ------------------------- zustand-compatible storage ------------------------ */

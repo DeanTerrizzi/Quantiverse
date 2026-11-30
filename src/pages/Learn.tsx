@@ -14,7 +14,7 @@ export function Learn() {
       <PageHeader
         eyebrow="Curriculum"
         title="Your path to quant"
-        subtitle={`${contentStats.lessons} lessons across ${contentStats.modules} modules and four tracks — from first principles to the research frontier. Roughly ${Math.round(totalMinutes / 60)} hours of focused study, plus labs and practice.`}
+        subtitle={`${contentStats.lessons} lessons across ${contentStats.modules} modules and ${tracks.length} tracks — from first principles to the research frontier. Roughly ${Math.round(totalMinutes / 60)} hours of focused study, plus labs and practice.`}
         icon={<GraduationCap className="h-7 w-7" />}
       />
       <div className="grid gap-6 md:grid-cols-2">

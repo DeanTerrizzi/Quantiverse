@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, ListChecks, PartyPopper, Sparkles } from 'lucide-react';
 import { Callout, Reveal } from '@/components/Callout';
 import { CodeExercise } from '@/components/CodeExercise';
+import { CppExercise } from '@/components/CppExercise';
 import { Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
 import { QuizBlock } from '@/components/Quiz';
@@ -26,7 +27,7 @@ function BlockView({ block, qOffset }: { block: Block; qOffset: number }) {
     case 'callout':
       return <Callout variant={block.variant} title={block.title} text={block.text} />;
     case 'exercise':
-      return <CodeExercise exercise={block.exercise} />;
+      return block.exercise.lang === 'cpp' ? <CppExercise exercise={block.exercise} /> : <CodeExercise exercise={block.exercise} />;
     case 'reveal':
       return <Reveal title={block.title} text={block.text} />;
   }

@@ -55,9 +55,19 @@ import {
   Swords,
   Wrench,
   type LucideIcon,
+  Braces,
+  Cog,
+  GitBranch,
+  MemoryStick,
+  Server,
 } from 'lucide-react';
 
 export const ICONS: Record<string, LucideIcon> = {
+  Braces,
+  Cog,
+  GitBranch,
+  MemoryStick,
+  Server,
   Activity,
   Atom,
   Award,

@@ -18,6 +18,8 @@ const sandbox: Loader = () => import('./labs/sandbox');
 const volatility: Loader = () => import('./labs/volatility');
 const learning: Loader = () => import('./labs/learning');
 const markets: Loader = () => import('./labs/markets');
+const cppLabs: Loader = () => import('./labs/cpp');
+const hardware: Loader = () => import('./labs/hardware');
 
 function from(loader: Loader, name: string): LazyExoticComponent<ComponentType<WidgetProps>> {
   return lazy(async () => {
@@ -56,6 +58,10 @@ export const WIDGETS: Record<string, LazyExoticComponent<ComponentType<WidgetPro
   'short-rate': from(rates, 'ShortRate'),
   compounding: from(rates, 'Compounding'),
   'python-sandbox': from(sandbox, 'PythonSandbox'),
+  'cpp-sandbox': from(cppLabs, 'CppSandbox'),
+  'cache-sim': from(hardware, 'CacheLab'),
+  'branch-predictor': from(hardware, 'BranchLab'),
+  'parallel-speedup': from(hardware, 'ParallelLab'),
   heston: from(volatility, 'HestonLab'),
   'rough-vol': from(volatility, 'RoughVol'),
   'rl-execution': from(learning, 'RLExecution'),

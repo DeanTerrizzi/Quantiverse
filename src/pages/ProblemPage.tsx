@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, CircleX, Eye, Lightbulb, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { CodeExercise } from '@/components/CodeExercise';
+import { CppExercise } from '@/components/CppExercise';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { orderChoices } from '@/components/Quiz';
 import { Badge, Button, DifficultyBadge } from '@/components/ui';
@@ -94,7 +95,7 @@ export function ProblemPage() {
       <div className="card mt-6 p-6">
         <Markdown>{p.prompt}</Markdown>
 
-        {p.kind === 'code' && p.exercise && <CodeExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />}
+        {p.kind === 'code' && p.exercise && (p.exercise.lang === 'cpp' ? <CppExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} /> : <CodeExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />)}
 
         {p.kind === 'numeric' && (
           <div className="mt-5 flex flex-wrap items-center gap-3">
