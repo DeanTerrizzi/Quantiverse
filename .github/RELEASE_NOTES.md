@@ -1,9 +1,9 @@
-## What's new in 0.4.0: Pocket Universe 📱
+## What's new in 0.5.0: Signal & Noise 📡
 
-- **Quantiverse is now on phones and tablets.** Native apps for **Android** (7 and later) and **iPhone and iPad** (iOS 15 and later), with every lesson, lab, game and practice problem from the desktop app.
-- **Built for touch:** bottom tabs on phones, a "More" menu, labs that put the chart first, and charts you can scrub with a finger. Tablets get the full sidebar in landscape.
-- **Python and C++ run on your phone**, and your progress is saved on the device. Back it up or move it between devices with the share sheet in Settings.
-- The apps tell you when a new version is out.
+- **12 hands-on lessons** in three new modules: **Research Data Engineering** (cleaning market data, bars from ticks, storing ticks), **Financial ML, Hands-On** (fractional differentiation, sample weights, purged and combinatorial cross-validation, feature importance and bet sizing) and **Rates & Credit in Code** (SOFR curves, normal-vol options, Bermudan swaptions by Monte Carlo, CDS survival curves, cross-currency swaps).
+- **4 new labs:** Bars from Ticks, Fractional Differentiation, Cross-Validation Leakage and a SOFR Curve Builder.
+- **18 new coding exercises** in the lessons (one in C++) and **27 new practice problems**, plus two flashcard decks.
+- **On phones and tablets:** a row of code keys above the on-screen keyboard (Tab, brackets, operators, cursor keys, undo) while you write code.
 
 ## Download
 

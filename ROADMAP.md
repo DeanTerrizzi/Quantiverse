@@ -2,6 +2,10 @@
 
 Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
 
+## Shipped in 0.5.0
+
+Hands-on research and rates engineering: a **Research Data Engineering** module in the Engine Room (cleaning market data, bars from ticks, tick storage), **Financial ML, Hands-On** in Deep Space (fractional differentiation, sample weights and the sequential bootstrap, purged and combinatorial cross-validation, feature importance and bet sizing), and **Rates & Credit in Code** (SOFR curve building, normal-vol caps, floors and swaptions, Bermudans by least-squares Monte Carlo, CDS survival curves, cross-currency swaps). Four new labs (bars from ticks, fractional differentiation, cross-validation leakage, a SOFR curve builder), 27 problems, two flashcard decks, and a row of code keys above the phone keyboard.
+
 ## Shipped in 0.4.0
 
 Quantiverse on phones and tablets: native **Android** and **iPhone/iPad** apps built from the same code as the desktop app, with a touch-first layout (bottom tabs, finger-scrubbed charts), on-device progress storage, share-sheet backups and in-app update notices. Every release now ships a signed Android APK and an iOS build alongside the desktop installers.
@@ -14,22 +18,8 @@ The **Engine Room** developer track (modern C++, numerical engines, performance 
 
 Generating functions and recursions; SQL, C++ and reproducible research; futures curves and roll yield; FX markets; volatility trading; event studies; jumps and Lévy processes; Fourier pricing and the Heston calibration lab; rough volatility; XVA; crypto market structure and AMMs; reinforcement learning for execution; NLP signals; sample interview transcripts and sprint plans; the Probability Gauntlet and Sequences Sprint; card and Fermi market-making modes; Developer, Risk and Sell-side mock interviews; algorithms and markets problem sets; and matplotlib plotting in Python.
 
-## Next: 0.5.0
+## Next: 0.6.0
 
-**Engine Room**
-- Data engineering: cleaning market data (corporate actions, survivorship, bad ticks), alternative price bars, tick storage
-
-**Deep Space: financial machine learning, hands-on**
-- Information-driven bars, fractional differentiation, sample uniqueness and the sequential bootstrap
-- Combinatorial purged cross-validation, feature importance and bet sizing
-- Labs: price bars, fractional differentiation, cross-validation leakage
-
-**Deep Space: rates and credit in code**
-- Building SOFR curves: bootstrapping and interpolation, with a curve-builder lab
-- Caps, floors and swaptions with normal (Bachelier) volatility; Bermudan swaptions by least-squares Monte Carlo
-- CDS pricing and survival-curve bootstrapping; cross-currency swaps
-
-**Also planned**
 - Smile dynamics and smile-adjusted Greeks
 - Strategy parameter optimisation: grid search, Bayesian optimisation (with a lab) and overfitting guardrails
 - Performance attribution and impact-aware portfolio construction

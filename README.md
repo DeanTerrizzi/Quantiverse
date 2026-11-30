@@ -28,21 +28,22 @@ Quantiverse is a free, open-source desktop app that takes you from "what is a pr
 
 | | |
 |---|---|
-| 🚀 **117 interactive lessons** | Five tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Engine Room** (quant developer), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and nearly 600 quiz questions. Topics run from probability, SQL and modern C++ to Heston, rough volatility, XVA, low-latency systems and reinforcement learning. |
-| 🧪 **38 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs, a CPU cache simulator, a branch predictor, parallel speedup and a C++ playground. |
-| 🎯 **191 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics, derivatives, stochastic calculus, risk, markets, algorithms, calculus and linear algebra, C++ and systems, and Fermi questions — with hints and full solutions — plus a daily challenge. |
-| 🐍 **Real Python and C++** | 69 coding exercises and challenges with hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, SQLite and matplotlib. C++23 is compiled with GCC 15 on [Compiler Explorer](https://godbolt.org), with an assembly view. |
+| 🚀 **129 interactive lessons** | Five tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Engine Room** (quant developer), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and over 640 quiz questions. Topics run from probability, SQL and modern C++ to Heston, rough volatility, SOFR curves, Bermudan swaptions, financial machine learning, low-latency systems and reinforcement learning. |
+| 🧪 **42 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs, a CPU cache simulator, a branch predictor, parallel speedup, a C++ playground, bars from ticks, fractional differentiation, cross-validation leakage and a SOFR curve builder. |
+| 🎯 **218 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics and financial ML, derivatives and rates, stochastic calculus, risk, credit and FX markets, algorithms, calculus and linear algebra, C++ and systems, and Fermi questions — with hints and full solutions — plus a daily challenge. |
+| 🐍 **Real Python and C++** | 90 coding exercises and challenges with hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, SQLite and matplotlib. C++23 is compiled with GCC 15 on [Compiler Explorer](https://godbolt.org), with an assembly view. |
 | 🎤 **Interview prep** | An 80-in-8 **Mental Math Sprint**, a **Probability Gauntlet**, a **Sequences Sprint**, a **Market-Making Game** (dice, cards and Fermi modes) where informed traders try to pick you off, and timed **Mock Interviews** in six flavours. |
-| 🧠 **Spaced repetition** | 177 flashcards across 11 decks (formulas, Greeks, stochastic calculus, markets, advanced models, systems and C++, interview numbers) on a Leitner schedule. |
+| 🧠 **Spaced repetition** | 227 flashcards across 13 decks (formulas, Greeks, stochastic calculus, markets, advanced models, systems and C++, research data and financial ML, rates and credit, interview numbers) on a Leitner schedule. |
 | 🌟 **Motivation that works** | XP, levels and ranks, daily goals, streaks, 33 achievements and a cheerful mascot named Quasi. Light and dark themes. |
 
 ### The curriculum
 
 | Track | Modules |
 |---|---|
-| **Launchpad** · Beginner | Welcome to Quant · Probability Foundations · Statistics for Quants · The Math Toolkit · Returns, Risk & Money · Python for Quants |
+| **Launchpad** · Beginner | Welcome to Quant · Probability Foundations · Statistics for Quants · The Math Toolkit · Returns, Risk & Money · Python for Quants · The Engineer’s Toolkit |
 | **Orbit** · Intermediate | Stochastic Processes · Options & Derivatives · Black–Scholes & the Greeks · Portfolio Theory · Time Series & Econometrics · Simulation, Backtesting & Risk |
-| **Deep Space** · Advanced | Stochastic Calculus · Advanced Derivatives Pricing · Fixed Income, Rates & Credit · Market Microstructure & Execution · Machine Learning for Finance · Portfolio Construction & Research Rigor |
+| **Engine Room** · Developer | Modern C++ for Quant Libraries · Numerical Engines · Performance Engineering · Trading Systems Engineering · Research Data Engineering |
+| **Deep Space** · Advanced | Stochastic Calculus · Advanced Derivatives Pricing · Fixed Income, Rates & Credit · Rates & Credit in Code · Market Microstructure & Execution · Machine Learning for Finance · Financial ML, Hands-On · Portfolio Construction & Research Rigor |
 | **Mission Control** · Career | Breaking Into Quant · Interview Mastery · Build Your Edge |
 
 ## Screenshots

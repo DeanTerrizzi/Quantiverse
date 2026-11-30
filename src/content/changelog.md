@@ -1,3 +1,46 @@
+## Version 0.5.0 — Signal & Noise 📡
+
+Twelve hands-on lessons on research data, financial machine learning, and rates and credit in code, with four new labs.
+
+**Engine Room: Research Data Engineering**
+
+- **Cleaning Market Data:** corporate-action adjustment factors, survivorship and the security master, robust bad-tick filters, arbitrage checks for options data, missing data and trading calendars.
+- **Sampling Bars from Ticks:** why time bars mislead, tick, volume and dollar bars, imbalance bars, the CUSUM event filter, and a streaming dollar-bar builder in C++.
+- **Storing and Querying Ticks:** Parquet from the inside, delta, zigzag and varint encoding, partitioning, as-of joins and point-in-time (bitemporal) data.
+
+**Deep Space: Financial ML, Hands-On**
+
+- **Fractional Differentiation:** keep memory while making prices stationary, and find the smallest *d* that passes a unit-root test.
+- **Sample Weights & the Sequential Bootstrap:** concurrency, uniqueness, return attribution and time decay for overlapping labels.
+- **Purged & Combinatorial Cross-Validation in Code:** purged k-fold with an embargo, and CPCV's distribution of backtest paths.
+- **Feature Importance & Bet Sizing:** permutation importance, substitution effects and clustered importance, then position sizes from probabilities.
+
+**Deep Space: Rates & Credit in Code**
+
+- **Building a SOFR Curve:** instruments and conventions, bootstrapping with a root finder, interpolation and forwards, meeting dates, turns and futures convexity.
+- **Caps, Floors & Swaptions with Normal Vols:** Bachelier pricing, caplets on compounded SOFR, parity, Greeks and implied normal volatility.
+- **Bermudan Swaptions by Least-Squares Monte Carlo:** Hull–White with closed-form bond prices, Longstaff–Schwartz in code, calibration and bias.
+- **CDS Pricing & Survival Curves** and **Cross-Currency Swaps & the Basis:** the standard CDS contract, hazard-rate bootstrapping and upfronts; constant and resettable notionals, collateral-consistent discounting and the basis curve.
+
+**New labs**
+
+- **Bars from Ticks:** cut one trade stream into time, tick, volume and dollar bars and compare their returns.
+- **Fractional Differentiation:** dial *d* and watch stationarity and memory trade off.
+- **Cross-Validation Leakage:** shuffled k-fold "finds" skill in pure noise; purging brings it back to 50%.
+- **SOFR Curve Builder:** compare interpolation methods by their forward rates, and see how far a one-quote bump spreads.
+
+**Practice**
+
+- 27 new problems on data engineering, financial ML, rates, credit and FX, including 3 coding challenges, and 18 new coding exercises inside the lessons.
+- Two new flashcard decks: Research Data & Financial ML, and Rates & Credit in Code.
+
+**Phones and tablets**
+
+- A row of code keys (Tab, brackets, operators, cursor keys and undo) appears above the on-screen keyboard while you write code, and the tab bar steps aside while you type.
+- Fixed a rare case on Android where the app kept a hidden copy of itself running after the system restarted its screen.
+
+---
+
 ## Version 0.4.0 — Pocket Universe 📱
 
 Quantiverse now runs on phones and tablets.
