@@ -2,6 +2,10 @@
 
 Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
 
+## Shipped in 0.4.0
+
+Quantiverse on phones and tablets: native **Android** and **iPhone/iPad** apps built from the same code as the desktop app, with a touch-first layout (bottom tabs, finger-scrubbed charts), on-device progress storage, share-sheet backups and in-app update notices. Every release now ships a signed Android APK and an iOS build alongside the desktop installers.
+
 ## Shipped in 0.3.0
 
 The **Engine Room** developer track (modern C++, numerical engines, performance engineering, trading-systems engineering), real C++ execution through Compiler Explorer with an assembly view, a C++ playground, cache, branch-prediction and parallel-speedup labs, Calculus & Linear Algebra and C++ & Systems problem sets, and a Systems & C++ flashcard deck.
@@ -10,7 +14,7 @@ The **Engine Room** developer track (modern C++, numerical engines, performance 
 
 Generating functions and recursions; SQL, C++ and reproducible research; futures curves and roll yield; FX markets; volatility trading; event studies; jumps and Lévy processes; Fourier pricing and the Heston calibration lab; rough volatility; XVA; crypto market structure and AMMs; reinforcement learning for execution; NLP signals; sample interview transcripts and sprint plans; the Probability Gauntlet and Sequences Sprint; card and Fermi market-making modes; Developer, Risk and Sell-side mock interviews; algorithms and markets problem sets; and matplotlib plotting in Python.
 
-## Next: 0.4.0
+## Next: 0.5.0
 
 **Engine Room**
 - Data engineering: cleaning market data (corporate actions, survivorship, bad ticks), alternative price bars, tick storage
@@ -40,7 +44,8 @@ Generating functions and recursions; SQL, C++ and reproducible research; futures
 ## App features
 
 - Downloadable content packs so new lessons can arrive without reinstalling
-- Optional progress sync between devices
+- Optional progress sync between devices (desktop ↔ phone)
+- App Store / TestFlight and Google Play listings
 - Notes and highlights inside lessons
 - Offline bundle of the Python runtime
 - Signed and notarized builds for macOS; signed Windows installer

@@ -8,11 +8,10 @@ Quantiverse now runs on phones and tablets.
 - A layout designed for touch: a bottom tab bar on phones, a "More" menu, labs that put the chart first, and charts you can scrub with a finger.
 - Python runs on your phone too, and C++ exercises compile on Compiler Explorer just like on the desktop.
 - Your progress is saved on the device, protected against the system clearing web storage. Back it up or move it between devices with the share sheet in Settings.
-- The apps tell you when a new version is out.
+- The apps tell you when a new version is out, and have their own icons and launch screens.
 
 **Everywhere**
 
-- Phones and tablets get their own app icons and launch screens.
 - If the app ever fails to start, it now shows the error instead of a blank screen.
 
 ---
