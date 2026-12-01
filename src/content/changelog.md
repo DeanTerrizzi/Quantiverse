@@ -1,3 +1,16 @@
+## Version 0.4.1 — Fixes & avatars 🧑‍🚀
+
+**Make it yours**
+
+- About 60 avatars to choose from, in four groups (space, people, animals and fun), with skin tones for people. Change yours any time in Settings, where you can now also update your experience level.
+
+**Fixes**
+
+- Your choices during setup (experience, dream role and daily goal) now show which one is selected. They were being saved, but a styling bug hid the highlight on every platform. The same bug hid a few other highlights, such as the green border on solved problems.
+- Labs now count as explored, and give their XP, only once you actually use them, not as soon as a lesson containing one opens.
+
+---
+
 ## Version 0.4.0 — Pocket Universe 📱
 
 Quantiverse now runs on phones and tablets.

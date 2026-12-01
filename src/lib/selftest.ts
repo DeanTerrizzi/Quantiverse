@@ -19,4 +19,51 @@ export async function runSelfTest(): Promise<void> {
   } catch (e) {
     console.info(`[quantiverse] cpp failed: ${String(e)}`);
   }
+  await checkOnboardingSelection();
+  await checkLabNeedsInteraction();
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const buttonWith = (re: RegExp) => [...document.querySelectorAll('button')].find((b) => re.test(b.textContent ?? ''));
+
+/**
+ * On a fresh install, step through onboarding and check that a chosen option looks different from the
+ * others (a stylesheet bug once made selections invisible on every platform).
+ */
+async function checkOnboardingSelection(): Promise<void> {
+  const { useProgress } = await import('@/store/progress');
+  if (useProgress.getState().profile.onboarded) return;
+  try {
+    buttonWith(/Let.s go/)?.click();
+    await pause(500);
+    const input = document.querySelector('input');
+    if (input) {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Test');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await pause(300);
+    buttonWith(/Continue/)?.click();
+    await pause(600);
+    const options = [...document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')];
+    options[2]?.click();
+    await pause(500);
+    const look = (b: HTMLElement | undefined) => (b ? `${getComputedStyle(b).borderTopColor}|${getComputedStyle(b).boxShadow}` : '');
+    const visible = options.length >= 3 && options[2].getAttribute('aria-pressed') === 'true' && look(options[2]) !== look(options[0]);
+    console.info(visible ? '[quantiverse] onboarding selection visible' : `[quantiverse] onboarding selection invisible (${options.length} options)`);
+  } catch (e) {
+    console.info(`[quantiverse] onboarding selection invisible: ${String(e)}`);
+  }
+}
+
+/** Opening a lesson with a lab inside must not award the lab's XP until the learner uses the lab. */
+async function checkLabNeedsInteraction(): Promise<void> {
+  const { useProgress } = await import('@/store/progress');
+  if (!useProgress.getState().profile.onboarded) {
+    useProgress.getState().completeOnboarding({ name: 'Test', avatar: '🧑‍🚀', experience: 'some', role: 'developer', dailyGoal: 50 });
+  }
+  const before = useProgress.getState().xp;
+  window.location.hash = '#/lesson/time-value-of-money';
+  await pause(4000);
+  const s = useProgress.getState();
+  console.info(!s.labs['compounding'] && s.xp === before ? '[quantiverse] lab xp ok' : '[quantiverse] lab xp awarded without interaction');
 }

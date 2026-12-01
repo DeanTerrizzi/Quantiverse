@@ -1,9 +1,10 @@
-## What's new in 0.4.0: Pocket Universe 📱
+## What's new in 0.4.1
 
-- **Quantiverse is now on phones and tablets.** Native apps for **Android** (7 and later) and **iPhone and iPad** (iOS 15 and later), with every lesson, lab, game and practice problem from the desktop app.
-- **Built for touch:** bottom tabs on phones, a "More" menu, labs that put the chart first, and charts you can scrub with a finger. Tablets get the full sidebar in landscape.
-- **Python and C++ run on your phone**, and your progress is saved on the device. Back it up or move it between devices with the share sheet in Settings.
-- The apps tell you when a new version is out.
+- **Fixed:** your choices during setup (experience, dream role and daily goal) now show as selected. They were saved, but a styling bug hid the highlight on every platform, along with a few other highlights such as the green border on solved problems.
+- **Fixed:** labs give their XP only once you actually use them, not as soon as a lesson containing one opens.
+- **About 60 avatars** in four groups, with skin tones for people. Change yours, and your experience level, any time in Settings.
+
+Quantiverse 0.4 runs on Android phones and tablets and on iPhone and iPad, as well as macOS and Windows.
 
 ## Download
 

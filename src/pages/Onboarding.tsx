@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Rocket } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Rocket } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { Mascot, SpeechBubble } from '@/components/Mascot';
 import { Button } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
@@ -10,8 +11,6 @@ import { isMac } from '@/lib/platform';
 import { cn } from '@/lib/util';
 import { useProgress, type Experience, type Role } from '@/store/progress';
 import { LABS } from '@/widgets/registry';
-
-const AVATARS = ['🧑‍🚀', '👩‍🚀', '👨‍🚀', '🦊', '🐂', '🦉', '🐼', '🤖', '🧠', '🚀', '🪐', '🎲'];
 
 const EXPERIENCE: { value: Experience; title: string; body: string; emoji: string }[] = [
   { value: 'new', title: 'Brand new', body: 'Curious, but math and markets feel unfamiliar.', emoji: '🌱' },
@@ -40,7 +39,7 @@ export function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [avatar, setAvatar] = useState('🧑‍🚀');
   const [experience, setExperience] = useState<Experience>('new');
   const [role, setRole] = useState<Role>('curious');
   const [dailyGoal, setDailyGoal] = useState(60);
@@ -117,17 +116,8 @@ export function Onboarding() {
                 className="w-full rounded-2xl border border-line bg-surface px-5 py-4 text-center text-xl font-semibold text-ink outline-none placeholder:text-faint focus:border-brand"
               />
               <div className="mt-6 text-center text-sm font-semibold text-muted">Pick an avatar</div>
-              <div className="mt-3 grid grid-cols-6 gap-2">
-                {AVATARS.map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    onClick={() => setAvatar(a)}
-                    className={cn('grid aspect-square place-items-center rounded-2xl border text-3xl transition-all', a === avatar ? 'scale-105 border-brand bg-violet-500/15 ring-2 ring-violet-400/40' : 'border-line bg-surface hover:-translate-y-0.5')}
-                  >
-                    {a}
-                  </button>
-                ))}
+              <div className="mt-3">
+                <AvatarPicker value={avatar} onChange={setAvatar} />
               </div>
             </div>
           )}
@@ -139,8 +129,10 @@ export function Onboarding() {
                   key={e.value}
                   type="button"
                   onClick={() => setExperience(e.value)}
-                  className={cn('card flex items-start gap-4 p-5 text-left transition-all', experience === e.value ? 'border-brand ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                  aria-pressed={experience === e.value}
+                  className={cn('card relative flex items-start gap-4 p-5 text-left transition-all', experience === e.value ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
                 >
+                  {experience === e.value && <CircleCheck className="absolute top-3 right-3 h-5 w-5 text-brand-ink" aria-hidden />}
                   <span className="text-3xl">{e.emoji}</span>
                   <span>
                     <span className="block font-bold text-ink">{e.title}</span>
@@ -160,8 +152,10 @@ export function Onboarding() {
                     key={r.value}
                     type="button"
                     onClick={() => setRole(r.value)}
-                    className={cn('card flex items-center gap-4 p-4 text-left transition-all', role === r.value ? 'border-brand ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                    aria-pressed={role === r.value}
+                    className={cn('card relative flex items-center gap-4 p-4 pr-10 text-left transition-all', role === r.value ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
                   >
+                    {role === r.value && <CircleCheck className="absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-brand-ink" aria-hidden />}
                     <span className="text-3xl">{r.emoji}</span>
                     <span className="min-w-0">
                       <span className="block font-bold text-ink">{info.label}</span>
@@ -181,8 +175,10 @@ export function Onboarding() {
                     key={g.xp}
                     type="button"
                     onClick={() => setDailyGoal(g.xp)}
-                    className={cn('card p-5 text-center transition-all', dailyGoal === g.xp ? 'border-brand ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
+                    aria-pressed={dailyGoal === g.xp}
+                    className={cn('card relative p-5 text-center transition-all', dailyGoal === g.xp ? 'border-brand bg-violet-500/10 ring-2 ring-violet-400/40' : 'hover:-translate-y-0.5')}
                   >
+                    {dailyGoal === g.xp && <CircleCheck className="absolute top-3 right-3 h-5 w-5 text-brand-ink" aria-hidden />}
                     <div className="font-display text-3xl font-bold text-gradient">{g.xp}</div>
                     <div className="text-xs font-semibold text-faint">XP / day</div>
                     <div className="mt-2 font-bold text-ink">{g.label}</div>

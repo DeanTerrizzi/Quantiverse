@@ -7,20 +7,20 @@ import { Icon } from '@/content/icons';
 import { lessonById } from '@/content';
 import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
-import { LabRenderer } from '@/widgets';
+import { LabRenderer, useLabInteraction } from '@/widgets';
 import { labById } from '@/widgets/registry';
 import { NotFound } from './NotFound';
 
 export function LabPage() {
   const { labId } = useParams();
   const lab = labId ? labById[labId] : undefined;
-  const visitLab = useProgress((s) => s.visitLab);
+  const interaction = useLabInteraction(lab?.id);
+  const explored = useProgress((s) => (lab ? Boolean(s.labs[lab.id]) : false));
   const [tried, setTried] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    if (lab) visitLab(lab.id);
     setTried({});
-  }, [lab, visitLab]);
+  }, [lab]);
 
   if (!lab) return <NotFound />;
   const related = (lab.related ?? []).map((id) => lessonById[id]).filter(Boolean);
@@ -45,9 +45,10 @@ export function LabPage() {
         </div>
       </div>
 
-      <div className="card p-4 sm:p-6">
+      <div className="card p-4 sm:p-6" {...interaction}>
         <LabRenderer id={lab.id} />
       </div>
+      {!explored && <p className="mt-2 text-center text-xs text-faint">Try the controls to explore this lab (+15 XP the first time).</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="card p-6">

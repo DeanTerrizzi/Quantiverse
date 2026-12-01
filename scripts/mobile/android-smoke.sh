@@ -29,6 +29,13 @@ for _ in $(seq 1 90); do
   sleep 2
 done
 
+# The self-test then checks onboarding choices and lab XP.
+for _ in $(seq 1 20); do
+  capture
+  if grep -qE "\[quantiverse\] lab xp (ok|awarded)" "$LOG"; then break; fi
+  sleep 2
+done
+
 # Android recreates the activity when the font size changes: the app must start again.
 READY=$(count "\[quantiverse\] ready")
 adb shell settings put system font_scale 1.3
@@ -41,6 +48,11 @@ sleep 5
 adb exec-out screencap -p > mobile-shots/android-phone-large-text.png
 capture
 
+if ! grep -q "\[quantiverse\] onboarding selection visible" "$LOG" || ! grep -q "\[quantiverse\] lab xp ok" "$LOG"; then
+  echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used"
+  grep -E "onboarding selection|lab xp" "$LOG" || true
+  exit 1
+fi
 if grep -q "\[boot-guard\]" "$LOG" || [ "$READY" -eq 0 ] || [ "$(count "\[quantiverse\] ready")" -le "$READY" ]; then
   echo "::error::The Android app did not start correctly, or did not come back after being recreated"
   grep -E "Console|boot-guard|BridgeActivity|App destroyed" "$LOG" | tail -30 || true
@@ -51,4 +63,4 @@ if ! grep -q "\[quantiverse\] python ok" "$LOG" || ! grep -q "\[quantiverse\] cp
   echo "::error::Python or C++ did not work in the Android app"
   exit 1
 fi
-echo "Android app started, came back after being recreated, and Python and C++ work."
+echo "Android app started, onboarding choices show, labs need a tap before giving XP, the app came back after being recreated, and Python and C++ work."
