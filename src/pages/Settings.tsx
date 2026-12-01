@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { Download, FolderOpen, Monitor, Moon, RefreshCw, Sun, Trash2, Upload } from 'lucide-react';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { Button, Card, Modal, PageHeader, Segmented, SectionTitle, Toggle } from '@/components/ui';
 import { ROLE_FOCUS } from '@/content/curriculum';
 import { appInfo, checkForUpdates, isElectron, isMobileApp, openExternal, REPO_URL, showDataFolder } from '@/lib/platform';
 import { shareTextFile } from '@/lib/native';
-import { useProgress, type Role } from '@/store/progress';
+import { useProgress, type Experience, type Role } from '@/store/progress';
 import { useUI } from '@/store/ui';
 
-const AVATARS = ['🧑‍🚀', '👩‍🚀', '👨‍🚀', '🦊', '🐂', '🦉', '🐼', '🤖', '🧠', '🚀', '🪐', '🎲'];
 
 export function Settings() {
   const settings = useProgress((s) => s.settings);
@@ -69,13 +69,21 @@ export function Settings() {
             </label>
             <div>
               <span className="mb-1.5 block text-sm font-semibold text-ink-soft">Avatar</span>
-              <div className="flex flex-wrap gap-2">
-                {AVATARS.map((a) => (
-                  <button key={a} type="button" onClick={() => updateProfile({ avatar: a })} className={`grid h-11 w-11 place-items-center rounded-xl border text-2xl ${profile.avatar === a ? 'border-brand bg-violet-500/15' : 'border-line'}`}>
-                    {a}
-                  </button>
-                ))}
-              </div>
+              <AvatarPicker value={profile.avatar} onChange={(avatar) => updateProfile({ avatar })} />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-sm font-semibold text-ink-soft">Experience</span>
+              <Segmented
+                size="sm"
+                value={profile.experience}
+                onChange={(v: Experience) => updateProfile({ experience: v })}
+                options={[
+                  { value: 'new', label: 'Brand new' },
+                  { value: 'some', label: 'Some background' },
+                  { value: 'strong', label: 'Strong STEM' },
+                  { value: 'pro', label: 'In finance' },
+                ]}
+              />
             </div>
             <div>
               <span className="mb-1.5 block text-sm font-semibold text-ink-soft">Target role</span>

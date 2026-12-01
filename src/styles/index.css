@@ -290,31 +290,37 @@ html {
   transition-duration: 0.001ms !important;
 }
 
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+/*
+ * Reusable component classes live in the components layer so Tailwind utilities on the same element
+ * can override them (border-brand, ring-2, bg-…). Unlayered rules would beat every utility.
+ */
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-.text-gradient {
-  background: linear-gradient(100deg, var(--qv-brand), var(--qv-brand-2) 55%, #fb923c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+  .text-gradient {
+    background: linear-gradient(100deg, var(--qv-brand), var(--qv-brand-2) 55%, #fb923c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
-.bg-brand-gradient {
-  background: linear-gradient(120deg, var(--qv-brand), var(--qv-brand-2));
-}
+  .bg-brand-gradient {
+    background: linear-gradient(120deg, var(--qv-brand), var(--qv-brand-2));
+  }
 
-.card {
-  background: var(--qv-surface);
-  border: 1px solid var(--qv-line);
-  border-radius: 20px;
-  box-shadow: var(--qv-shadow);
-}
+  .card {
+    background: var(--qv-surface);
+    border: 1px solid var(--qv-line);
+    border-radius: 20px;
+    box-shadow: var(--qv-shadow);
+  }
 
-.shimmer {
-  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.35) 50%, transparent 100%);
-  background-size: 200% 100%;
+  .shimmer {
+    background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.35) 50%, transparent 100%);
+    background-size: 200% 100%;
+  }
 }
 
 /* --------------------------------- Inputs --------------------------------- */

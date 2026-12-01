@@ -5,6 +5,8 @@
 - **18 new coding exercises** in the lessons (one in C++) and **27 new practice problems**, plus two flashcard decks.
 - **On phones and tablets:** a row of code keys above the on-screen keyboard (Tab, brackets, operators, cursor keys, undo) while you write code.
 - After updating, a short card shows what's new and takes you straight to it; new labs and problems carry a **NEW** badge.
+- **About 60 avatars** with skin tones, and you can now edit your experience level in Settings.
+- **Fixed:** choices during setup (experience, dream role, daily goal) now show as selected, and labs give XP only once you use them.
 
 ## Download
 

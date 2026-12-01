@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType, type KeyboardEvent, type LazyExoticComponent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import { Icon } from '@/content/icons';
@@ -97,14 +97,39 @@ export function LabRenderer({ id, props = {} }: { id: string; props?: Record<str
   );
 }
 
+/**
+ * Event handlers for a lab's container: the lab counts as explored (and earns its XP) on the learner's
+ * first real interaction (a tap or click, a slider or input change, a key press), not merely when it
+ * appears on screen or is scrolled past.
+ */
+export function useLabInteraction(id: string | undefined) {
+  const visitLab = useProgress((s) => s.visitLab);
+  const done = useRef(false);
+  useEffect(() => {
+    done.current = false;
+  }, [id]);
+  return useMemo(() => {
+    const mark = () => {
+      if (done.current || !id || !labById[id]) return;
+      done.current = true;
+      visitLab(id);
+    };
+    return {
+      onClickCapture: mark,
+      onInputCapture: mark,
+      onChangeCapture: mark,
+      onKeyDownCapture: (e: KeyboardEvent) => {
+        if (e.key !== 'Tab' && e.key !== 'Shift') mark();
+      },
+    };
+  }, [id, visitLab]);
+}
+
 /** Embeds a lab inside a lesson in compact mode. */
 export function WidgetHost({ id, props }: { id: string; props: Record<string, unknown> }) {
   const meta = labById[id];
   const Cmp = WIDGETS[id];
-  const visitLab = useProgress((s) => s.visitLab);
-  useEffect(() => {
-    if (meta) visitLab(id);
-  }, [id, meta, visitLab]);
+  const interaction = useLabInteraction(id);
   if (!Cmp || !meta) return <div className="my-6 rounded-2xl border border-rose-400/40 p-4 text-sm text-bad-ink">Unknown widget “{id}”.</div>;
   return (
     <section data-qv="widget" className="my-8 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
@@ -120,7 +145,7 @@ export function WidgetHost({ id, props }: { id: string; props: Record<string, un
           Open full lab <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </header>
-      <div className="p-5">
+      <div className="p-5" {...interaction}>
         <WidgetErrorBoundary name={meta.title}>
           <Suspense fallback={<WidgetLoading />}>
             <Cmp {...props} compact />

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Boots an iPhone and an iPad simulator, installs the simulator build, launches it, checks that the
-# app started (it logs "[quantiverse] ready") and saves screenshots plus the console output.
+# app started (it logs "[quantiverse] ready"), that the in-app self-test passed (Python, C++, visible
+# onboarding choices, no lab XP without interaction) and saves screenshots plus the console output.
 set -euo pipefail
 APP="build/ios-sim/Build/Products/Debug-iphonesimulator/App.app"
 mkdir -p mobile-shots
@@ -24,9 +25,10 @@ for kind in iPhone iPad; do
   sleep 30
   xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name.png"
   log="mobile-shots/ios-$name-console.txt"
-  # Wait for the in-app self-test (real Python with NumPy, and a real C++ compile).
-  for _ in $(seq 1 90); do
-    if grep -qE "\[quantiverse\] python (ok|failed)" "$log" && grep -qE "\[quantiverse\] cpp (ok|failed)" "$log"; then break; fi
+  # Wait for the in-app self-test: real Python with NumPy, a real C++ compile, then the onboarding and
+  # lab-XP checks (they end when the self-test opens the code editor).
+  for _ in $(seq 1 120); do
+    if grep -qE "\[quantiverse\] editor (ready|not found)" "$log"; then break; fi
     sleep 2
   done
   if grep -q "\\[boot-guard\\]" "$log" || ! grep -q "\[quantiverse\] ready" "$log"; then
@@ -37,8 +39,12 @@ for kind in iPhone iPad; do
     echo "::error::Python or C++ did not work on the $kind simulator"
     grep -E "\[quantiverse\]" "$log" || true
     status=1
+  elif ! grep -q "\[quantiverse\] onboarding selection visible" "$log" || ! grep -q "\[quantiverse\] lab xp ok" "$log"; then
+    echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used, on the $kind simulator"
+    grep -E "\[quantiverse\]" "$log" || true
+    status=1
   else
-    echo "$kind: app started; Python and C++ work."
+    echo "$kind: app started; Python and C++ work; onboarding choices show; labs need a tap before giving XP."
   fi
   xcrun simctl shutdown "$UDID" || true
 done
