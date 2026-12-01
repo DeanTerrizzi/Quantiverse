@@ -21,9 +21,9 @@ export const RELEASES: ReleaseHighlights[] = [
     name: 'Signal & Noise 📡',
     summary: 'Twelve hands-on lessons on research data, financial machine learning, and rates and credit in code.',
     highlights: [
-      { icon: 'Layers', text: 'Three new modules: research data engineering, financial ML, and rates and credit in code' },
+      { icon: 'Database', text: 'Research Data Engineering: clean market data, build bars from ticks and store billions of rows' },
+      { icon: 'Brain', text: 'Financial ML, Hands-On and Rates & Credit in Code, from fractional differencing to Bermudan swaptions' },
       { icon: 'FlaskConical', text: '4 new labs, 27 practice problems and two flashcard decks' },
-      { icon: 'Sparkles', text: 'About 60 avatars with skin tones; change yours any time in Settings' },
       { icon: 'Code', text: 'Writing code on a phone? A row of code keys now sits above the keyboard' },
     ],
     start: {

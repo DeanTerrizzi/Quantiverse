@@ -6,6 +6,10 @@ Quantiverse grows with every release. This is the current plan — suggestions a
 
 Hands-on research and rates engineering: a **Research Data Engineering** module in the Engine Room (cleaning market data, bars from ticks, tick storage), **Financial ML, Hands-On** in Deep Space (fractional differentiation, sample weights and the sequential bootstrap, purged and combinatorial cross-validation, feature importance and bet sizing), and **Rates & Credit in Code** (SOFR curve building, normal-vol caps, floors and swaptions, Bermudans by least-squares Monte Carlo, CDS survival curves, cross-currency swaps). Four new labs (bars from ticks, fractional differentiation, cross-validation leakage, a SOFR curve builder), 27 problems, two flashcard decks, and a row of code keys above the phone keyboard.
 
+## Shipped in 0.4.1
+
+Fixes for setup choices that didn't show as selected and for labs that gave XP before being used, plus about 60 avatars with skin tones.
+
 ## Shipped in 0.4.0
 
 Quantiverse on phones and tablets: native **Android** and **iPhone/iPad** apps built from the same code as the desktop app, with a touch-first layout (bottom tabs, finger-scrubbed charts), on-device progress storage, share-sheet backups and in-app update notices. Every release now ships a signed Android APK and an iOS build alongside the desktop installers.
