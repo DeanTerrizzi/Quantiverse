@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Mic, Play, RotateCcw, Timer } from 'lucide-react';
+import { AnswerInput } from '@/components/AnswerInput';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
 import { orderChoices } from '@/components/Quiz';
@@ -102,7 +103,7 @@ export function MockInterview() {
       <PageHeader title="Mock Interview" subtitle="Five problems, twenty minutes. No hints. Answers are revealed at the end — just like a real online assessment." icon={<Mic className="h-7 w-7" />} />
 
       {phase === 'ready' && (
-        <Card className="flex flex-wrap items-center gap-8 p-8">
+        <Card className="flex flex-wrap items-center gap-5 sm:gap-8 p-5 sm:p-8">
           <Mascot size={130} mood="think" />
           <div className="min-w-0 flex-1 space-y-4">
             <div>
@@ -118,7 +119,7 @@ export function MockInterview() {
       )}
 
       {phase === 'play' && p && a && (
-        <Card className="p-7">
+        <Card className="p-5 sm:p-7">
           <div className="mb-5 flex items-center gap-4">
             <Badge tone={left < 120 ? 'bad' : 'brand'}>
               <Timer className="h-3.5 w-3.5" /> {duration(left)}
@@ -134,13 +135,14 @@ export function MockInterview() {
           </div>
           <Markdown>{p.prompt}</Markdown>
           {p.kind === 'numeric' ? (
-            <input
-              value={a.value}
-              onChange={(e) => update({ value: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && idx < set.length - 1 && setIdx(idx + 1)}
-              placeholder="Your answer"
-              className="tabular mt-4 w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none focus:border-brand"
-            />
+            <div className="mt-4">
+              <AnswerInput
+                value={a.value}
+                onChange={(e) => update({ value: e.target.value })}
+                onKeyDown={(e) => e.key === 'Enter' && idx < set.length - 1 && setIdx(idx + 1)}
+                className="px-4 py-3"
+              />
+            </div>
           ) : (
             <div className="mt-4 grid gap-2">
               {orderChoices(p.choices, p.id).map((c, i) => (
@@ -170,7 +172,7 @@ export function MockInterview() {
 
       {phase === 'done' && (
         <div className="space-y-5">
-          <Card className="flex flex-wrap items-center gap-6 p-7">
+          <Card className="flex flex-wrap items-center gap-4 sm:gap-6 p-5 sm:p-7">
             <Mascot size={100} mood={score >= 4 ? 'cheer' : score >= 2 ? 'happy' : 'think'} />
             <div className="flex-1">
               <div className="text-sm text-muted">Your score</div>

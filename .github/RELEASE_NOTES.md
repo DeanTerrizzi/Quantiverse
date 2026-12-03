@@ -1,8 +1,9 @@
-## What's new in 0.4.1
+## What's new in 0.4.2
 
-- **Fixed:** your choices during setup (experience, dream role and daily goal) now show as selected. They were saved, but a styling bug hid the highlight on every platform, along with a few other highlights such as the green border on solved problems.
-- **Fixed:** labs give their XP only once you actually use them, not as soon as a lesson containing one opens.
-- **About 60 avatars** in four groups, with skin tones for people. Change yours, and your experience level, any time in Settings.
+- **Fixed:** answer boxes no longer cut off their tips. What you can type is now explained under the box, and the box fills the width of your phone.
+- **Fixed:** formulas show superscripts, subscripts and fractions at the right size. They were drawn full-size, so fractions ran into their dividing line.
+- **Fixed on iPhone:** Mental Math and the Sequences Sprint have a **Submit** button (the number keypad has no Enter key), and Sequences has a **±** key for negative answers.
+- **Fixed on phones:** answer boxes, lesson buttons and lab tables stay on screen, and long titles, lab results and achievement descriptions wrap instead of being cut short.
 
 Quantiverse 0.4 runs on Android phones and tablets and on iPhone and iPad, as well as macOS and Windows.
 

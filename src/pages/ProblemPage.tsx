@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, CircleX, Eye, Lightbulb, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { AnswerInput } from '@/components/AnswerInput';
 import { CodeExercise } from '@/components/CodeExercise';
 import { CppExercise } from '@/components/CppExercise';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
@@ -98,8 +99,8 @@ export function ProblemPage() {
         {p.kind === 'code' && p.exercise && (p.exercise.lang === 'cpp' ? <CppExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} /> : <CodeExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />)}
 
         {p.kind === 'numeric' && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <input
+          <div className="mt-5">
+            <AnswerInput
               value={solved && !input ? (p.answerText ?? '') : input}
               disabled={solved}
               onChange={(e) => {
@@ -107,14 +108,16 @@ export function ProblemPage() {
                 setFeedback(null);
               }}
               onKeyDown={(e) => e.key === 'Enter' && submit()}
-              placeholder="Your answer — e.g. 0.25, 1/4, 2^10, e^-1"
-              className="tabular w-80 rounded-xl border border-line bg-surface-2 px-4 py-3 font-mono text-ink outline-none placeholder:text-faint focus:border-brand"
+              hint={solved ? null : undefined}
+              className="px-4 py-3"
+              action={
+                !solved && (
+                  <Button variant="primary" size="lg" onClick={submit} disabled={tryEvaluate(input) === null}>
+                    Submit
+                  </Button>
+                )
+              }
             />
-            {!solved && (
-              <Button variant="primary" size="lg" onClick={submit} disabled={tryEvaluate(input) === null}>
-                Submit
-              </Button>
-            )}
           </div>
         )}
 

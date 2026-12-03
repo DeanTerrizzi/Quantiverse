@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, CircleX, ListOrdered, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, CircleCheck, CircleX, CornerDownLeft, ListOrdered, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, ProgressBar, Stat } from '@/components/ui';
 import { sequenceQuestion, type SequenceQuestion } from '@/lib/drills';
@@ -29,6 +29,8 @@ export function Sequences() {
   const [results, setResults] = useState<Result[]>([]);
   const [left, setLeft] = useState(SPRINT_SECONDS);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Phone number pads (the iPhone's especially) have no minus key, so touch screens get a ± button.
+  const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const last = results[results.length - 1];
 
   useEffect(() => {
@@ -67,6 +69,17 @@ export function Sequences() {
     if (phase === 'play' && left === 0) finish(results);
   }, [left, phase, finish, results]);
 
+  /** The buttons beside the answer box must not take focus from it: that would close a phone keyboard. */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const press = (skip: boolean) => {
+    answer(skip);
+    inputRef.current?.focus();
+  };
+  const flipSign = () => {
+    setInput((v) => (v.trim().startsWith('-') || v.trim().startsWith('−') ? v.trim().slice(1) : `-${v.trim()}`));
+    inputRef.current?.focus();
+  };
+
   const answer = (skip: boolean) => {
     if (phase !== 'play' || !q) return;
     const clean = input.trim().replace(/[,\s]/g, '').replace(/−/g, '-');
@@ -90,10 +103,10 @@ export function Sequences() {
       <PageHeader title="Sequences Sprint" subtitle="Find the next number. Online assessments love these — arithmetic, geometric, Fibonacci-style, primes, interleaved patterns and more. Two minutes on the clock." icon={<ListOrdered className="h-7 w-7" />} />
 
       {phase === 'ready' && (
-        <Card className="flex flex-wrap items-center gap-8 p-8">
+        <Card className="flex flex-wrap items-center gap-5 sm:gap-8 p-5 sm:p-8">
           <Mascot size={130} mood="happy" />
           <div className="min-w-0 flex-1 space-y-3 text-ink-soft">
-            <p>Each question shows five terms. Type the sixth and press Enter. Skipping is free — wrong answers just cost time.</p>
+            <p>Each question shows five terms. Type the sixth and press Enter or Submit. Skipping is free — wrong answers just cost time.</p>
             <p className="text-sm text-muted">Tip: look at the differences first, then the ratios, then for two interleaved patterns.</p>
             <Badge tone="brand">Best: {best} correct</Badge>
             <div>
@@ -106,7 +119,7 @@ export function Sequences() {
       )}
 
       {phase === 'play' && q && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="mb-5 flex items-center gap-4">
             <Badge tone={left <= 15 ? 'bad' : 'brand'}>
               <Timer className="h-3.5 w-3.5" /> {duration(left)}
@@ -114,12 +127,14 @@ export function Sequences() {
             <ProgressBar value={left / SPRINT_SECONDS} className="flex-1" />
             <span className="text-sm font-semibold text-muted tabular">✅ {correct}</span>
           </div>
-          <div className="rounded-3xl border-2 border-line bg-surface-2/40 px-6 py-12 text-center">
-            <div className="font-display text-5xl font-bold tracking-wide text-ink tabular">
+          <div className="rounded-3xl border-2 border-line bg-surface-2/40 px-4 py-10 text-center sm:px-6 sm:py-12">
+            <div className="font-display text-3xl font-bold tracking-wide text-ink tabular sm:text-5xl">
               {q.terms.join(',  ')}, <span className="text-brand-ink">?</span>
             </div>
           </div>
-          <div className="mt-6 flex items-center gap-3">
+          {/* iPhone number pads have no Enter or minus key, so both get buttons. The buttons keep focus on
+              the box so the keyboard stays up between questions. */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
             <input
               ref={inputRef}
               value={input}
@@ -129,10 +144,21 @@ export function Sequences() {
                 if (e.key === 'Escape') answer(true);
               }}
               inputMode="numeric"
+              autoComplete="off"
+              enterKeyHint="done"
+              aria-label="Next term"
               placeholder="Next term…"
-              className="tabular flex-1 rounded-2xl border border-line bg-surface px-5 py-4 text-center font-mono text-3xl text-ink outline-none focus:border-brand"
+              className="tabular min-w-0 basis-full rounded-2xl border border-line bg-surface px-3 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand sm:flex-1 sm:basis-auto sm:px-5 sm:text-3xl"
             />
-            <Button variant="ghost" size="lg" onClick={() => answer(true)} title="Skip (Esc)">
+            {touch && (
+              <Button variant="secondary" size="lg" className="px-5 font-mono text-xl sm:order-first" onMouseDown={keepFocus} onClick={flipSign} title="Change sign" aria-label="Change sign">
+                ±
+              </Button>
+            )}
+            <Button variant="primary" size="lg" className="flex-1 px-4 sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} title="Submit (Enter)">
+              <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
+            </Button>
+            <Button variant="ghost" size="lg" className="px-4 sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
               <SkipForward className="h-5 w-5" /> Skip
             </Button>
           </div>
@@ -152,7 +178,7 @@ export function Sequences() {
 
       {phase === 'done' && (
         <div className="space-y-5">
-          <Card className="flex flex-wrap items-center gap-6 p-8">
+          <Card className="flex flex-wrap items-center gap-4 sm:gap-6 p-5 sm:p-8">
             <Mascot size={110} mood={correct >= best && correct > 0 ? 'cheer' : 'happy'} />
             <div className="min-w-0 flex-1">
               <div className="text-sm text-muted">Correct answers</div>

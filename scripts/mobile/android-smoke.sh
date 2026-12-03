@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Installs the freshly built APK on a running Android emulator, launches it and checks that the app
-# started (it logs "[quantiverse] ready"), that the in-app self-test ran real Python and C++, and that
-# the app comes back when Android recreates it (a system font-size change). Saves screenshots plus
-# the WebView console log.
+# started (it logs "[quantiverse] ready"), that the in-app self-test ran real Python and C++, that
+# answer boxes keep their text inside them, and that the app comes back when Android recreates it (a
+# system font-size change, after which the answer boxes are checked again with large text). Saves
+# screenshots plus the WebView console log.
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 LOG=mobile-shots/android-logcat.txt
@@ -29,12 +30,14 @@ for _ in $(seq 1 90); do
   sleep 2
 done
 
-# The self-test then checks onboarding choices and lab XP.
-for _ in $(seq 1 20); do
+# The self-test then checks onboarding choices, lab XP and the answer boxes, ending on a lesson quiz.
+for _ in $(seq 1 30); do
   capture
-  if grep -qE "\[quantiverse\] lab xp (ok|awarded)" "$LOG"; then break; fi
+  if grep -qE "\[quantiverse\] answer boxes (ok|cut off)" "$LOG"; then break; fi
   sleep 2
 done
+sleep 2
+adb exec-out screencap -p > mobile-shots/android-phone-quiz.png
 
 # Android recreates the activity when the font size changes: the app must start again.
 READY=$(count "\[quantiverse\] ready")
@@ -44,13 +47,24 @@ for _ in $(seq 1 45); do
   if [ "$(count "\[quantiverse\] ready")" -gt "$READY" ]; then break; fi
   sleep 2
 done
-sleep 5
+# After the relaunch the self-test checks the answer boxes again, now with 130% text.
+for _ in $(seq 1 40); do
+  capture
+  if [ "$(count "\[quantiverse\] answer boxes")" -ge 2 ]; then break; fi
+  sleep 2
+done
+sleep 2
 adb exec-out screencap -p > mobile-shots/android-phone-large-text.png
 capture
 
 if ! grep -q "\[quantiverse\] onboarding selection visible" "$LOG" || ! grep -q "\[quantiverse\] lab xp ok" "$LOG"; then
   echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used"
   grep -E "onboarding selection|lab xp" "$LOG" || true
+  exit 1
+fi
+grep -oE "\[quantiverse\] answer boxes.*" "$LOG" || true
+if [ "$(count "\[quantiverse\] answer boxes ok")" -lt 2 ] || grep -q "\[quantiverse\] answer boxes cut off" "$LOG"; then
+  echo "::error::An answer box cut off its text or ran off the screen (checked at normal and 130% text size)"
   exit 1
 fi
 if grep -q "\[boot-guard\]" "$LOG" || [ "$READY" -eq 0 ] || [ "$(count "\[quantiverse\] ready")" -le "$READY" ]; then
@@ -63,4 +77,4 @@ if ! grep -q "\[quantiverse\] python ok" "$LOG" || ! grep -q "\[quantiverse\] cp
   echo "::error::Python or C++ did not work in the Android app"
   exit 1
 fi
-echo "Android app started, onboarding choices show, labs need a tap before giving XP, the app came back after being recreated, and Python and C++ work."
+echo "Android app started, onboarding choices show, labs need a tap before giving XP, answer boxes fit at normal and large text, the app came back after being recreated, and Python and C++ work."

@@ -105,7 +105,7 @@ export function PayoffBuilder(props: WidgetProps) {
           </div>
           <div className="space-y-2">
             {legs.map((l, i) => (
-              <div key={i} className="flex items-center gap-1.5 rounded-xl border border-line bg-surface p-2">
+              <div key={i} className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface p-2">
                 <select value={l.qty > 0 ? 'long' : 'short'} onChange={(e) => update(i, { qty: Math.abs(l.qty) * (e.target.value === 'long' ? 1 : -1) })} className="rounded-lg bg-surface-2 px-1.5 py-1 text-xs font-semibold text-ink">
                   <option value="long">Long</option>
                   <option value="short">Short</option>
@@ -278,21 +278,21 @@ export function BlackScholesLab(props: WidgetProps) {
           )}
         </Plot>
       </ChartCard>
-      <div className="overflow-hidden rounded-2xl border border-line">
-        <table className="tabular w-full text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-line">
+        <table className="tabular w-full text-xs sm:text-sm">
           <thead className="bg-surface-2 text-left text-muted">
             <tr>
-              <th className="px-4 py-2 font-semibold">Greek</th>
-              <th className="px-4 py-2 font-semibold">Call</th>
-              <th className="px-4 py-2 font-semibold">Put</th>
+              <th className="px-2.5 py-2 font-semibold sm:px-4">Greek</th>
+              <th className="px-2.5 py-2 font-semibold sm:px-4">Call</th>
+              <th className="px-2.5 py-2 font-semibold sm:px-4">Put</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(([n, c, p]) => (
               <tr key={n} className="border-t border-line">
-                <td className="px-4 py-1.5 text-ink-soft">{n}</td>
-                <td className="px-4 py-1.5 font-mono text-ink">{c}</td>
-                <td className="px-4 py-1.5 font-mono text-ink">{p}</td>
+                <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 text-ink-soft">{n}</td>
+                <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 font-mono text-ink">{c}</td>
+                <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 font-mono text-ink">{p}</td>
               </tr>
             ))}
           </tbody>
@@ -718,23 +718,23 @@ export function ImpliedVolLab(props: WidgetProps) {
         </Plot>
       </ChartCard>
       {res.steps.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-line">
-          <table className="tabular w-full text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-line">
+          <table className="tabular w-full text-xs sm:text-sm">
             <thead className="bg-surface-2 text-left text-muted">
               <tr>
-                <th className="px-4 py-2 font-semibold">Step</th>
-                <th className="px-4 py-2 font-semibold">σ</th>
-                <th className="px-4 py-2 font-semibold">Model price</th>
-                <th className="px-4 py-2 font-semibold">Error</th>
+                <th className="px-2.5 py-2 font-semibold sm:px-4">Step</th>
+                <th className="px-2.5 py-2 font-semibold sm:px-4">σ</th>
+                <th className="px-2.5 py-2 font-semibold sm:px-4">Model price</th>
+                <th className="px-2.5 py-2 font-semibold sm:px-4">Error</th>
               </tr>
             </thead>
             <tbody>
               {res.steps.slice(0, 8).map((st, i) => (
                 <tr key={i} className={cn('border-t border-line', i === res.steps.length - 1 && 'bg-violet-500/[0.06]')}>
-                  <td className="px-4 py-1.5 text-muted">{i}</td>
-                  <td className="px-4 py-1.5 font-mono text-ink">{pct(st.sigma, 4)}</td>
-                  <td className="px-4 py-1.5 font-mono text-ink">{fmt(st.price, 6)}</td>
-                  <td className="px-4 py-1.5 font-mono text-ink">{(st.price - price).toExponential(2)}</td>
+                  <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 text-muted">{i}</td>
+                  <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 font-mono text-ink">{pct(st.sigma, 4)}</td>
+                  <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 font-mono text-ink">{fmt(st.price, 6)}</td>
+                  <td className="px-2.5 py-1.5 whitespace-nowrap sm:px-4 font-mono text-ink">{(st.price - price).toExponential(2)}</td>
                 </tr>
               ))}
             </tbody>

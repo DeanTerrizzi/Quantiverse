@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frac, gauntletQuestion, sequenceQuestion, threeDiceWays } from '../src/lib/drills';
+import { frac, gauntletQuestion, parseTypedNumber, sequenceQuestion, threeDiceWays } from '../src/lib/drills';
 import { evaluate } from '../src/lib/expr';
 import { Random } from '../src/lib/random';
 
@@ -47,5 +47,26 @@ describe('drill generators', () => {
       expect(Math.abs(q.answer)).toBeLessThan(10_000);
       expect(q.rule.length).toBeGreaterThan(5);
     }
+  });
+});
+
+describe('parseTypedNumber', () => {
+  it('reads plain, negative and decimal answers, ignoring spaces and thousands separators', () => {
+    expect(parseTypedNumber('42', false)).toBe(42);
+    expect(parseTypedNumber(' -7 ', false)).toBe(-7);
+    expect(parseTypedNumber('−12', false)).toBe(-12);
+    expect(parseTypedNumber('0.375', false)).toBe(0.375);
+    expect(parseTypedNumber('.5', false)).toBe(0.5);
+    expect(parseTypedNumber('1,234', false)).toBe(1234);
+    expect(parseTypedNumber('12 345', false)).toBe(12345);
+  });
+  it('treats a lone comma as the decimal point where the device uses a decimal comma', () => {
+    expect(parseTypedNumber('7,5', true)).toBe(7.5);
+    expect(parseTypedNumber('0,375', true)).toBe(0.375);
+    expect(parseTypedNumber('7.5', true)).toBe(7.5);
+    expect(parseTypedNumber('7,5', false)).toBe(75);
+  });
+  it('rejects anything that is not a number', () => {
+    for (const bad of ['', '-', '1/2', 'abc', '1.2.3', '5e3']) expect(parseTypedNumber(bad, false)).toBeNull();
   });
 });

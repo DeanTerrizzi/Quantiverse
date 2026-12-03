@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Calculator, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, Calculator, CornerDownLeft, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { Badge, Button, Card, PageHeader, ProgressBar, Segmented, Stat } from '@/components/ui';
+import { parseTypedNumber } from '@/lib/drills';
 import { duration } from '@/lib/format';
 import { playSound, celebrate } from '@/lib/fx';
 import { useInterval } from '@/lib/hooks';
@@ -152,11 +153,17 @@ export function MentalMath() {
     setPhase('play');
   };
 
+  /** The buttons beside the answer box must not take focus from it: that would close a phone keyboard. */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const press = (skip: boolean) => {
+    answer(skip);
+    inputRef.current?.focus();
+  };
+
   const answer = (skip = false) => {
     if (phase !== 'play' || !q) return;
-    const clean = input.trim().replace(/,/g, '');
-    if (!skip && !/^-?\d*\.?\d+$/.test(clean)) return;
-    const given = skip ? null : parseFloat(clean);
+    const given = skip ? null : parseTypedNumber(input);
+    if (!skip && given === null) return;
     const correct = given !== null && Math.abs(given - q.answer) < 1e-6;
     const res = [...results, { q, given, correct, ms: performance.now() - qStartRef.current }];
     setResults(res);
@@ -194,10 +201,10 @@ export function MentalMath() {
       <Link to="/interview" className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> Interview prep
       </Link>
-      <PageHeader title="Mental Math Sprint" subtitle="No calculator, no paper. Type the answer and press Enter. Decimals must be exact (e.g. 0.375)." icon={<Calculator className="h-7 w-7" />} />
+      <PageHeader title="Mental Math Sprint" subtitle="No calculator, no paper. Type the answer and press Enter or Submit. Decimals must be exact (e.g. 0.375)." icon={<Calculator className="h-7 w-7" />} />
 
       {phase === 'ready' && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="grid gap-6 md:grid-cols-[1fr_auto]">
             <div className="space-y-5">
               <div>
@@ -241,7 +248,7 @@ export function MentalMath() {
       )}
 
       {phase === 'play' && q && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="mb-6 flex items-center gap-4">
             <Badge tone="brand">
               <Timer className="h-3.5 w-3.5" /> {remaining !== null ? duration(remaining) : duration(elapsed)}
@@ -253,11 +260,13 @@ export function MentalMath() {
               {cfg.count ? `${results.length + 1}/${cfg.count}` : `#${results.length + 1}`}
             </span>
           </div>
-          <div className={cn('rounded-3xl border-2 py-14 text-center transition-colors', flash === 'right' ? 'border-emerald-400 bg-emerald-500/10' : flash === 'wrong' ? 'border-rose-400 bg-rose-500/10' : 'border-line bg-surface-2/40')}>
+          <div className={cn('rounded-3xl border-2 px-3 py-10 text-center transition-colors sm:py-14', flash === 'right' ? 'border-emerald-400 bg-emerald-500/10' : flash === 'wrong' ? 'border-rose-400 bg-rose-500/10' : 'border-line bg-surface-2/40')}>
             <div className="text-xs font-bold tracking-widest text-faint uppercase">{q.kind}</div>
-            <div className="mt-2 font-display text-6xl font-bold text-ink tabular">{q.text}</div>
+            <div className="mt-2 font-display text-4xl font-bold text-ink tabular sm:text-6xl">{q.text}</div>
           </div>
-          <div className="mt-6 flex items-center gap-3">
+          {/* iPhone number keypads have no Enter key, so the answer also goes in with a button. The buttons
+              keep focus on the box so the keyboard stays up between questions. */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
             <input
               ref={inputRef}
               value={input}
@@ -267,10 +276,16 @@ export function MentalMath() {
                 if (e.key === 'Escape') answer(true);
               }}
               inputMode="decimal"
+              autoComplete="off"
+              enterKeyHint="done"
+              aria-label="Your answer"
               placeholder="Answer…"
-              className="tabular flex-1 rounded-2xl border border-line bg-surface px-5 py-4 text-center font-mono text-3xl text-ink outline-none focus:border-brand"
+              className="tabular min-w-0 basis-full rounded-2xl border border-line bg-surface px-3 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand sm:flex-1 sm:basis-auto sm:px-5 sm:text-3xl"
             />
-            <Button variant="ghost" size="lg" onClick={() => answer(true)} title="Skip (Esc)">
+            <Button variant="primary" size="lg" className="flex-1 px-4 sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} title="Submit (Enter)">
+              <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
+            </Button>
+            <Button variant="ghost" size="lg" className="px-4 sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
               <SkipForward className="h-5 w-5" /> Skip
             </Button>
           </div>
@@ -289,7 +304,7 @@ export function MentalMath() {
       )}
 
       {phase === 'done' && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-6">
             <Mascot size={110} mood={score >= 40 ? 'cheer' : 'happy'} />
             <div className="flex-1">
@@ -308,7 +323,7 @@ export function MentalMath() {
             <Stat label="Avg. time / question" value={`${results.length ? (results.reduce((s, r) => s + r.ms, 0) / results.length / 1000).toFixed(1) : '0'}s`} />
           </div>
           {byKind.length > 0 && (
-            <div className="mt-6 overflow-hidden rounded-2xl border border-line">
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full text-sm tabular">
                 <thead className="bg-surface-2 text-left text-muted">
                   <tr>

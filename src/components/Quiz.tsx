@@ -5,6 +5,7 @@ import { DEFAULT_TOLERANCE, isClose, tryEvaluate } from '@/lib/expr';
 import { playSound } from '@/lib/fx';
 import { cn, seededShuffle } from '@/lib/util';
 import { useProgress } from '@/store/progress';
+import { AnswerInput } from './AnswerInput';
 import { InlineMarkdown, Markdown } from './Markdown';
 import { Button } from './ui';
 
@@ -85,8 +86,8 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
       </div>
 
       {q.kind === 'numeric' ? (
-        <div className="flex flex-wrap items-center gap-3 pl-10">
-          <input
+        <div className="pl-10">
+          <AnswerInput
             value={locked ? (record?.correct ? numeric || q.answerText || '' : q.answerText ?? '') : numeric}
             disabled={locked}
             onChange={(e) => {
@@ -94,14 +95,16 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
               setFeedback(null);
             }}
             onKeyDown={(e) => e.key === 'Enter' && canCheck && check()}
-            placeholder="Your answer (fractions like 1/6 are fine)"
-            className="tabular w-72 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-sm text-ink outline-none placeholder:text-faint focus:border-brand"
+            hint={locked ? null : undefined}
+            className="px-3.5 py-2.5 text-sm"
+            action={
+              !locked && (
+                <Button variant="primary" onClick={check} disabled={!canCheck}>
+                  Check
+                </Button>
+              )
+            }
           />
-          {!locked && (
-            <Button variant="primary" onClick={check} disabled={!canCheck}>
-              Check
-            </Button>
-          )}
         </div>
       ) : (
         <div className="grid gap-2 pl-10">

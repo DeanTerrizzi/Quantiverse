@@ -2,6 +2,10 @@
 
 Quantiverse grows with every release. This is the current plan — suggestions and contributions are welcome via GitHub issues.
 
+## Shipped in 0.4.2
+
+Answer boxes that keep their tips visible, correctly sized superscripts, subscripts and fractions in formulas, a Submit button and a ± key for Mental Math and Sequences on iPhone, and phone layouts that keep answer rows, buttons and tables on screen and wrap long text instead of cutting it short.
+
 ## Shipped in 0.4.1
 
 Fixes for setup choices that didn't show as selected and for labs that gave XP before being used, plus about 60 avatars with skin tones.

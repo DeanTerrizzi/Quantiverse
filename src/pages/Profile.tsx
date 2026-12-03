@@ -57,7 +57,7 @@ export function Profile() {
         </Card>
 
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
             <Stat label="Lessons completed" value={`${Object.keys(s.lessons).length}/${contentStats.lessons}`} />
             <Stat label="Problems solved" value={`${solved}/${problems.length}`} />
             <Stat label="Current streak" value={`${liveStreak(s.streak)} days`} sub={`best ${s.streak.best}`} />
@@ -83,7 +83,7 @@ export function Profile() {
 
           <Card className="p-6">
             <SectionTitle right={<Badge tone="brand"><Trophy className="h-3 w-3" /> {unlocked}/{ACHIEVEMENTS.length}</Badge>}>Achievements</SectionTitle>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
               {ACHIEVEMENTS.map((a) => {
                 const got = Boolean(s.achievements[a.id]);
                 const [cur, target] = a.progress?.(s) ?? [got ? 1 : 0, 1];
@@ -92,11 +92,11 @@ export function Profile() {
                   <div key={a.id} className={cn('flex items-center gap-3 rounded-2xl border p-3 transition-all', got ? cn('border-transparent bg-gradient-to-br ring-1', tier.bg, tier.ring) : 'border-line bg-surface-2/40')}>
                     <div className={cn('grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl', got ? 'bg-white/50 dark:bg-white/10' : 'bg-surface-2 grayscale opacity-50')}>{a.icon}</div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className={cn('truncate text-sm font-bold', got ? 'text-ink' : 'text-muted')}>{a.title}</span>
+                      <div className="flex flex-wrap items-baseline gap-x-1.5">
+                        <span className={cn('text-sm leading-snug font-bold break-words', got ? 'text-ink' : 'text-muted')}>{a.title}</span>
                         <span className="text-[10px] font-bold text-faint uppercase">{tier.label}</span>
                       </div>
-                      <div className="truncate text-xs text-muted">{a.description}</div>
+                      <div className="text-xs leading-snug break-words text-muted">{a.description}</div>
                       {!got && target > 1 && <ProgressBar value={cur / target} className="mt-1.5 h-1" />}
                     </div>
                   </div>

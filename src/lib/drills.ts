@@ -240,3 +240,16 @@ export function sequenceQuestion(r: Random): SequenceQuestion {
 
 export const SEQUENCE_GENERATOR_COUNT = SEQUENCES.length;
 export const GAUNTLET_GENERATOR_COUNT = LEVEL1.length + LEVEL2.length + LEVEL3.length;
+
+/** True when the device writes decimals with a comma; iPhone decimal keypads then offer only ",". */
+export const DECIMAL_COMMA = (1.5).toLocaleString().includes(',');
+
+/**
+ * Reads a typed drill answer: digits with an optional sign and decimal point, ignoring spaces and
+ * thousands separators. On a device whose language writes decimals with a comma, "7,5" means 7.5.
+ */
+export function parseTypedNumber(text: string, decimalComma = DECIMAL_COMMA): number | null {
+  let t = text.trim().replace(/\s/g, '').replace(/−/g, '-');
+  t = decimalComma && /^-?\d*,\d+$/.test(t) ? t.replace(',', '.') : t.replace(/,/g, '');
+  return /^-?\d*\.?\d+$/.test(t) ? parseFloat(t) : null;
+}

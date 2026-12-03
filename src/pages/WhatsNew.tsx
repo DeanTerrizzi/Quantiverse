@@ -8,7 +8,7 @@ export function WhatsNew() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow={`Version ${appInfo.version}`} title="What’s new" subtitle="Quantiverse grows with every release — new lessons, labs, problems and features." icon={<Sparkles className="h-7 w-7" />} />
-      <Card className="p-8">
+      <Card className="p-5 sm:p-8">
         <Markdown>{changelog}</Markdown>
       </Card>
     </div>

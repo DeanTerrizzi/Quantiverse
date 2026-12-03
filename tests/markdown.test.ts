@@ -1,3 +1,7 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -26,5 +30,26 @@ describe('expandDisplayMath', () => {
     const html = render('1. First\n\n   $$x = 1$$\n\n2. Second');
     expect(displays(html)).toBe(1);
     expect(html.match(/<ol/g)?.length).toBe(1);
+  });
+});
+
+describe('math styling', () => {
+  // src/main.tsx loads katex/dist/katex.min.css, while rehype-katex renders with whichever katex it
+  // resolves. KaTeX renames classes between versions (0.19 renamed `sizing` to `katex-sizing`), so a
+  // mismatch drew every superscript, subscript and inline fraction full-size.
+  const fromApp = createRequire(fileURLToPath(new URL('../src/main.tsx', import.meta.url)));
+  const fromRehypeKatex = createRequire(fromApp.resolve('rehype-katex'));
+
+  it('styles math with the same KaTeX version that renders it', () => {
+    expect(fromRehypeKatex('katex/package.json').version).toBe(fromApp('katex/package.json').version);
+  });
+
+  it('has a stylesheet rule for every size class in rendered math', () => {
+    const css = readFileSync(fromApp.resolve('katex/dist/katex.min.css'), 'utf8');
+    const html = render('Inline $x^2 + y_1 + \\frac{a}{b}$ and\n\n$$\\sum_{i=1}^n x_i^2$$');
+    const classes = new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    const sizing = [...classes].filter((c) => /sizing|^reset-size|^size\d/.test(c));
+    expect(sizing.length).toBeGreaterThan(0);
+    expect(sizing.filter((c) => !css.includes(`.${c}`))).toEqual([]);
   });
 });

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Boots an iPhone and an iPad simulator, installs the simulator build, launches it, checks that the
-# app started (it logs "[quantiverse] ready") and saves screenshots plus the console output.
+# app started (it logs "[quantiverse] ready"), that the in-app self-test passed (Python, C++, visible
+# onboarding choices, no lab XP without interaction, answer boxes that keep their text inside them) and
+# saves screenshots plus the console output.
 set -euo pipefail
 APP="build/ios-sim/Build/Products/Debug-iphonesimulator/App.app"
 mkdir -p mobile-shots
@@ -24,11 +26,14 @@ for kind in iPhone iPad; do
   sleep 30
   xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name.png"
   log="mobile-shots/ios-$name-console.txt"
-  # Wait for the in-app self-test (real Python with NumPy, and a real C++ compile).
+  # Wait for the in-app self-test (real Python with NumPy, a real C++ compile, then the onboarding,
+  # lab-XP and answer-box checks, which end on a lesson quiz).
   for _ in $(seq 1 120); do
-    if grep -qE "\[quantiverse\] lab xp (ok|awarded)" "$log"; then break; fi
+    if grep -qE "\[quantiverse\] answer boxes (ok|cut off)" "$log"; then break; fi
     sleep 2
   done
+  sleep 2
+  xcrun simctl io "$UDID" screenshot "mobile-shots/ios-$name-quiz.png"
   if grep -q "\\[boot-guard\\]" "$log" || ! grep -q "\[quantiverse\] ready" "$log"; then
     echo "::error::The app did not start correctly on the $kind simulator"
     tail -20 "$log" || true
@@ -41,8 +46,12 @@ for kind in iPhone iPad; do
     echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used, on the $kind simulator"
     grep -E "\[quantiverse\]" "$log" || true
     status=1
+  elif ! grep -q "\[quantiverse\] answer boxes ok" "$log"; then
+    echo "::error::An answer box cut off its text or ran off the screen on the $kind simulator"
+    grep -E "\[quantiverse\] answer boxes" "$log" || true
+    status=1
   else
-    echo "$kind: app started; Python and C++ work; onboarding choices show; labs need a tap before giving XP."
+    echo "$kind: app started; Python and C++ work; onboarding choices show; labs need a tap before giving XP; answer boxes fit."
   fi
   xcrun simctl shutdown "$UDID" || true
 done
