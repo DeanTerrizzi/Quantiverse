@@ -251,7 +251,7 @@ export function MarketMakingGame() {
       />
 
       {round === -1 || !sc ? (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-8">
             <Mascot size={130} mood="happy" />
             <div className="min-w-0 flex-1 space-y-4 text-ink-soft">

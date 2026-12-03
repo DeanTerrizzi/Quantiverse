@@ -46,6 +46,19 @@ Twelve hands-on lessons on research data, financial machine learning, and rates 
 
 ---
 
+## Version 0.4.2 — Room to answer ✍️
+
+**Fixes**
+
+- Answer boxes no longer cut off their tips. What you can type (decimals, fractions and expressions such as 1/4, 2^10 or e^-1) is now explained under the box, where it stays visible while you type. The box fills the width of your phone, and phone keyboards no longer capitalise or auto-correct your answer.
+- Formulas now show superscripts, subscripts and fractions at their proper, smaller size. They were drawn full-size, so P₀ looked like P0 and fractions ran into their dividing line.
+- On iPhone, Mental Math and the Sequences Sprint now have a **Submit** button: the iPhone's number keypad has no Enter key, so answers couldn't be sent. Sequences also gets a **±** key on phones and tablets for negative answers.
+- On phones, these no longer run off the edge of the screen: the Mental Math and Sequences answer rows, the Mock Interview answer box, the buttons at the end of each lesson, the option legs in the payoff builder and long code names in lessons. Lab tables now fit phone screens, scrolling sideways inside their box if they still need to, instead of being cut off.
+- Text that used to be cut short now wraps onto another line: titles on the home screen and in search, lesson titles and summaries on each module's page, the numbers in lab results, achievement descriptions and the career guide's links. Chart labels near the edge of a chart move inside it, the weekly XP chart fits narrow desktop windows, and the games and drills use slimmer margins on small screens.
+- Mental Math accepts a decimal comma (7,5) on phones set to a language that writes decimals that way.
+
+---
+
 ## Version 0.4.1 — Fixes & avatars 🧑‍🚀
 
 **Make it yours**

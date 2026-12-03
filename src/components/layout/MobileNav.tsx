@@ -19,7 +19,7 @@ export function MobileHeader() {
     <header className="relative z-30 flex items-center gap-2 border-b border-line bg-bg-soft/85 px-4 pb-2.5 backdrop-blur-xl lg:hidden" style={{ paddingTop: 'max(var(--safe-area-inset-top, env(safe-area-inset-top)), 10px)' }}>
       <Link to="/" className="flex min-w-0 items-center gap-2" aria-label="Quantiverse home">
         <Mascot size={30} float={false} />
-        <span className="truncate font-display text-lg leading-none font-bold tracking-tight text-ink">Quantiverse</span>
+        <span className="truncate font-display text-lg leading-tight font-bold tracking-tight text-ink">Quantiverse</span>
       </Link>
       <div className="ml-auto flex items-center gap-1.5">
         <button

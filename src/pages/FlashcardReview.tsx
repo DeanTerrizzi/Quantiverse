@@ -81,7 +81,7 @@ export function FlashcardReview() {
       </div>
 
       {session.length === 0 ? (
-        <Card className="flex items-center gap-6 p-8">
+        <Card className="flex items-center gap-4 sm:gap-6 p-5 sm:p-8">
           <Mascot size={110} mood="sleepy" />
           <div>
             <div className="font-display text-2xl font-bold text-ink">All caught up!</div>
@@ -89,7 +89,7 @@ export function FlashcardReview() {
           </div>
         </Card>
       ) : done ? (
-        <Card className="flex flex-wrap items-center gap-6 p-8">
+        <Card className="flex flex-wrap items-center gap-4 sm:gap-6 p-5 sm:p-8">
           <Mascot size={110} mood="cheer" />
           <div className="min-w-0 flex-1">
             <div className="font-display text-2xl font-bold text-ink">Session complete!</div>

@@ -132,7 +132,7 @@ export function Gauntlet() {
       <PageHeader title="Probability Gauntlet" subtitle="Rapid-fire probability and expected-value questions. Three lives, thirty seconds each, and a multiplier that grows with your streak." icon={<Swords className="h-7 w-7" />} />
 
       {phase === 'ready' && (
-        <Card className="flex flex-wrap items-center gap-8 p-8">
+        <Card className="flex flex-wrap items-center gap-5 sm:gap-8 p-5 sm:p-8">
           <Mascot size={130} mood="think" />
           <div className="min-w-0 flex-1 space-y-3 text-ink-soft">
             <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -154,7 +154,7 @@ export function Gauntlet() {
       )}
 
       {(phase === 'play' || phase === 'reveal') && q && (
-        <Card className="p-8">
+        <Card className="p-5 sm:p-8">
           <div className="mb-5 flex flex-wrap items-center gap-4">
             <div className="flex gap-1" aria-label={`${lives} lives left`}>
               {hearts.map((alive, i) => (
@@ -206,7 +206,7 @@ export function Gauntlet() {
 
       {phase === 'done' && (
         <div className="space-y-5">
-          <Card className="flex flex-wrap items-center gap-6 p-8">
+          <Card className="flex flex-wrap items-center gap-4 sm:gap-6 p-5 sm:p-8">
             <Mascot size={110} mood={score >= stats.best && score > 0 ? 'cheer' : 'happy'} />
             <div className="min-w-0 flex-1">
               <div className="text-sm text-muted">Final score</div>

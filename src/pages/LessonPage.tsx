@@ -154,8 +154,11 @@ export function LessonPage() {
                   </div>
                 </div>
                 {next && (
-                  <Button variant="primary" size="lg" onClick={() => navigate(`/lesson/${next.id}`)}>
-                    Next: {next.title.length > 28 ? `${next.title.slice(0, 26)}…` : next.title} <ArrowRight className="h-5 w-5" />
+                  <Button variant="primary" size="lg" className="h-auto! min-h-12 w-full py-2.5 sm:w-auto" onClick={() => navigate(`/lesson/${next.id}`)}>
+                    {/* Phones wrap the full title; wider screens keep the button to one line. */}
+                    <span className="sm:hidden">Next: {next.title}</span>
+                    <span className="hidden sm:inline">Next: {next.title.length > 28 ? `${next.title.slice(0, 26)}…` : next.title}</span>
+                    <ArrowRight className="h-5 w-5 shrink-0" />
                   </Button>
                 )}
               </div>
@@ -170,7 +173,7 @@ export function LessonPage() {
                       : `Work through the questions above to finish (${resolved}/${lesson.questions.length} done).`}
                   </div>
                 </div>
-                <Button variant="primary" size="lg" onClick={complete} disabled={!canComplete}>
+                <Button variant="primary" size="lg" className="h-auto! min-h-12 w-full py-2.5 sm:w-auto" onClick={complete} disabled={!canComplete}>
                   <CircleCheck className="h-5 w-5" /> Complete lesson (+{lesson.xp} XP)
                 </Button>
               </div>
@@ -179,15 +182,15 @@ export function LessonPage() {
 
           <div className="mt-6 flex items-center justify-between gap-4">
             {prev ? (
-              <Link to={`/lesson/${prev.id}`} className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
-                <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">{prev.title}</span>
+              <Link to={`/lesson/${prev.id}`} className="inline-flex min-w-0 flex-1 items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
+                <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="line-clamp-2">{prev.title}</span>
               </Link>
             ) : (
-              <span />
+              <span className="flex-1" />
             )}
             {next && (
-              <Link to={`/lesson/${next.id}`} className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
-                <span className="truncate">{next.title}</span> <ArrowRight className="h-4 w-4 shrink-0" />
+              <Link to={`/lesson/${next.id}`} className="inline-flex min-w-0 flex-1 items-center justify-end gap-2 text-right text-sm font-semibold text-muted hover:text-ink">
+                <span className="line-clamp-2">{next.title}</span> <ArrowRight className="h-4 w-4 shrink-0" />
               </Link>
             )}
           </div>
