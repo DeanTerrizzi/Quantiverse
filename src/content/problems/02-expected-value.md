@@ -30,6 +30,8 @@ tolerance: 0
 source: Interview
 --- prompt
 You flip a fair coin until the first tails appears and receive \$1 for each head flipped before it. What is the fair price to play?
+--- hint
+Let $E$ be the expected winnings. The first flip is either tails (game over, nothing won) or heads (you earn a dollar and the game starts afresh), so $E = \tfrac12 \cdot 0 + \tfrac12(1 + E)$.
 --- solution
 The number of heads before the first tail is geometric on $\{0, 1, 2, \dots\}$ with $P(k) = (1/2)^{k+1}$, whose mean is $\frac{1-p}{p} = 1$ with $p = \tfrac12$. Fair price: **\$1**.
 :::
@@ -44,6 +46,8 @@ tolerance: 0.01
 source: Interview
 --- prompt
 You roll a fair die and receive the **square** of the number shown, in dollars. What is the fair price?
+--- hint
+The fair price is the expected payout: add the six squares $1^2, 2^2, \dots, 6^2$ and divide by 6.
 --- solution
 $$\E[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6} \approx 15.17.$$
 Note $\E[X^2] > (\E X)^2 = 12.25$: the difference, $35/12$, is the variance.
@@ -59,6 +63,8 @@ tolerance: 0.001
 source: Classic
 --- prompt
 On a European roulette wheel (18 red, 18 black, 1 green zero), you bet \$1 on red at even money. What is your expected profit per bet? (negative if a loss)
+--- hint
+Red wins on 18 of the 37 pockets and loses on the other 19 (black or the green zero). Expected profit $= P(\text{win}) \times 1 + P(\text{lose}) \times (-1)$.
 --- solution
 $$\E[\text{profit}] = \tfrac{18}{37}(+1) + \tfrac{19}{37}(-1) = -\tfrac{1}{37} \approx -0.027.$$
 A 2.7% house edge per bet — and by the law of large numbers, the casino's profit is all but guaranteed.
@@ -124,6 +130,10 @@ answer: 0.75
 source: Interview
 --- prompt
 Three independent uniform$(0,1)$ random numbers are drawn. What is the expected value of the **largest**?
+--- hint
+The largest of the three numbers is below $x$ only if all three are, so $P(\max \le x) = x^3$.
+--- hint
+Differentiate to get the density $3x^2$, then compute $\int_0^1 x \cdot 3x^2\,dx$.
 --- solution
 $P(\max \le x) = x^3$, so the density is $3x^2$ and
 $$\E[\max] = \int_0^1 x \cdot 3x^2\,dx = \frac34.$$
@@ -139,6 +149,10 @@ answer: 0.2
 source: Trading interview
 --- prompt
 You can repeatedly bet on a coin that lands heads 60% of the time, at even money. To maximise the long-run growth rate of your bankroll, what **fraction** of your current bankroll should you bet each time?
+--- hint
+The Kelly criterion chooses the fraction that maximises the expected *logarithm* of your bankroll, which is its long-run growth rate.
+--- hint
+For an even-money bet the Kelly fraction is $f^* = p - q$: the chance of winning minus the chance of losing.
 --- solution
 The Kelly fraction for an even-money bet is $f^* = p - q = 0.6 - 0.4 = 0.2$. Betting more raises risk and eventually lowers growth; at $f = 0.4$ the growth rate is roughly zero.
 :::
@@ -156,6 +170,8 @@ A fair coin is flipped until the first tails. If the first tails comes on flip $
 - \$4
 - \$100
 + Infinite
+--- hint
+The first tails comes on flip $k$ with probability $1/2^k$, and then you win $2^k$ dollars. How much does each term $\tfrac{1}{2^k} \times 2^k$ add to the expected value, and how many terms are there?
 --- solution
 $$\E = \sum_{k=1}^\infty \frac{1}{2^k}\cdot 2^k = \sum_{k=1}^\infty 1 = \infty.$$
 Yet nobody would pay more than a modest sum. The resolution involves diminishing marginal utility (log utility values it at about \$4), finite bankrolls of the house, and the fact that the expected value is driven by astronomically unlikely outcomes — the same logic that makes Kelly betting maximise *expected log wealth*.
@@ -174,6 +190,10 @@ Two envelopes contain money; one has twice as much as the other. You pick one at
 - Nothing — you should always switch
 - The other envelope always has less
 - Expected values cannot be used with money
+--- hint
+The argument assumes the other envelope is equally likely to hold half or double *whatever amount you see*. Is there any way of filling the envelopes that makes that true for every possible amount?
+--- hint
+Before you look, the two envelopes are perfectly symmetric. So what should switching gain you on average?
 --- solution
 The flaw is treating $P(\text{other} = 2x \mid \text{see } x) = \tfrac12$ for **every** $x$. That would require a uniform prior over all amounts (on a log scale), which doesn't exist. With any proper prior, the posterior depends on $x$: large observed amounts make "you hold the larger" more likely. Without information about the prior, by symmetry, switching has zero expected gain.
 :::
@@ -191,6 +211,10 @@ You interview $n$ candidates in random order and must accept or reject each imme
 + $r = 1/e \approx 0.368$, success $\approx 0.368$
 - $r = 1/3$, success $1/3$
 - $r = 0.25$, success $0.25$
+--- hint
+Skip the first $rn$ candidates, then take the first one who beats all of them. Skip too few and you jump too early; skip too many and the best was probably among those you let go.
+--- hint
+For large $n$ the chance of success is about $-r\ln r$. Set its derivative to zero to find the best $r$.
 --- solution
 With cutoff $r n$, the success probability is approximately $-r\ln r$, maximised at $r = 1/e$, giving success probability $1/e \approx 36.8\%$ — remarkable, since it doesn't shrink as $n$ grows.
 :::

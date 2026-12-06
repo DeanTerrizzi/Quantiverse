@@ -12,6 +12,8 @@ Thanks for helping Quantiverse grow! Most contributions are **content** — less
 
 ## Lessons
 
+Write for a complete beginner, and keep going until the end of the lesson is as deep as a graduate course. In practice: say what an idea is for before giving its formula, explain every term the first time it appears (and add it to `src/content/glossary.md` if it is new), give each important formula a key, work at least one example with real numbers, and put long derivations in a `:::reveal Going deeper: …` section so beginners can skip them.
+
 Lessons live at `src/content/lessons/<track>/<module>/NN-slug.md` and are ordered by file name within a module. Tracks and modules are declared in `src/content/curriculum.ts`.
 
 ```markdown
@@ -23,6 +25,7 @@ minutes: 15
 xp: 50
 tags: probability, interviews
 added: 0.2.0                 # lessons from the newest version get a NEW badge
+requires: returns, random-variables   # optional: earlier lessons this one builds on ("Before you start")
 ---
 
 Markdown with inline math $\sigma\sqrt{T}$ and display math:
@@ -34,7 +37,7 @@ A line that holds nothing but `$$ … $$` is rendered as a centred display equat
 
 ### Directives
 
-**Callouts** — variants: `tip`, `note`, `warning`, `key`, `interview`, `example`, `history`, `formula`. An optional title follows the variant.
+**Callouts** — variants: `tip`, `note`, `warning`, `key`, `interview`, `example`, `history`, `formula`, `plain` ("In plain English": the idea again in everyday words). An optional title follows the variant.
 
 ```markdown
 :::callout interview Interview insight
@@ -55,6 +58,17 @@ Say your assumptions out loud.
 ```markdown
 :::reveal Show the derivation
 ...
+:::
+```
+
+**Formula keys** — put one right under an important formula. Lines that start with a symbol in `$…$` (or `` `code` ``), followed by a dash or colon, become rows; anything else is the reading in words, shown first. An optional title replaces "Reading the formula".
+
+```markdown
+:::symbols
+**In words:** the expected value is each outcome times its chance, all added up.
+$\E[X]$ — the expected value: the long-run average of $X$
+$\sum_x$ — add up over every value $x$ that $X$ can take
+$p(x)$ — the chance that $X$ comes out equal to $x$
 :::
 ```
 

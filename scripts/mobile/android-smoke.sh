@@ -2,8 +2,9 @@
 # Installs the freshly built APK on a running Android emulator, launches it and checks that the app
 # started (it logs "[quantiverse] ready"), that the in-app self-test ran real Python and C++, that
 # answer boxes keep their text inside them, that the row of code keys appears above the on-screen
-# keyboard, and that the app comes back when Android recreates it (a system font-size change, after
-# which the answer boxes are checked again with large text). Saves screenshots plus the WebView console log.
+# keyboard, that the app comes back when Android recreates it (a system font-size change, after
+# which the answer boxes are checked again with large text), and that the page draws again after the
+# app returns from the background. Saves screenshots plus the WebView console log.
 set -euo pipefail
 APK=android/app/build/outputs/apk/debug/app-debug.apk
 LOG=mobile-shots/android-logcat.txt
@@ -77,6 +78,23 @@ sleep 2
 adb exec-out screencap -p > mobile-shots/android-phone-large-text.png
 capture
 
+# Let the relaunched self-test finish (it ends on the code editor), then send the app to the
+# background, wait and bring it back. The page must draw again by itself: on some phones it stayed
+# blank after returning from other apps until the screen was touched.
+for _ in $(seq 1 45); do
+  capture
+  if [ "$(count "\[quantiverse\] editor ")" -ge 2 ]; then break; fi
+  sleep 2
+done
+RESUMED=$(count "\[quantiverse\] resumed")
+adb shell input keyevent KEYCODE_HOME
+sleep 15
+adb shell am start -n io.github.quantiverse.app/.MainActivity
+sleep 5
+adb exec-out screencap -p > mobile-shots/android-phone-resumed.png
+adb exec-out screencap > /tmp/quantiverse-resumed.raw
+capture
+
 if ! grep -q "\[quantiverse\] onboarding selection visible" "$LOG" || ! grep -q "\[quantiverse\] lab xp ok" "$LOG"; then
   echo "::error::Onboarding choices were not visibly selected, or a lab gave XP without being used"
   grep -E "onboarding selection|lab xp" "$LOG" || true
@@ -97,4 +115,12 @@ if ! grep -q "\[quantiverse\] python ok" "$LOG" || ! grep -q "\[quantiverse\] cp
   echo "::error::Python or C++ did not work in the Android app"
   exit 1
 fi
-echo "Android app started, onboarding choices show, labs need a tap before giving XP, answer boxes fit at normal and large text, the code keys appear above the keyboard, the app came back after being recreated, and Python and C++ work."
+if [ "$(count "\[quantiverse\] resumed")" -le "$RESUMED" ]; then
+  echo "::error::The app did not report coming back from the background"
+  exit 1
+fi
+if ! python3 scripts/mobile/screen-not-blank.py /tmp/quantiverse-resumed.raw; then
+  echo "::error::The screen stayed blank after the app came back from the background"
+  exit 1
+fi
+echo "Android app started, onboarding choices show, labs need a tap before giving XP, answer boxes fit at normal and large text, the code keys appear above the keyboard, the app came back after being recreated and drew itself after returning from the background, and Python and C++ work."

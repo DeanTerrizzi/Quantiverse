@@ -80,7 +80,7 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
           {solved ? <CircleCheck className="h-4 w-4" /> : (index ?? 0) + 1}
         </div>
         <div className="min-w-0 flex-1 pt-0.5 font-medium text-ink">
-          <Markdown small>{q.prompt}</Markdown>
+          <Markdown small glossary>{q.prompt}</Markdown>
           {q.kind === 'multi' && <div className="mt-1 text-xs font-semibold text-muted">Select all that apply.</div>}
         </div>
       </div>
@@ -169,7 +169,7 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
       )}
       {showHint && q.hint && !locked && (
         <div className="animate-rise mt-3 ml-10 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-3.5 py-2.5">
-          <Markdown small>{q.hint}</Markdown>
+          <Markdown small glossary>{q.hint}</Markdown>
         </div>
       )}
 
@@ -192,7 +192,7 @@ export function QuestionCard({ q, index, onAnswered }: { q: Question; index?: nu
               </>
             )}
           </div>
-          {q.explanation && <Markdown small>{q.explanation}</Markdown>}
+          {q.explanation && <Markdown small glossary>{q.explanation}</Markdown>}
         </div>
       )}
     </div>

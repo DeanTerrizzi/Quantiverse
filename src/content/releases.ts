@@ -19,15 +19,16 @@ export const RELEASES: ReleaseHighlights[] = [
   {
     version: '0.5.0',
     name: 'Signal & Noise 📡',
-    summary: 'Twelve hands-on lessons on research data, financial machine learning, and rates and credit in code.',
+    summary: 'Every lesson rewritten so a complete beginner can follow it, plus twelve new hands-on lessons.',
     highlights: [
-      { icon: 'Database', text: 'Research Data Engineering: clean market data, build bars from ticks and store billions of rows' },
-      { icon: 'Brain', text: 'Financial ML, Hands-On and Rates & Credit in Code, from fractional differencing to Bermudan swaptions' },
-      { icon: 'FlaskConical', text: '4 new labs, 27 practice problems and two flashcard decks' },
-      { icon: 'Code', text: 'Writing code on a phone? A row of code keys now sits above the keyboard' },
+      { icon: 'BookOpen', text: 'Every lesson rewritten for beginners: plain words, a key under every formula, worked examples' },
+      { icon: 'Lightbulb', text: 'Stuck? Every question has a hint, and key terms explain themselves when you tap them' },
+      { icon: 'Percent', text: 'New Math Warm-Up: fractions, logarithms and how to read math notation, from zero' },
+      { icon: 'Brain', text: '12 new lessons on research data, financial ML, and rates and credit in code, with 4 labs' },
     ],
     start: {
       default: '/lesson/cleaning-market-data',
+      curious: '/lesson/numbers-and-percentages',
       researcher: '/lesson/fractional-differentiation',
       risk: '/lesson/sofr-curve',
       trader: '/lesson/normal-vol-options',

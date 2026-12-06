@@ -36,6 +36,7 @@ function loadLessons(): Map<string, Lesson[]> {
       xp: Number(meta.xp) || 50,
       tags: (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       added: meta.added ?? '0.1.0',
+      requires: (meta.requires ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       trackId: trackId as TrackId,
       moduleId,
       order: 0,
@@ -84,6 +85,14 @@ for (const [moduleId, ls] of lessonsByModule) {
 export const lessonById: Record<string, Lesson> = Object.fromEntries(lessons.map((l) => [l.id, l]));
 export const moduleById: Record<string, Module> = Object.fromEntries(modules.map((m) => [m.id, m]));
 export const trackById: Record<string, Track> = Object.fromEntries(tracks.map((t) => [t.id, t]));
+
+// "Before you start" must point back to earlier lessons, so following it never sends a learner round in circles.
+for (const l of lessons)
+  for (const id of l.requires) {
+    const r = lessonById[id];
+    if (!r) contentIssues.push({ file: l.source, message: `requires unknown lesson "${id}"` });
+    else if (r.globalIndex >= l.globalIndex) contentIssues.push({ file: l.source, message: `requires "${id}", which comes later in the course` });
+  }
 
 export function nextLesson(id: string): Lesson | undefined {
   const l = lessonById[id];

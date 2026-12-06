@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CircleCheck, CircleX, CornerDownLeft, ListOrdered, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, CircleCheck, CircleX, CornerDownLeft, Lightbulb, ListOrdered, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
-import { Badge, Button, Card, PageHeader, ProgressBar, Stat } from '@/components/ui';
+import { Badge, Button, Card, DrillHint, PageHeader, ProgressBar, Stat } from '@/components/ui';
 import { sequenceQuestion, type SequenceQuestion } from '@/lib/drills';
 import { duration } from '@/lib/format';
 import { celebrate, playSound } from '@/lib/fx';
@@ -17,6 +17,8 @@ interface Result {
   q: SequenceQuestion;
   given: number | null;
   ok: boolean;
+  /** A hint was shown before answering; a right answer then doesn't score. */
+  hinted: boolean;
 }
 
 export function Sequences() {
@@ -28,6 +30,7 @@ export function Sequences() {
   const [input, setInput] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [left, setLeft] = useState(SPRINT_SECONDS);
+  const [hinted, setHinted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   // Phone number pads (the iPhone's especially) have no minus key, so touch screens get a ± button.
   const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
@@ -44,13 +47,14 @@ export function Sequences() {
     setLeft(SPRINT_SECONDS);
     setQ(sequenceQuestion(r));
     setInput('');
+    setHinted(false);
     setPhase('play');
   };
 
   const finish = useCallback(
     (res: Result[]) => {
       setPhase('done');
-      const correct = res.filter((r) => r.ok).length;
+      const correct = res.filter((r) => r.ok && !r.hinted).length;
       record(correct);
       playSound('complete');
       if (correct > best && correct > 0) celebrate('big');
@@ -80,6 +84,12 @@ export function Sequences() {
     inputRef.current?.focus();
   };
 
+  const showHint = () => {
+    if (phase !== 'play' || hinted) return;
+    setHinted(true);
+    inputRef.current?.focus();
+  };
+
   const answer = (skip: boolean) => {
     if (phase !== 'play' || !q) return;
     const clean = input.trim().replace(/[,\s]/g, '').replace(/−/g, '-');
@@ -87,12 +97,14 @@ export function Sequences() {
     const given = skip ? null : parseInt(clean, 10);
     const ok = given === q.answer;
     playSound(ok ? 'tick' : skip ? 'click' : 'wrong');
-    setResults((rs) => [...rs, { q, given, ok }]);
+    setResults((rs) => [...rs, { q, given, ok, hinted }]);
     setQ(sequenceQuestion(rng));
     setInput('');
+    setHinted(false);
   };
 
-  const correct = results.filter((r) => r.ok).length;
+  const correct = results.filter((r) => r.ok && !r.hinted).length;
+  const helped = results.filter((r) => r.ok && r.hinted).length;
   const attempted = results.filter((r) => r.given !== null).length;
 
   return (
@@ -108,6 +120,10 @@ export function Sequences() {
           <div className="min-w-0 flex-1 space-y-3 text-ink-soft">
             <p>Each question shows five terms. Type the sixth and press Enter or Submit. Skipping is free — wrong answers just cost time.</p>
             <p className="text-sm text-muted">Tip: look at the differences first, then the ratios, then for two interleaved patterns.</p>
+            <p className="flex items-start gap-2 text-sm text-muted">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <span>Stuck? Tap Hint (or press ?) for a nudge. A right answer after a hint doesn’t add to your score.</span>
+            </p>
             <Badge tone="brand">Best: {best} correct</Badge>
             <div>
               <Button variant="primary" size="lg" onClick={start}>
@@ -125,12 +141,20 @@ export function Sequences() {
               <Timer className="h-3.5 w-3.5" /> {duration(left)}
             </Badge>
             <ProgressBar value={left / SPRINT_SECONDS} className="flex-1" />
-            <span className="text-sm font-semibold text-muted tabular">✅ {correct}</span>
+            <span className="text-sm font-semibold text-muted tabular">
+              ✅ {correct}
+              {helped > 0 && <span title="Right answers after a hint"> · 💡 {helped}</span>}
+            </span>
           </div>
           <div className="rounded-3xl border-2 border-line bg-surface-2/40 px-4 py-10 text-center sm:px-6 sm:py-12">
             <div className="font-display text-3xl font-bold tracking-wide text-ink tabular sm:text-5xl">
               {q.terms.join(',  ')}, <span className="text-brand-ink">?</span>
             </div>
+            {hinted && (
+              <DrillHint className="mx-auto" cost="A right answer won’t score this time.">
+                {q.hint}
+              </DrillHint>
+            )}
           </div>
           {/* iPhone number pads have no Enter or minus key, so both get buttons. The buttons keep focus on
               the box so the keyboard stays up between questions. */}
@@ -142,6 +166,10 @@ export function Sequences() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') answer(false);
                 if (e.key === 'Escape') answer(true);
+                if (e.key === '?') {
+                  e.preventDefault();
+                  showHint();
+                }
               }}
               inputMode="numeric"
               autoComplete="off"
@@ -158,14 +186,21 @@ export function Sequences() {
             <Button variant="primary" size="lg" className="flex-1 px-4 sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} title="Submit (Enter)">
               <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
             </Button>
-            <Button variant="ghost" size="lg" className="px-4 sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
-              <SkipForward className="h-5 w-5" /> Skip
-            </Button>
+            {/* On phones, Hint and Skip share their own row; from sm up they sit inline. */}
+            <div className="flex basis-full gap-2 sm:contents">
+              <Button variant="ghost" size="lg" className="flex-1 px-4 sm:flex-none sm:px-5" onMouseDown={keepFocus} onClick={showHint} disabled={hinted} title="Hint (?)">
+                <Lightbulb className="h-5 w-5" /> Hint
+              </Button>
+              <Button variant="ghost" size="lg" className="flex-1 px-4 sm:flex-none sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
+                <SkipForward className="h-5 w-5" /> Skip
+              </Button>
+            </div>
           </div>
           {last && (
             <div className={cn('animate-rise mt-4 flex items-center gap-2 text-sm', last.ok ? 'text-good-ink' : 'text-muted')}>
               {last.ok ? <CircleCheck className="h-4 w-4" /> : <CircleX className="h-4 w-4 text-bad" />}
               Previous: {last.q.terms.join(', ')} → <b className="font-mono">{last.q.answer}</b>. {last.q.rule}
+              {last.ok && last.hinted && ' (with a hint, so no point)'}
             </div>
           )}
           <div className="mt-6 text-center">
@@ -191,9 +226,15 @@ export function Sequences() {
           </Card>
           <div className="grid grid-cols-3 gap-3">
             <Stat label="Attempted" value={attempted} />
-            <Stat label="Accuracy" value={`${attempted ? Math.round((correct / attempted) * 100) : 0}%`} />
+            <Stat label="Accuracy" value={`${attempted ? Math.round(((correct + helped) / attempted) * 100) : 0}%`} />
             <Stat label="Skipped" value={results.length - attempted} />
           </div>
+          {helped > 0 && (
+            <p className="flex items-start gap-2 text-sm text-muted">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <span>You got {helped} more right with a hint. Those count toward accuracy but not the score.</span>
+            </p>
+          )}
           {results.some((r) => !r.ok) && (
             <Card className="p-6">
               <div className="mb-3 font-display text-lg font-bold text-ink">The patterns you missed</div>

@@ -132,7 +132,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
       </div>
       {exercise.prompt && (
         <div className="mb-4">
-          <Markdown small>{exercise.prompt}</Markdown>
+          <Markdown small glossary>{exercise.prompt}</Markdown>
         </div>
       )}
       <CodeEditor value={code} onChange={setCode} onRun={run} />
@@ -168,7 +168,7 @@ export function CodeExercise({ exercise, onPass, compactHeader }: { exercise: Ex
 
       {showHint && exercise.hint && (
         <div className="animate-rise mt-3 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-4 py-3">
-          <Markdown small>{exercise.hint}</Markdown>
+          <Markdown small glossary>{exercise.hint}</Markdown>
         </div>
       )}
 

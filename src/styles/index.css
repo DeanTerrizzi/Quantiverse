@@ -94,6 +94,8 @@
   --qv-bad-ink: #be123c;
   --qv-warn: #f59e0b;
   --qv-shadow: 0 1px 2px rgb(23 19 47 / 0.05), 0 8px 24px -12px rgb(76 29 149 / 0.18);
+  /* Tint laid over anything tappable while it is pressed (see "Press feedback"). */
+  --qv-press: rgb(23 19 47 / 0.1);
   --qv-code-bg: #faf9ff;
 
   /* Charts (validated categorical palette, light surface) */
@@ -132,6 +134,7 @@
   --qv-bad-ink: #fda4af;
   --qv-warn: #fbbf24;
   --qv-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --qv-press: rgb(255 255 255 / 0.12);
   --qv-code-bg: #100d26;
 
   /* Charts (validated categorical palette, dark surface #17142e) */
@@ -261,6 +264,34 @@ body::before {
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------ Press feedback ------------------------------ */
+
+/*
+ * Everything tappable darkens (lightens in dark mode) and sinks a little while pressed. Touch screens have
+ * no hover, so this is often the only sign that a tap registered. The pressed look appears at once and
+ * eases back on release: with a transition on the way in, a quick tap ended before it showed.
+ * `!important` lets the tint and the instant switch win over Tailwind's shadow and transition utilities
+ * (important rules in an earlier layer beat normal ones in any layer); the sink is a normal declaration,
+ * so components with their own `active:scale-*` keep it.
+ */
+@layer base {
+  :where(button, [role='button'], a[href], summary, select) {
+    transition-property: scale, box-shadow, color, background-color, border-color, opacity, filter;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  :where(button:not(:disabled), [role='button']:not([aria-disabled='true']), a[href], summary):active {
+    transition-duration: 0s !important;
+    box-shadow: inset 0 0 0 100vmax var(--qv-press) !important;
+    scale: 0.98;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(button, [role='button'], a[href], summary):active {
+      scale: none;
+    }
+  }
 }
 
 /* Keyboard-only hints ("press Space", "⌘/Ctrl + Enter") are noise on touch screens. */
@@ -425,6 +456,27 @@ input[type='number']::-webkit-outer-spin-button {
 .prose-qv a:hover {
   text-decoration-color: var(--qv-brand-ink);
 }
+/* Glossary terms: plain text with a dotted underline; tapping one opens its definition (GlossaryTerm). */
+.prose-qv a.qv-term {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in oklab, var(--qv-brand-ink) 70%, transparent);
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  cursor: help;
+}
+.prose-qv a.qv-term:hover {
+  color: var(--qv-brand-ink);
+  text-decoration-color: var(--qv-brand-ink);
+}
+.prose-qv a.qv-term[aria-expanded='true'] {
+  color: var(--qv-brand-ink);
+  text-decoration-style: solid;
+  text-decoration-color: var(--qv-brand-ink);
+  background: color-mix(in oklab, var(--qv-brand) 14%, transparent);
+}
 .prose-qv ul,
 .prose-qv ol {
   margin: 0 0 1.1em;
@@ -519,6 +571,22 @@ input[type='number']::-webkit-outer-spin-button {
 .prose-qv tr:last-child td {
   border-bottom: 0;
 }
+/* Phones: smaller text and slimmer cells in tables, so four columns fit without scrolling sideways. */
+@media (max-width: 640px) {
+  .prose-qv table {
+    font-size: 0.85rem;
+  }
+  .prose-qv th,
+  .prose-qv td {
+    padding-left: 0.55em;
+    padding-right: 0.55em;
+  }
+  .prose-qv td code {
+    font-size: 0.8em;
+    padding-left: 0.25em;
+    padding-right: 0.25em;
+  }
+}
 .prose-qv .katex-display {
   margin: 1.2em 0 1.35em;
   padding: 0.85em 0.5em;
@@ -540,6 +608,41 @@ input[type='number']::-webkit-outer-spin-button {
 .prose-sm.prose-qv .katex-display {
   margin: 0.7em 0;
   padding: 0.5em;
+}
+/* Phones: formulas get a little more room, reaching slightly into the margins beside the text. */
+@media (max-width: 640px) {
+  .prose-qv .katex-display,
+  .prose-sm.prose-qv .katex-display {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+}
+/* Formulas and tables too wide for the screen scroll sideways. Fade the edge that has more to show,
+   so readers know to swipe. This needs scroll-driven animations; other browsers just scroll.
+   Longhands only: the CSS minifier folds a shorthand and animation-timeline into one `animation`
+   declaration, which browsers reject. */
+@supports (animation-timeline: scroll()) {
+  .prose-qv .katex-display,
+  .prose-qv .table-scroll {
+    animation-name: qv-more-sideways;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes qv-more-sideways {
+  0% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  4%,
+  96% {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+  100% {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+  }
 }
 
 /* Syntax highlighting (highlight.js classes) */

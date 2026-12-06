@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import katex from 'katex';
-import { contentIssues, decks, lessons, problems, tracks } from '../src/content';
+import { contentIssues, decks, lessonById, lessons, problems, tracks } from '../src/content';
+import { dollarClosesMath, parseBlocks, parseSymbols } from '../src/content/parser';
+import { glossary } from '../src/content/glossary';
 import { KATEX_MACROS_PLAIN } from './katex-macros';
 import { LABS, labById } from '../src/widgets/registry';
 
@@ -36,7 +38,7 @@ function allMarkdown(): { where: string; text: string }[] {
   const items: { where: string; text: string }[] = [];
   for (const l of lessons) {
     for (const b of l.blocks) {
-      if (b.type === 'md' || b.type === 'callout' || b.type === 'reveal') items.push({ where: l.source, text: b.text });
+      if (b.type === 'md' || b.type === 'callout' || b.type === 'reveal' || b.type === 'symbols') items.push({ where: l.source, text: b.text });
       if (b.type === 'quiz')
         for (const q of b.questions) {
           items.push({ where: `${l.source} ${q.id}`, text: [q.prompt, q.explanation ?? '', q.hint ?? '', ...q.choices.map((c) => c.text)].join('\n\n') });
@@ -47,6 +49,7 @@ function allMarkdown(): { where: string; text: string }[] {
   for (const p of problems) items.push({ where: `problem ${p.id}`, text: [p.prompt, p.solution, ...p.hints, ...p.choices.map((c) => c.text)].join('\n\n') });
   for (const d of decks) for (const c of d.cards) items.push({ where: `deck ${d.id}`, text: `${c.front}\n\n${c.back}` });
   for (const lab of LABS) items.push({ where: `lab ${lab.id}`, text: [lab.description, ...lab.experiments].join('\n\n') });
+  for (const e of glossary) items.push({ where: `glossary ${e.id}`, text: e.definition });
   return items;
 }
 
@@ -95,6 +98,21 @@ describe('content', () => {
     }
   });
 
+  it('every question and exercise offers a hint', () => {
+    const missing: string[] = [];
+    for (const l of lessons)
+      l.blocks.forEach((b, i) => {
+        if (b.type === 'quiz') for (const q of b.questions) if (!q.hint?.trim()) missing.push(`${l.source} ${q.id}: add an H: line`);
+        if (b.type === 'exercise' && !b.exercise.hint?.trim()) missing.push(`${l.source} ${b.exercise.id}: add a --- hint section`);
+        // Interview questions asked in prose come with a model answer; a ":::reveal Hint" goes just before it.
+        const prev = l.blocks[i - 1];
+        if (b.type === 'reveal' && /^model answer/i.test(b.title) && !(prev?.type === 'reveal' && /^hint/i.test(prev.title)))
+          missing.push(`${l.source} "${b.title}": add a :::reveal Hint just before it`);
+      });
+    for (const p of problems) if (!p.hints.some((h) => h.trim())) missing.push(`problem ${p.id}: add a --- hint section`);
+    expect(missing).toEqual([]);
+  });
+
   it('every math expression compiles with KaTeX', () => {
     const errors: string[] = [];
     for (const { where, text } of allMarkdown()) {
@@ -107,5 +125,46 @@ describe('content', () => {
       }
     }
     expect(errors).toEqual([]);
+  });
+});
+
+describe('lesson format', () => {
+  it('reads formula keys: a line in words, then symbol rows', () => {
+    const { intro, rows } = parseSymbols(
+      [
+        '**In words:** the average of the values, weighted by their chances.',
+        '$\\E[X]$ — the expected value of $X$',
+        '- $p(x)$: the chance that $X = x$',
+        '$a$, $b$ – two constants',
+        '`np.mean` — NumPy\'s average',
+        '$P(A | B)$ — the chance of $A$ once you know $B$ happened',
+      ].join('\n'),
+    );
+    expect(intro).toBe('**In words:** the average of the values, weighted by their chances.');
+    expect(rows).toEqual([
+      { symbol: '$\\E[X]$', meaning: 'the expected value of $X$' },
+      { symbol: '$p(x)$', meaning: 'the chance that $X = x$' },
+      { symbol: '$a$, $b$', meaning: 'two constants' },
+      { symbol: '`np.mean`', meaning: "NumPy's average" },
+      { symbol: '$P(A | B)$', meaning: 'the chance of $A$ once you know $B$ happened' },
+    ]);
+  });
+
+  it('flags a formula key without rows', () => {
+    const issues: { file: string; message: string }[] = [];
+    const [block] = parseBlocks(':::symbols\nJust words.\n:::', 'x', { file: 'x.md', issues });
+    expect(block).toMatchObject({ type: 'symbols', intro: 'Just words.', rows: [] });
+    expect(issues).toHaveLength(1);
+  });
+
+  it('catches an escaped dollar that closes a formula early', () => {
+    expect(dollarClosesMath(String.raw`about $100 \times 0.2 \approx \$1.26$ a day`)).toBe(true);
+    expect(dollarClosesMath(String.raw`costs \$5, or $x = 2$, and $$y = \$3$$`)).toBe(false);
+    expect(dollarClosesMath(String.raw`$P^{\text{\textdollar}}(t)$ and \$10`)).toBe(false);
+  });
+
+  it('points "Before you start" at earlier lessons', () => {
+    // contentIssues (checked above) already rejects unknown and later lessons; this guards the field itself.
+    for (const l of lessons) for (const id of l.requires) expect(lessonById[id].globalIndex, `${l.id} requires ${id}`).toBeLessThan(l.globalIndex);
   });
 });

@@ -655,7 +655,7 @@ export function DeltaHedging(props: WidgetProps) {
 /* ------------------------------ Implied volatility ------------------------------ */
 
 export function ImpliedVolLab(props: WidgetProps) {
-  const [type, setType] = useState<OptionType>('call');
+  const [type, setType] = useState<OptionType>(str(props, 'type', 'call') as OptionType);
   const [S, setS] = useState(100);
   const [K, setK] = useState(num(props, 'K', 105));
   const [days, setDays] = useState(90);

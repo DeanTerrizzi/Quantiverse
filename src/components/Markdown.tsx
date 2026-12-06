@@ -5,10 +5,14 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
+import { glossary } from '@/content/glossary';
 import { headingId } from '@/content/parser';
+import { GlossaryMatcher, remarkGlossary } from '@/lib/glossary';
 import { expandDisplayMath } from '@/lib/markdown';
 import { openExternal } from '@/lib/platform';
 import { cn } from '@/lib/util';
+import { useProgress } from '@/store/progress';
+import { GlossaryTerm } from './GlossaryTerm';
 
 export const KATEX_MACROS: Record<string, string> = {
   '\\E': '\\mathbb{E}',
@@ -23,6 +27,10 @@ export const KATEX_MACROS: Record<string, string> = {
 };
 
 const remarkPlugins = [remarkGfm, remarkMath];
+
+let matcher: GlossaryMatcher | undefined;
+/** Built on first use and shared by every Markdown block. */
+const glossaryMatcher = () => (matcher ??= new GlossaryMatcher(glossary));
 const rehypePlugins = [
   [rehypeKatex, { throwOnError: false, strict: 'ignore', macros: KATEX_MACROS }],
   [rehypeHighlight, { detect: false }],
@@ -59,33 +67,58 @@ function CodeBlock({ children }: { children?: ReactNode }) {
 }
 
 const components: Components = {
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      onClick={(e) => {
-        if (href && /^https?:\/\//i.test(href)) {
-          e.preventDefault();
-          openExternal(href);
-        }
-      }}
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children, ...rest }) => {
+    // remarkGlossary marks glossary terms as links carrying the term's id.
+    const term = (rest as { 'data-term'?: string })['data-term'];
+    if (term) return <GlossaryTerm id={term}>{children}</GlossaryTerm>;
+    return (
+      <a
+        href={href}
+        onClick={(e) => {
+          if (href && /^https?:\/\//i.test(href)) {
+            e.preventDefault();
+            openExternal(href);
+          }
+        }}
+      >
+        {children}
+      </a>
+    );
+  },
   h2: ({ children }) => <h2 id={headingId(textOf(children))}>{children}</h2>,
   pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
   table: ({ children }) => (
-    <div className="overflow-x-auto">
+    <div className="table-scroll overflow-x-auto">
       <table>{children}</table>
     </div>
   ),
 };
 
-function MarkdownInner({ children, className, small, inline }: { children: string; className?: string; small?: boolean; inline?: boolean }) {
+interface MarkdownProps {
+  children: string;
+  className?: string;
+  small?: boolean;
+  inline?: boolean;
+  /**
+   * Underline glossary terms (the first mention of each) so a tap shows what they mean. For teaching text only:
+   * never inside buttons or links, or where a definition would give an answer away (flashcard fronts).
+   */
+  glossary?: boolean;
+  /** A glossary entry not to link, such as the one whose own definition this is. */
+  glossaryExclude?: string;
+}
+
+function MarkdownInner({ children, className, small, inline, glossary: withGlossary, glossaryExclude }: MarkdownProps) {
   const source = useMemo(() => (inline ? children : expandDisplayMath(children)), [children, inline]);
+  const underline = useProgress((s) => s.settings.glossaryLinks !== false);
+  const linkTerms = withGlossary && underline;
+  const plugins = useMemo(
+    () => (linkTerms ? [...remarkPlugins, [remarkGlossary, { matcher: glossaryMatcher(), exclude: glossaryExclude }] as const] : remarkPlugins),
+    [linkTerms, glossaryExclude],
+  );
   return (
     <div className={cn('prose-qv', small && 'prose-sm', className)}>
-      <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins as never} components={components}>
+      <ReactMarkdown remarkPlugins={plugins as never} rehypePlugins={rehypePlugins as never} components={components}>
         {source}
       </ReactMarkdown>
     </div>

@@ -11,6 +11,11 @@ interface Shot {
   /** Optional JS snippet executed in the page before capturing. */
   js?: string;
   theme?: 'dark' | 'light';
+  /**
+   * Optional button or link to hold pressed while capturing, to check press feedback: a CSS selector, or
+   * "text=Label" for the first visible button or link whose text is Label.
+   */
+  press?: string;
 }
 
 const DEFAULT_SHOTS: Shot[] = [
@@ -77,7 +82,27 @@ export async function runScreenshotTour(win: BrowserWindow, outDir: string) {
         await win.webContents.executeJavaScript(`(async () => { ${shot.js}; })()`);
         await sleep(900);
       }
+      let pressed: { x: number; y: number } | null = null;
+      if (shot.press) {
+        pressed = await win.webContents.executeJavaScript(`(() => {
+          const want = ${JSON.stringify(shot.press)};
+          const visible = (e) => e.getClientRects().length > 0;
+          const el = want.startsWith('text=')
+            ? [...document.querySelectorAll('button, a[href], [role="button"]')].find((e) => visible(e) && e.textContent.trim() === want.slice(5))
+            : [...document.querySelectorAll(want)].find(visible);
+          if (!el) return null;
+          el.scrollIntoView({ block: 'center' });
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        })()`);
+        if (pressed) {
+          await sleep(300);
+          win.webContents.sendInputEvent({ type: 'mouseDown', x: pressed.x, y: pressed.y, button: 'left', clickCount: 1 });
+          await sleep(250);
+        } else console.log(`press target not found: ${shot.press}`);
+      }
       const image = await win.webContents.capturePage();
+      if (pressed) win.webContents.sendInputEvent({ type: 'mouseUp', x: pressed.x, y: pressed.y, button: 'left', clickCount: 1 });
       const size = image.getSize();
       const resized = size.width > 1600 ? image.resize({ width: Math.round(size.width / 2), quality: 'best' }) : image;
       fs.writeFileSync(path.join(outDir, `${shot.name}.png`), resized.toPNG());

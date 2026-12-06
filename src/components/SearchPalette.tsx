@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CornerDownLeft, FlaskConical, Gamepad2, Search, Target } from 'lucide-react';
+import { BookA, BookOpen, CornerDownLeft, FlaskConical, Gamepad2, Search, Target } from 'lucide-react';
 import { lessons, moduleById, problems } from '@/content';
+import { glossary } from '@/content/glossary';
 import { LABS } from '@/widgets/registry';
 import { cn } from '@/lib/util';
 import { useUI } from '@/store/ui';
 
 interface Item {
-  kind: 'Lesson' | 'Problem' | 'Lab' | 'Page';
+  kind: 'Lesson' | 'Problem' | 'Lab' | 'Page' | 'Term';
   title: string;
   sub: string;
   to: string;
@@ -22,9 +23,19 @@ const PAGES: Item[] = [
   { kind: 'Page', title: 'Probability Gauntlet', sub: 'Rapid-fire probability with lives and streaks', to: '/interview/gauntlet', haystack: 'probability gauntlet streak quick questions dice cards' },
   { kind: 'Page', title: 'Sequences Sprint', sub: 'Find the next number', to: '/interview/sequences', haystack: 'sequences pattern recognition next number online assessment' },
   { kind: 'Page', title: 'Flashcards', sub: 'Spaced-repetition review', to: '/flashcards', haystack: 'flashcards review memory formulas' },
+  { kind: 'Page', title: 'Glossary', sub: 'Every term, in plain English', to: '/glossary', haystack: 'glossary dictionary terms definitions meaning jargon' },
   { kind: 'Page', title: 'Settings', sub: 'Theme, sound, data', to: '/settings', haystack: 'settings theme dark light sound export import' },
   { kind: 'Page', title: 'Profile & Badges', sub: 'Stats and achievements', to: '/profile', haystack: 'profile achievements badges stats level' },
 ];
+
+/** A definition as one line of plain text (maths and Markdown marks removed) for the result's second line. */
+function plainText(md: string): string {
+  return md
+    .replace(/\$+([^$]*)\$+/g, (_, m: string) => m.replace(/\\[a-zA-Z]+|[{}^_\\]/g, ''))
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function score(item: Item, terms: string[]): number {
   let s = 0;
@@ -53,6 +64,7 @@ export function SearchPalette() {
       ...lessons.map((l) => ({ kind: 'Lesson' as const, title: l.title, sub: moduleById[l.moduleId]?.title ?? '', to: `/lesson/${l.id}`, haystack: `${l.title} ${l.summary} ${l.tags.join(' ')}`.toLowerCase() })),
       ...LABS.map((l) => ({ kind: 'Lab' as const, title: l.title, sub: l.category, to: `/labs/${l.id}`, haystack: `${l.title} ${l.description} ${l.category}`.toLowerCase() })),
       ...problems.map((p) => ({ kind: 'Problem' as const, title: p.title, sub: p.tags.slice(0, 3).join(' · '), to: `/practice/${p.id}`, haystack: `${p.title} ${p.tags.join(' ')} ${p.topic}`.toLowerCase() })),
+      ...glossary.map((e) => ({ kind: 'Term' as const, title: e.term, sub: plainText(e.definition), to: `/glossary/${e.id}`, haystack: `${e.term} ${e.also.join(' ')}`.toLowerCase() })),
       ...PAGES,
     ],
     [],
@@ -84,7 +96,7 @@ export function SearchPalette() {
     setOpen(false);
     navigate(item.to);
   };
-  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Page: Gamepad2 };
+  const icon = { Lesson: BookOpen, Problem: Target, Lab: FlaskConical, Page: Gamepad2, Term: BookA };
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-start justify-center p-6 pt-[12vh]" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>

@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react';
+import { Component, useCallback, useState, type ReactNode } from 'react';
 import { Dices } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/util';
@@ -69,6 +69,36 @@ export function RerollButton({ onClick, label = 'New simulation' }: { onClick: (
       <Dices className="h-4 w-4" /> {label}
     </Button>
   );
+}
+
+/**
+ * A line next to a lab's buttons that says what the last tap did. On phones a lab's charts sit above its
+ * controls, so a button that only changes the charts looks as if nothing happened.
+ */
+export function LabStatus({ status, className }: { status: LabStatusValue | null; className?: string }) {
+  return (
+    <div aria-live="polite" className={cn('sm:col-span-2', className)}>
+      {status && (
+        <p key={status.n} className={cn('animate-rise rounded-xl border px-3 py-2 text-sm leading-snug text-ink', status.tone === 'warn' ? 'border-amber-400/50 bg-amber-400/10' : 'border-brand/30 bg-brand/10')}>
+          {status.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export interface LabStatusValue {
+  text: ReactNode;
+  tone: 'info' | 'warn';
+  /** Changes on every update, so the same message twice still visibly replays. */
+  n: number;
+}
+
+export function useLabStatus(): [LabStatusValue | null, (text: ReactNode, tone?: LabStatusValue['tone']) => void, () => void] {
+  const [status, setStatus] = useState<LabStatusValue | null>(null);
+  const say = useCallback((text: ReactNode, tone: LabStatusValue['tone'] = 'info') => setStatus((s) => ({ text, tone, n: (s?.n ?? 0) + 1 })), []);
+  const clear = useCallback(() => setStatus(null), []);
+  return [status, say, clear];
 }
 
 export function ChartCard({ title, children, className, right }: { title?: ReactNode; children: ReactNode; className?: string; right?: ReactNode }) {

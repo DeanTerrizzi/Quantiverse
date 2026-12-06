@@ -69,7 +69,13 @@ export interface CodeExercise {
   hint?: string;
 }
 
-export type CalloutVariant = 'tip' | 'note' | 'warning' | 'key' | 'interview' | 'example' | 'history' | 'formula';
+export type CalloutVariant = 'tip' | 'note' | 'warning' | 'key' | 'interview' | 'example' | 'history' | 'formula' | 'plain';
+
+/** One line of a formula's key: a symbol and what it means. */
+export interface SymbolRow {
+  symbol: string;
+  meaning: string;
+}
 
 export type Block =
   | { type: 'md'; text: string }
@@ -77,7 +83,9 @@ export type Block =
   | { type: 'widget'; id: string; props: Record<string, unknown> }
   | { type: 'callout'; variant: CalloutVariant; title?: string; text: string }
   | { type: 'exercise'; exercise: CodeExercise }
-  | { type: 'reveal'; title: string; text: string };
+  | { type: 'reveal'; title: string; text: string }
+  /** A formula's key: an optional reading in words (`intro`), then each symbol and its meaning. `text` is the raw source. */
+  | { type: 'symbols'; title?: string; text: string; intro: string; rows: SymbolRow[] };
 
 export interface Lesson {
   id: string;
@@ -87,6 +95,8 @@ export interface Lesson {
   xp: number;
   tags: string[];
   added: string;
+  /** Earlier lessons this one builds on, shown as "Before you start". */
+  requires: string[];
   trackId: TrackId;
   moduleId: string;
   /** Position inside its module (0-based). */

@@ -33,6 +33,8 @@ Which algorithm guarantees $O(n \log n)$ time on **every** input of $n$ numbers?
 - Quicksort with the first element as pivot
 - Insertion sort
 - Bubble sort
+--- hint
+Look for the algorithm that always splits the work evenly, whatever the input. Quicksort with a naive pivot can split very badly, for example on data that is already sorted.
 --- solution
 Merge sort always splits in half and merges in linear time, giving $O(n\log n)$ in the worst case. Quicksort is $O(n \log n)$ on average but $O(n^2)$ on bad inputs (already-sorted data with a naive pivot). Insertion and bubble sort are $O(n^2)$ in the worst case.
 :::
@@ -51,6 +53,8 @@ Given an unsorted array of $n$ integers and a target, you must decide whether tw
 - Check every pair: $O(n^2)$
 - Sort, then binary search for each element: $O(n^2 \log n)$
 - Recursion over all subsets: $O(2^n)$
+--- hint
+For each number $x$ you're looking for its partner, $\text{target} - x$. Which data structure answers “have I seen this value before?” in constant time?
 --- solution
 For each $x$, check whether $\text{target} - x$ is already in the set, then insert $x$. Each operation is $O(1)$ on average, so the whole pass is $O(n)$. Sorting plus two pointers ($O(n \log n)$) is a good answer when memory is tight.
 :::
@@ -86,6 +90,8 @@ You must report the 100 largest trades from a stream of $n = 10^7$ trades, keepi
 - $O(n \log n)$
 - $O(nk)$
 - $O(k \log n)$
+--- hint
+Each of the $n$ trades is compared with the heap's smallest element, and possibly inserted. What does one insertion into a heap of size $k$ cost?
 --- solution
 For each trade, compare it with the heap's minimum; if it is larger, replace the minimum and sift down, at $O(\log k)$ cost. Total $O(n \log k)$ with only $O(k)$ memory, far better than sorting all $n$ trades.
 :::
@@ -104,6 +110,8 @@ A FIFO queue is built from two stacks: push onto the *in* stack; to pop, if the 
 - $O(\log n)$
 - $O(n)$
 - $O(n^2)$
+--- hint
+A single pop can be slow when it moves everything across. Follow one element instead: how many times is it pushed, moved and popped during its whole life?
 --- solution
 Each element is pushed onto *in* once, moved to *out* once and popped once: a constant amount of work per element over its lifetime. A single pop can cost $O(n)$, but the amortised cost is $O(1)$.
 :::
@@ -122,6 +130,8 @@ An algorithm splits its input in half, recurses on both halves, and does linear 
 - $\Theta(n)$
 - $\Theta(n^2)$
 - $\Theta(\log n)$
+--- hint
+Draw the recursion tree. Each level halves the problem size, and the work on each level adds up to $n$. How many levels are there?
 --- solution
 The recursion tree has $\log_2 n$ levels and each level does $n$ total work, so $T(n) = \Theta(n \log n)$. This is merge sort's recurrence, the balanced case of the master theorem.
 :::
@@ -174,6 +184,8 @@ You want one uniformly random trade from a stream of unknown length, storing onl
 - $1/2$
 - $k/(k+1)$
 - $1/n$, where $n$ is the final stream length
+--- hint
+Check small cases. With 2 items each must end up stored with probability $\tfrac12$; with 3 items, $\tfrac13$ each. What chance must the newest item get?
 --- solution
 Replace with probability $1/k$. By induction, after $k$ items each is stored with probability $1/k$: item $j \le k$ survives later arrivals with probability $\prod_{i = j+1}^{k}(1 - 1/i) = j/k$, times the $1/j$ chance it was chosen. You cannot use $1/n$ because $n$ is unknown until the end.
 :::
@@ -192,6 +204,8 @@ For a positive integer `x`, the test `(x & (x - 1)) == 0` is true exactly when `
 - Even
 - Odd
 - A perfect square
+--- hint
+Try a few values in binary. For $x = 8$ (1000), $x - 1 = 7$ (0111). For $x = 6$ (110), $x - 1 = 5$ (101). When does the AND come out as 0?
 --- solution
 Subtracting 1 flips the lowest set bit and every bit below it. The AND is zero only if `x` had a single set bit, which means `x` is a power of two. Bit tricks like this are common in low-latency code (e.g. ring buffers sized to powers of two, so `i & (n - 1)` replaces `i % n`).
 :::
@@ -210,6 +224,8 @@ In IEEE double precision, what does `0.1 + 0.2 == 0.3` evaluate to, and why?
 - True, because doubles have 16 digits of precision
 - True, but only on some CPUs
 - It raises an overflow error
+--- hint
+Computers store numbers in binary. Can 0.1 be written exactly as a finite sum of halves, quarters, eighths and so on, the way 0.5 or 0.25 can?
 --- solution
 0.1 is a repeating fraction in binary, so it is stored rounded, and so are 0.2 and 0.3. The rounding errors do not cancel: `0.1 + 0.2` is `0.30000000000000004`. Compare floats with a tolerance, and represent money in integer ticks or decimal types.
 :::
@@ -228,6 +244,8 @@ Roughly how much slower is reading from main memory (a cache miss to DRAM) than 
 - About 2 times slower
 - About a million times slower
 - The same speed
+--- hint
+The L1 cache sits right next to the CPU core and answers in a few clock cycles. A trip out to main memory takes hundreds of cycles.
 --- solution
 An L1 hit takes about a nanosecond (a few cycles); a DRAM access takes on the order of 100 ns. That factor of roughly 100 is why cache-friendly data layouts (contiguous arrays, struct-of-arrays) dominate low-latency engineering.
 :::
@@ -277,6 +295,8 @@ source: Developer interview
 added: 0.3.0
 --- prompt
 An unsorted array contains every integer from 1 to 100 except one. Its elements sum to 5,000. Which number is missing?
+--- hint
+The numbers 1 to 100 add up to $\frac{100 \times 101}{2}$. Compare that with the sum you were given.
 --- solution
 The full sum is $100 \times 101/2 = 5050$, so the missing number is $5050 - 5000 = $ **50**. This takes one pass and $O(1)$ memory. XOR-ing all the numbers with $1 \oplus 2 \oplus \cdots \oplus 100$ does the same without any risk of overflow.
 :::
@@ -295,6 +315,8 @@ Every value in an array of integers appears exactly twice, except one value that
 - Sort the array and scan for a value without a neighbour
 - Count occurrences in a hash map
 - Sum the values and divide by two
+--- hint
+$O(1)$ extra memory rules out a hash map, and $O(n)$ time rules out sorting. Which operation makes a value cancel out with its own copy?
 --- solution
 $x \oplus x = 0$ and $x \oplus 0 = x$, and XOR is associative and commutative, so XOR-ing everything cancels every pair and leaves the lone value. Sorting takes $O(n\log n)$ time and a hash map takes $O(n)$ memory.
 :::
@@ -310,6 +332,8 @@ source: Developer interview
 added: 0.3.0
 --- prompt
 How many multiplications does Horner's method need to evaluate a polynomial of degree 10 at one point?
+--- hint
+Horner's method rewrites the polynomial as $(\cdots((a_{10}x + a_9)x + a_8)x + \cdots)x + a_0$. Count the multiplications by $x$.
 --- solution
 Horner rewrites $a_{10}x^{10} + \cdots + a_1x + a_0$ as $(\cdots((a_{10}x + a_9)x + a_8)x \cdots)x + a_0$: one multiplication and one addition per degree, so **10** multiplications. Evaluating each power separately would take dozens. Horner is also numerically stable, which is why it is used inside the rational approximations for $N(x)$ and $N^{-1}(x)$.
 :::
@@ -328,6 +352,8 @@ Which loop produces a **uniformly** random permutation of an array `a` of length
 - For i from 0 to n−1: swap `a[i]` with `a[j]`, where j is uniform in [0, n−1]
 - Sort the array using a comparator that returns a random result
 - Swap two random positions n times
+--- hint
+A fair shuffle makes every one of the $n!$ orderings equally likely. For each loop, count the equally likely sequences of random choices: can that number be shared out evenly among $n!$ orderings?
 --- solution
 That is the Fisher–Yates (Knuth) shuffle: each of the $n!$ permutations arises from exactly one sequence of choices. The "swap with any position" loop has $n^n$ equally likely sequences, and since $n^n$ is not divisible by $n!$ for $n > 2$, some permutations must be more likely than others. A random comparator violates sorting's assumptions, and $n$ random swaps leave the result far from uniform.
 :::
@@ -346,6 +372,8 @@ You need $F(n) \bmod m$ for $n = 10^{18}$. What is the best approach?
 - A loop from 1 to n: $O(n)$
 - Naive recursion with memoisation
 - Binet's formula in double precision
+--- hint
+$10^{18}$ steps is far too many for any loop. Fibonacci numbers come from powers of a 2×2 matrix. How few multiplications does repeated squaring need to reach the $n$-th power?
 --- solution
 $\begin{pmatrix}1&1\\1&0\end{pmatrix}^n$ contains $F(n)$, and squaring computes the power in about $\log_2 n \approx 60$ steps, reducing mod $m$ along the way. A loop of $10^{18}$ steps would take decades, and Binet's formula loses all precision long before $n = 10^{18}$.
 :::
@@ -364,6 +392,8 @@ Without the multiplication operator, which expression computes `7 * x` for an in
 - `(x << 7)`
 - `(x << 2) + 3`
 - `x ^ 7`
+--- hint
+Shifting left by $k$ places multiplies by $2^k$. Which power of two is close to 7?
 --- solution
 `x << 3` is $8x$, and $8x - x = 7x$. Compilers do this kind of strength reduction automatically. The trick matters more for understanding generated assembly than for writing code.
 :::
@@ -382,6 +412,8 @@ Each new trade price must update the mean of the last $k$ prices. What is the be
 - $O(k)$: re-sum the window each time
 - $O(\log k)$ with a balanced tree
 - $O(k \log k)$ by sorting the window
+--- hint
+When a new price arrives, one price enters the window and one leaves; all the others stay the same. Do you really need to add them all up again?
 --- solution
 A ring buffer of size $k$ plus a running sum gives constant time and memory proportional to $k$. A rolling **median** is harder; it needs two heaps or an order-statistic tree, at $O(\log k)$ per update. For very long streams of floating-point sums, recompute the sum periodically or use compensated summation to stop error drifting.
 :::
@@ -397,6 +429,10 @@ source: Developer interview
 added: 0.3.0
 --- prompt
 You simulate a fair six-sided die with a fair coin: flip three times to get a number from 0 to 7, accept 0–5 as the roll, and start again on 6 or 7. What is the expected number of coin flips per die roll?
+--- hint
+Each attempt uses 3 flips and succeeds when the number is 0–5, which happens with probability $6/8$.
+--- hint
+The number of attempts is geometric, so on average you need $1/p$ attempts. Multiply by 3 flips per attempt.
 --- solution
 Each attempt uses 3 flips and succeeds with probability $6/8 = 3/4$, so the number of attempts is geometric with mean $4/3$. Expected flips $= 3 \times 4/3 = $ **4**. Rejection sampling like this is how uniform integers are drawn from random bits without bias.
 :::

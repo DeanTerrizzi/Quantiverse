@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Flame, Heart, Play, RotateCcw, Swords, Timer } from 'lucide-react';
+import { ArrowLeft, Flame, Heart, Lightbulb, Play, RotateCcw, Swords, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
-import { Badge, Button, Card, PageHeader, ProgressBar, Stat } from '@/components/ui';
+import { Badge, Button, Card, DrillHint, PageHeader, ProgressBar, Stat } from '@/components/ui';
 import { gauntletQuestion, type GauntletQuestion } from '@/lib/drills';
 import { DEFAULT_TOLERANCE, isClose, tryEvaluate } from '@/lib/expr';
 import { celebrate, playSound } from '@/lib/fx';
@@ -35,6 +35,8 @@ export function Gauntlet() {
   const [left, setLeft] = useState(SECONDS);
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
   const [misses, setMisses] = useState<Miss[]>([]);
+  const [hinted, setHinted] = useState(false);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const multiplier = 1 + Math.floor(streak / 5);
 
@@ -45,6 +47,7 @@ export function Gauntlet() {
   const nextQuestion = (r: Random, sc: number) => {
     setQ(gauntletQuestion(r, sc));
     setInput('');
+    setHinted(false);
     setLeft(SECONDS);
   };
 
@@ -58,6 +61,7 @@ export function Gauntlet() {
     setAnswered(0);
     setCorrect(0);
     setMisses([]);
+    setHintsUsed(0);
     nextQuestion(r, 0);
     setPhase('play');
   };
@@ -76,8 +80,9 @@ export function Gauntlet() {
     const ok = v !== null && isClose(v, q.answer, { ...DEFAULT_TOLERANCE, abs: 1e-4 });
     setAnswered((n) => n + 1);
     if (ok) {
-      const gained = multiplier;
-      const newStreak = streak + 1;
+      // After a hint, a right answer scores a single point and leaves the streak where it was.
+      const gained = hinted ? 1 : multiplier;
+      const newStreak = hinted ? streak : streak + 1;
       setScore((s) => s + gained);
       setCorrect((n) => n + 1);
       setStreak(newStreak);
@@ -94,6 +99,15 @@ export function Gauntlet() {
       playSound('wrong');
       setPhase('reveal');
     }
+  };
+
+  /** The hint button must not take focus from the answer box: that would close a phone keyboard. */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const showHint = () => {
+    if (phase !== 'play' || hinted) return;
+    setHinted(true);
+    setHintsUsed((n) => n + 1);
+    inputRef.current?.focus();
   };
 
   const continueAfterReveal = () => {
@@ -139,6 +153,7 @@ export function Gauntlet() {
               <li>Answer with a fraction or a decimal — <b className="text-ink">5/36</b> and <b className="text-ink">0.1389</b> both work.</li>
               <li>Every five correct answers in a row adds +1 to the points per answer.</li>
               <li>A wrong answer or running out of time costs a life. Questions get harder as your score climbs.</li>
+              <li>Stuck? Tap Hint (or press ?) for a nudge. A right answer after a hint scores 1 point and doesn’t add to your streak.</li>
             </ul>
             <div className="flex flex-wrap gap-2">
               <Badge tone="brand">Best score: {stats.best}</Badge>
@@ -174,6 +189,11 @@ export function Gauntlet() {
           <div className={cn('mt-6 rounded-3xl border-2 p-8 transition-colors', flash === 'right' ? 'border-emerald-400 bg-emerald-500/10' : flash === 'wrong' ? 'border-rose-400 bg-rose-500/10' : 'border-line bg-surface-2/40')}>
             <div className="mb-2 text-xs font-bold tracking-widest text-faint uppercase">Level {q.level}</div>
             <div className="font-display text-2xl leading-snug font-semibold text-ink">{q.text}</div>
+            {hinted && (
+              <DrillHint cost={phase === 'play' ? 'A right answer now scores 1 point and keeps your streak where it is.' : undefined}>
+                {q.hint}
+              </DrillHint>
+            )}
           </div>
 
           {phase === 'play' ? (
@@ -182,13 +202,24 @@ export function Gauntlet() {
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && submit(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') submit(false);
+                  if (e.key === '?') {
+                    e.preventDefault();
+                    showHint();
+                  }
+                }}
                 placeholder="e.g. 5/36"
                 className="tabular w-full min-w-0 rounded-2xl border border-line bg-surface px-5 py-4 text-center font-mono text-2xl text-ink outline-none focus:border-brand sm:flex-1"
               />
-              <Button variant="primary" size="lg" onClick={() => submit(false)} disabled={tryEvaluate(input) === null}>
-                Submit
-              </Button>
+              <div className="flex gap-2 sm:contents">
+                <Button variant="primary" size="lg" className="flex-1 sm:flex-none" onClick={() => submit(false)} disabled={tryEvaluate(input) === null}>
+                  Submit
+                </Button>
+                <Button variant="ghost" size="lg" className="px-4 sm:px-5" onMouseDown={keepFocus} onClick={showHint} disabled={hinted} title="Hint (?)">
+                  <Lightbulb className="h-5 w-5" /> Hint
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="animate-rise mt-6 rounded-2xl border border-rose-400/40 bg-rose-500/[0.07] p-5">
@@ -223,6 +254,14 @@ export function Gauntlet() {
             <Stat label="Best streak" value={bestStreak} tone="brand" />
             <Stat label="Lives used" value={LIVES - Math.max(0, lives)} />
           </div>
+          {hintsUsed > 0 && (
+            <p className="flex items-start gap-2 text-sm text-muted">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <span>
+                You used {hintsUsed} {hintsUsed === 1 ? 'hint' : 'hints'} this run. Review the misses below, then try a run without them.
+              </span>
+            </p>
+          )}
           {misses.length > 0 && (
             <Card className="p-6">
               <div className="mb-3 font-display text-lg font-bold text-ink">Review your misses</div>

@@ -2,50 +2,73 @@
 id: nlp-signals
 title: Text as Data — NLP Signals
 summary: From word counts to transformers. Sentiment from news, filings and earnings calls, embeddings and LLMs, and backtesting text signals without fooling yourself.
-minutes: 26
+minutes: 40
 xp: 85
 tags: nlp, sentiment, llm, alternative data, signals
 added: 0.2.0
+requires: deep-learning-llms, fundamental-law
 ---
 
-Information usually reaches markets as **text** first: a headline, an earnings release, a central-bank statement, an analyst downgrade. Turning text into numbers that predict returns is one of the most active areas of quant research. Large language models (LLMs) have made the tools far more powerful, and the pitfalls more subtle.
+Information usually reaches markets as **text** first: a headline, an earnings release, a central-bank statement, an analyst downgrade. Turning text into numbers that predict returns, a **signal**, is one of the most active areas of quant research. The field is called **natural language processing** (NLP). Large language models (LLMs) have made its tools far more powerful, and its pitfalls more subtle.
 
 ## Sources of text
 
 - **News and wires:** fast, short and high-volume. Signals decay within minutes to days.
-- **Corporate filings** (10-K, 10-Q, 8-K): long and slow. Changes in wording from one year to the next carry signal.
-- **Earnings call transcripts:** tone, hedging language, and how management answers analysts' questions.
-- **Central-bank communication:** hawkish or dovish wording moves rates markets.
-- **Social media and forums:** noisy and prone to manipulation, but occasionally they move prices (the 2021 meme-stock episode).
+- **Corporate filings:** in the US, the annual **10-K**, the quarterly **10-Q**, and the **8-K** for major events. They're long and slow, and changes in wording from one year to the next carry signal.
+- **Earnings-call transcripts:** tone, hedging language, and how management answers analysts' questions.
+- **Central-bank communication:** statements, minutes and speeches. **Hawkish** wording, leaning towards higher interest rates, or **dovish** wording, leaning towards lower ones, moves rates markets.
+- **Social media and forums:** noisy and prone to manipulation, but occasionally they move prices, as in the 2021 meme-stock episode.
 
 ## Bag of words and dictionaries
 
-The simplest approach counts words from lists. **Tone** is often defined as
-$$\text{tone} = \frac{\#\text{positive} - \#\text{negative}}{\#\text{positive} + \#\text{negative}}.$$
-Dictionaries must fit the domain. Loughran and McDonald (2011) showed that general-purpose word lists misclassify finance language. Words like *liability*, *tax*, *cost* and *capital* count as "negative" in a psychology dictionary, but are neutral in a 10-K. Their finance-specific lists are still a standard baseline. **TF-IDF** weighting down-weights words that appear everywhere, and boilerplate is the enemy of signal.
+The simplest approach, the **bag of words**, ignores word order and just counts words. A **dictionary** approach counts words from lists of positive and negative terms, and **tone** is often defined as
+
+$$\text{tone} = \frac{\#\text{positive} - \#\text{negative}}{\#\text{positive} + \#\text{negative}}$$
+
+:::symbols
+**In words:** the balance of positive over negative words, scaled to lie between −1 (all negative) and +1 (all positive).
+$\#\text{positive}$ — the number of words in the text that appear on the positive list
+$\#\text{negative}$ — the number on the negative list
+:::
+
+For example, a paragraph with 3 positive and 5 negative words has tone $(3 - 5)/(3 + 5) = -0.25$.
+
+Dictionaries must fit the domain. Loughran and McDonald (2011) showed that general-purpose word lists misclassify finance language. Words like *liability*, *tax*, *cost* and *capital* count as "negative" in a psychology dictionary, but are neutral in a 10-K. Their finance-specific lists are still a standard baseline.
+
+Boilerplate is the enemy of signal. **TF-IDF** weighting (term frequency times inverse document frequency) counts each word by how often it appears in a document, times $\ln(N/\text{df})$, where $N$ is the number of documents and $\text{df}$ the number containing the word. A word that appears in 10 of 1,000 filings gets a weight of $\ln(100) \approx 4.6$ per use; a word that appears in every filing gets $\ln(1) = 0$.
 
 ## Embeddings and transformers
 
-Word lists ignore context: "not good" and "good" differ by one word. **Embeddings** map text to vectors in which similar meanings sit close together. **Transformer** models such as BERT read whole sentences. Finance-tuned variants (FinBERT and others) classify sentiment far better than dictionaries. LLMs go further:
+Word lists ignore context: "not good" and "good" differ by one word. **Embeddings** map text to lists of numbers, vectors, in which similar meanings sit close together. Closeness is usually measured by **cosine similarity**, the cosine of the angle between two vectors:
+
+$$\cos\theta = \frac{u \cdot v}{\lVert u\rVert\,\lVert v\rVert}$$
+
+It's 1 for vectors pointing the same way and 0 for unrelated ones. For example, $u = (3, 4)$ and $v = (4, 3)$ give $24/(5 \times 5) = 0.96$: very similar. Real embeddings have hundreds or thousands of dimensions, but the formula is the same.
+
+**Transformer** models such as BERT read whole sentences at once ([Deep Learning & LLMs in Quant](#/lesson/deep-learning-llms)). Finance-tuned variants, such as FinBERT, classify sentiment far better than dictionaries. LLMs go further:
 
 - **Zero-shot scoring:** ask a model whether a headline is good or bad news for the company.
 - **Extraction:** pull guidance numbers, risk factors or topics out of long documents.
-- **Similarity:** embed this quarter's filing and last year's, and measure how much the language changed.
+- **Similarity:** embed this year's filing and last year's, and measure how much the language changed. Cohen, Malloy and Nguyen (2020) found that firms whose annual reports change substantially tend to underperform, and that markets are slow to notice: "lazy prices".
 
-Lopez-Lira and Tang (2023) found that ChatGPT's scores of news headlines predicted next-day stock returns, more strongly than older sentiment measures. It is one of many papers showing LLMs add information, alongside debate about how much survives costs and look-ahead.
+Lopez-Lira and Tang (2023) found that ChatGPT's scores of news headlines predicted next-day stock returns more strongly than older sentiment measures. It's one of many papers showing that LLMs add information, alongside debate about how much survives costs and look-ahead bias.
 
 ## From text to a tradable signal
 
-1. **Timestamp everything.** When could you *actually* have read this text? Use publication time and add realistic processing latency.
-2. **Map entities.** Which tickers does the text refer to? Watch for name changes, subsidiaries and ambiguous names.
-3. **Measure novelty.** Repeated or stale stories carry little new information. Compare each story with recent ones.
-4. **Aggregate.** Combine scores per stock with decay over time, e.g. exponentially weighted sentiment.
-5. **Neutralise and rank.** Strip out market, sector and size effects, then rank stocks cross-sectionally.
-6. **Evaluate** with the **information coefficient** (IC), the rank correlation between signal and forward returns, plus its decay across horizons and the turnover it implies.
+1. **Timestamp everything.** When could you *actually* have read this text? Use the publication time, and add a realistic delay for processing.
+2. **Map entities.** Which companies, and so which tickers, does the text refer to? Watch for name changes, subsidiaries and ambiguous names.
+3. **Measure novelty.** Repeated or stale stories carry little new information. Compare each story with recent ones, for example by cosine similarity.
+4. **Aggregate.** Combine the scores for each stock with decay over time, such as exponentially weighted sentiment. With a half-life of 1 day, a story from 2 days ago counts $2^{-2} = 0.25$ as much as one from today.
+5. **Neutralise and rank.** Strip out market, sector and size effects, then rank stocks against each other on each date.
+6. **Evaluate** with the **information coefficient** (IC): the rank correlation between the signal and later returns, plus how it decays over longer horizons and how much trading it implies.
+
+The rank correlation used for the IC is **Spearman's**: replace each value by its rank and compute the ordinary correlation of the ranks. Without ties, it's $1 - 6\sum d_i^2/(n(n^2 - 1))$, where $d_i$ is the difference in stock $i$'s two ranks. For example, if five stocks ranked 1 to 5 by the signal have return ranks 3, 1, 2, 4 and 5, then $\sum d_i^2 = 4 + 1 + 1 + 0 + 0 = 6$ and the IC is $1 - 36/120 = 0.7$.
 
 :::callout warning Look-ahead bias, LLM edition
 An LLM trained on data up to 2024 may have *read about* the outcomes you are trying to predict in a 2019 backtest. It can "predict" returns by remembering them. Glasserman and Lin (2023) examine exactly this effect for GPT-based sentiment. Defences: evaluate only on data after the model's training cutoff, use point-in-time models, strip identifying details from texts, and treat stellar in-sample results with suspicion.
 :::
+
+Now build the two basic tools, a dictionary tone score and the rank IC:
 
 :::exercise
 id: text-tone
@@ -118,11 +141,27 @@ assert abs(rank_ic(x, y) - rank_ic(x**3, np.exp(y))) < 1e-12, "Rank IC is unchan
 
 ## Realistic expectations
 
-A text signal with a daily IC of 0.02 to 0.05 is *good*. News signals decay fast, so costs and latency decide whether they are profitable. Many firms buy the same vendor sentiment feeds, so crowding erodes the edge. The lasting advantages come from better timestamps, cleaner entity mapping, domain-specific models and careful evaluation, the unglamorous parts.
+A text signal with a daily IC of 0.02 to 0.05 is *good*. By the fundamental law ([Active Management & the Fundamental Law](#/lesson/fundamental-law)), even an IC of 0.03, applied to 400 independent bets a year, gives an information ratio of about $0.03 \times \sqrt{400} = 0.6$. But news signals decay fast, so costs and latency decide whether they're profitable, and many firms buy the same vendor sentiment feeds, so crowding erodes the edge. The lasting advantages come from the unglamorous parts: better timestamps, cleaner entity mapping, domain-specific models and careful evaluation.
+
+:::reveal Going deeper: learning word weights from returns, word vectors and cheaper models
+- **Learning the dictionary from returns.** Instead of fixing word lists in advance, Ke, Kelly and Xiu (2019) learned which words go with positive and negative returns directly from the data, screening words by how their appearance relates to the next returns, then fitting their weights. The learned lists beat off-the-shelf dictionaries.
+- **Word vectors.** Early embeddings such as word2vec (2013) learned a vector for each word from the words around it, and famously captured analogies through arithmetic: king − man + woman ≈ queen. Transformer embeddings go further, giving each word a different vector depending on its context.
+- **Prompting, fine-tuning and distillation.** Prompting a large model is flexible but slow and expensive at scale. Fine-tuning a smaller model on labelled examples, or **distilling** a large model's judgements into a small one, gives most of the accuracy at a fraction of the cost and latency, and makes the model version fixed and reproducible.
+- **Testing for memorisation.** Replace company names with placeholders, shift dates, or compare performance just before and just after a model's training cutoff. A signal that only works on text the model could have seen is memory, not insight.
+:::
+
+:::callout key Key takeaways
+- Text arrives before most other data: news, filings, earnings calls, central-bank statements and social media.
+- Dictionary tone, $(P - N)/(P + N)$, is a baseline; use finance-specific word lists, such as Loughran–McDonald, and down-weight boilerplate with TF-IDF.
+- Embeddings and transformers capture context; LLMs can score, extract and compare documents, and changes in a filing's language carry signal.
+- A tradable signal needs honest timestamps, entity mapping, novelty, decay, neutralisation and evaluation by rank IC.
+- Small ICs are normal; latency, costs, crowding and LLM look-ahead decide what survives.
+:::
 
 :::quiz
 Q: A document contains 6 positive and 2 negative dictionary words. What is its tone, $(P - N)/(P + N)$?
 = 0.5
+H: Put $P = 6$ and $N = 2$ into the tone formula $(P - N)/(P + N)$.
 E: $(6 - 2)/(6 + 2) = 0.5$.
 
 Q: Why did Loughran and McDonald build finance-specific word lists?
@@ -130,6 +169,7 @@ Q: Why did Loughran and McDonald build finance-specific word lists?
 - Finance text is written in a different language
 - General dictionaries are too small
 - Regulators required it
+H: In everyday English, words such as \"liability\", \"tax\" or \"cost\" sound negative. In a company report, are they?
 E: Misclassified neutral words add noise and spurious correlations.
 
 Q: What is a major look-ahead risk when using an LLM to score historical news?
@@ -137,6 +177,7 @@ Q: What is a major look-ahead risk when using an LLM to score historical news?
 - LLMs cannot read numbers
 - News timestamps are always wrong
 - LLM outputs are random
+H: A model trained on data up to some recent date may have read how the story ended. Why is that a problem when scoring old news?
 E: Evaluate after the model's training cutoff, or use point-in-time models.
 
 Q: The information coefficient (IC) of a signal is…
@@ -144,6 +185,7 @@ Q: The information coefficient (IC) of a signal is…
 - The signal's Sharpe ratio
 - The percentage of profitable trades
 - The R² of a regression of prices on time
+H: IC measures how well a signal ranks stocks by their later returns. Which kind of correlation is used?
 E: IC measures cross-sectional predictive power; the fundamental law links it to the information ratio.
 
 Q: News-sentiment signals typically…
@@ -151,5 +193,6 @@ Q: News-sentiment signals typically…
 - Persist for years
 - Are uncorrelated with returns by construction
 - Only work for bonds
+H: How fast do prices usually react to news that everyone can read?
 E: Markets absorb news fast; most of the edge comes in the first moments after publication.
 :::

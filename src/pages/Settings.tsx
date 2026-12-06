@@ -115,6 +115,12 @@ export function Settings() {
             <Toggle checked={settings.confetti} onChange={(v) => setSettings({ confetti: v })} label="Confetti" description="Celebrate completions with a burst of confetti." />
             <Toggle checked={settings.reduceMotion} onChange={(v) => setSettings({ reduceMotion: v })} label="Reduce motion" description="Minimise animations throughout the app." />
             <Toggle
+              checked={settings.glossaryLinks}
+              onChange={(v) => setSettings({ glossaryLinks: v })}
+              label="Underline key terms"
+              description="Tap an underlined word in a lesson to see what it means. All terms are in the Glossary."
+            />
+            <Toggle
               checked={settings.cppRemote}
               onChange={(v) => setSettings({ cppRemote: v })}
               label="Run C++ on Compiler Explorer"

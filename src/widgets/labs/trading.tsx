@@ -6,7 +6,7 @@ import { useSeed } from '@/lib/hooks';
 import { Random } from '@/lib/random';
 import { histogram, mean, sharpe, std } from '@/lib/stats';
 import { cn } from '@/lib/util';
-import { ChartCard, LabFrame, Note, RerollButton, num, type WidgetProps } from '../common';
+import { ChartCard, LabFrame, LabStatus, Note, RerollButton, num, useLabStatus, type WidgetProps } from '../common';
 
 /* ------------------------------- Pairs trading ------------------------------- */
 
@@ -204,6 +204,8 @@ export function OrderBook(props: WidgetProps) {
   const ba = best(book.asks, false);
   const mid = bb !== null && ba !== null ? (bb + ba) / 2 : (bb ?? ba ?? 100);
 
+  const [status, say, clearStatus] = useLabStatus();
+
   const act = (fn: (b: Book) => Fill[], meta?: { side: 'buy' | 'sell'; qty: number }) => {
     const b = clone(book);
     const fills = fn(b);
@@ -213,10 +215,35 @@ export function OrderBook(props: WidgetProps) {
       const filled = fills.reduce((s, f) => s + f.qty, 0);
       setLast({ avg: fills.reduce((s, f) => s + f.price * f.qty, 0) / filled, mid, side: meta.side, qty: filled });
     }
+    return { fills, book: b };
   };
 
+  /** Send one of your own orders and say what happened next to the buttons. */
+  const place = (side: 'buy' | 'sell', limit: number | null) => {
+    const { fills, book: after } = act((b) => submit(b, side, qty, limit, true), { side, qty });
+    const filled = fills.reduce((s, f) => s + f.qty, 0);
+    const avg = filled ? fills.reduce((s, f) => s + f.price * f.qty, 0) / filled : 0;
+    const verb = side === 'buy' ? 'Bought' : 'Sold';
+    const at = `at an average price of ${fmt(avg, 3)}`;
+    if (limit === null) {
+      if (!filled) say(`Nothing happened: there are no ${side === 'buy' ? 'sellers' : 'buyers'} left in the book. Press “Simulate other traders” or “Reset book”.`, 'warn');
+      else if (filled < qty) say(`${verb} only ${filled.toLocaleString()} of ${qty.toLocaleString()} shares ${at}. The book ran out of ${side === 'buy' ? 'sellers' : 'buyers'}.`, 'warn');
+      else say(`${verb} ${filled.toLocaleString()} shares ${at}. See the trade tape and “Your last fill”.`);
+      return;
+    }
+    const rest = qty - filled;
+    const shown = levels(side === 'buy' ? after.bids : after.asks, side === 'buy').some((l) => Math.abs(l.p - limit) < 1e-9);
+    const where = shown ? 'It shows in the book, marked “you”.' : 'It is too far from the best price to appear in the 8 levels shown.';
+    if (!filled) say(`Your limit ${side} of ${qty.toLocaleString()} shares at ${limit.toFixed(2)} is waiting in the book for someone to trade with it. ${where}`);
+    else if (rest) say(`${verb} ${filled.toLocaleString()} shares straight away ${at}. The other ${rest.toLocaleString()} are waiting in the book at ${limit.toFixed(2)}.`);
+    else say(`${verb} all ${filled.toLocaleString()} shares straight away ${at}: your limit price reached the best ${side === 'buy' ? 'ask' : 'bid'}, so the order traded at once.`);
+  };
+
+  const mineResting = (b: Book) => [...b.bids.values(), ...b.asks.values()].flat().filter((o) => o.mine).reduce((s, o) => s + o.qty, 0);
+
   const randomFlow = () => {
-    act((b) => {
+    const before = mineResting(book);
+    const { fills, book: after } = act((b) => {
       const fills: Fill[] = [];
       for (let k = 0; k < 6; k++) {
         const side = rng.next() < 0.5 ? 'buy' : 'sell';
@@ -230,14 +257,21 @@ export function OrderBook(props: WidgetProps) {
       }
       return fills;
     });
+    const traded = fills.reduce((s, f) => s + f.qty, 0);
+    const yours = before - mineResting(after);
+    say(
+      `Other traders sent 6 orders: ${fills.length ? `${traded.toLocaleString()} shares traded` : 'none of them traded'}.` +
+        (yours > 0 ? ` ${yours.toLocaleString()} of your waiting shares were filled.` : before > 0 ? ' Your waiting orders were not reached.' : ''),
+    );
   };
 
-  const levels = (side: Map<number, Order[]>, desc: boolean) =>
-    [...side.entries()]
+  function levels(side: Map<number, Order[]>, desc: boolean) {
+    return [...side.entries()]
       .map(([p, os]) => ({ p, total: os.reduce((s, o) => s + o.qty, 0), mine: os.filter((o) => o.mine).reduce((s, o) => s + o.qty, 0) }))
       .filter((l) => l.total > 0)
       .sort((a, b) => (desc ? b.p - a.p : a.p - b.p))
       .slice(0, 8);
+  }
   const bidLv = levels(book.bids, true);
   const askLv = levels(book.asks, false).reverse();
   const maxQty = Math.max(1, ...bidLv.map((l) => l.total), ...askLv.map((l) => l.total));
@@ -266,25 +300,26 @@ export function OrderBook(props: WidgetProps) {
         <>
           <NumberField label="Quantity (shares)" value={qty} onChange={(v) => setQty(Math.max(100, Math.round(v / 100) * 100))} step={100} min={100} />
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="primary" onClick={() => act((b) => submit(b, 'buy', qty, null, true), { side: 'buy', qty })}>
+            <Button variant="primary" onClick={() => place('buy', null)}>
               Market buy
             </Button>
-            <Button variant="secondary" onClick={() => act((b) => submit(b, 'sell', qty, null, true), { side: 'sell', qty })}>
+            <Button variant="secondary" onClick={() => place('sell', null)}>
               Market sell
             </Button>
           </div>
           <NumberField label="Limit price" value={limitPx} onChange={(v) => setLimitPx(round(v))} step={TICK} />
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={() => act((b) => submit(b, 'buy', qty, limitPx, true), { side: 'buy', qty })}>
+            <Button variant="secondary" onClick={() => place('buy', limitPx)}>
               Limit buy
             </Button>
-            <Button variant="secondary" onClick={() => act((b) => submit(b, 'sell', qty, limitPx, true), { side: 'sell', qty })}>
+            <Button variant="secondary" onClick={() => place('sell', limitPx)}>
               Limit sell
             </Button>
           </div>
           <Button variant="outline" onClick={randomFlow}>
             Simulate other traders
           </Button>
+          <LabStatus status={status} />
         </>
       }
       actions={
@@ -294,6 +329,7 @@ export function OrderBook(props: WidgetProps) {
             setBook(makeBook(new Random(Math.floor(Math.random() * 1e9))));
             setLog([]);
             setLast(null);
+            clearStatus();
           }}
           label="Reset book"
         />

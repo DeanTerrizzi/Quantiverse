@@ -94,7 +94,7 @@ export function ProblemPage() {
       <h1 className="font-display text-4xl font-bold tracking-tight text-ink">{p.title}</h1>
 
       <div className="card mt-6 p-6">
-        <Markdown>{p.prompt}</Markdown>
+        <Markdown glossary>{p.prompt}</Markdown>
 
         {p.kind === 'code' && p.exercise && (p.exercise.lang === 'cpp' ? <CppExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} /> : <CodeExercise exercise={p.exercise} compactHeader onPass={() => attempt(p.id, true)} />)}
 
@@ -181,7 +181,7 @@ export function ProblemPage() {
         {p.hints.slice(0, hintsShown).map((h, i) => (
           <div key={i} className="animate-rise mt-4 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-4 py-3">
             <div className="mb-1 text-xs font-bold text-amber-700 uppercase dark:text-amber-300">Hint {i + 1}</div>
-            <Markdown small>{h}</Markdown>
+            <Markdown small glossary>{h}</Markdown>
           </div>
         ))}
 
@@ -205,7 +205,7 @@ export function ProblemPage() {
             <BookOpen className="h-5 w-5 text-brand-ink" /> Solution
             {p.answerText && <Badge tone="good">Answer: {p.answerText}</Badge>}
           </div>
-          <Markdown>{p.solution}</Markdown>
+          <Markdown glossary>{p.solution}</Markdown>
           {p.kind === 'open' && !solved && !revealed && (
             <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-surface-2 p-4">
               <span className="text-sm font-semibold text-ink">Did you get it?</span>

@@ -1,6 +1,37 @@
 ## Version 0.5.0 — Signal & Noise 📡
 
-Twelve hands-on lessons on research data, financial machine learning, and rates and credit in code, with four new labs.
+Every lesson rewritten so that a complete beginner can follow it, all the way to research level. Plus a Math Warm-Up, a glossary you can tap, a hint on every question, buttons that show your press, and twelve hands-on lessons on research data, financial machine learning, and rates and credit in code.
+
+**Every lesson, rewritten for beginners**
+
+- Every lesson was rewritten from top to bottom, so you can start with no background and still finish at research level:
+  - Every new word is explained in plain English the first time it appears.
+  - A **Before you start** box at the top links to the lessons this one builds on, and ticks off the ones you've done.
+  - Every formula has a key underneath: what it says in words, and what each symbol means.
+  - Worked examples use real numbers, step by step, and never give away the quiz answers.
+  - **Going deeper** sections open up the research-level details when you want them, and every lesson ends with its **Key takeaways**.
+  - Lab instructions name the exact sliders and buttons to use, and say what to look for.
+- The career lessons were brought up to date too, including a 16-week study plan that follows today's tracks, and worked examples on reading placement reports, planning applications and telling interview stories.
+- Lesson times now match the longer lessons.
+
+**New: Math Warm-Up**
+
+- Three lessons at the start of Launchpad for anyone whose maths is rusty: **Fractions, Percentages & Basis Points**, **Powers, Roots & Logarithms** and **How to Read Math Notation**.
+
+**A glossary you can tap**
+
+- 402 key terms, explained in plain English. Terms in lessons, quizzes, hints, problems and lab descriptions have a dotted underline: tap one for a short definition and a link to the lesson that teaches it.
+- A new **Glossary** page, in the sidebar on desktop and under More on phones, with search and A–Z jumps. Terms also show up in the main search.
+- Prefer a clean page? Turn off **Underline key terms** in Settings.
+
+**A hint for every question**
+
+- Every quiz question, coding exercise, practice problem, Mock Interview problem and drill now has an optional **Hint** button.
+- Hints cost a little, so scores stay honest. In Mental Math and the Sequences Sprint, a right answer after a hint doesn't score. In the Probability Gauntlet it scores 1 point and doesn't add to your streak. A Mock Interview problem solved after a hint gets half marks, and practice problems give 30% less XP, as before.
+
+**Buttons that show your press**
+
+- Every button and link now darkens (or lightens, in dark mode) and sinks slightly the moment you press it, so you can see your tap landed. The order book and reinforcement-learning labs also tell you what your tap did.
 
 **Engine Room: Research Data Engineering**
 
@@ -43,6 +74,12 @@ Twelve hands-on lessons on research data, financial machine learning, and rates 
 
 - A row of code keys (Tab, brackets, operators, cursor keys and undo) appears above the on-screen keyboard while you write code, and the tab bar steps aside while you type.
 - Fixed a rare case on Android where the app kept a hidden copy of itself running after the system restarted its screen.
+- On some Android phones, the app could come back from the background as a blank screen until you touched it. It now redraws itself as soon as you return.
+- Tables in lessons fit on a phone screen, and formulas get a little more room. A formula or table that's still too wide fades out at the edge, so you can tell there's more to swipe to.
+
+**Fixes**
+
+- The implied-volatility lab now starts on the option type its lesson asks for.
 
 ---
 

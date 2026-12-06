@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Calculator, CornerDownLeft, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
+import { ArrowLeft, Calculator, CornerDownLeft, Lightbulb, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
-import { Badge, Button, Card, PageHeader, ProgressBar, Segmented, Stat } from '@/components/ui';
-import { parseTypedNumber } from '@/lib/drills';
+import { Badge, Button, Card, DrillHint, PageHeader, ProgressBar, Segmented, Stat } from '@/components/ui';
+import { mentalMathQuestion, parseTypedNumber, type MentalMathLevel, type MentalMathQuestion } from '@/lib/drills';
 import { duration } from '@/lib/format';
 import { playSound, celebrate } from '@/lib/fx';
 import { useInterval } from '@/lib/hooks';
@@ -12,95 +12,24 @@ import { cn } from '@/lib/util';
 import { useProgress } from '@/store/progress';
 
 type Mode = 'sprint' | 'blitz' | 'zen';
-type Level = 'standard' | 'hard';
-
-interface Q {
-  text: string;
-  answer: number;
-  kind: string;
-}
-
 const MODES: Record<Mode, { label: string; seconds: number | null; count: number | null; desc: string }> = {
   sprint: { label: '80 in 8', seconds: 480, count: 80, desc: '80 questions, 8 minutes. +1 correct, −1 wrong, 0 skipped — the classic trading-firm screen.' },
   blitz: { label: '2-minute blitz', seconds: 120, count: null, desc: 'As many as you can in two minutes. Wrong answers just cost time.' },
   zen: { label: 'Zen practice', seconds: null, count: 20, desc: '20 questions, no clock. Focus on technique.' },
 };
 
-function round(x: number, d = 6) {
-  return Math.round(x * 10 ** d) / 10 ** d;
-}
-
-function makeQuestion(rng: Random, level: Level): Q {
-  const hard = level === 'hard';
-  const r = rng.next();
-  if (r < 0.2) {
-    if (rng.next() < 0.35) {
-      const a = rng.int(10, 999) / (rng.next() < 0.5 ? 10 : 100);
-      const b = rng.int(10, 999) / (rng.next() < 0.5 ? 10 : 100);
-      return { text: `${a} + ${b}`, answer: round(a + b), kind: 'Addition' };
-    }
-    const a = rng.int(hard ? 100 : 10, hard ? 9999 : 999);
-    const b = rng.int(hard ? 100 : 10, hard ? 9999 : 999);
-    return { text: `${a} + ${b}`, answer: a + b, kind: 'Addition' };
-  }
-  if (r < 0.38) {
-    const a = rng.int(hard ? 500 : 50, hard ? 9999 : 999);
-    const b = rng.int(10, a);
-    if (rng.next() < 0.3) {
-      const x = a / 10;
-      const y = b / 100;
-      return { text: `${x} − ${y}`, answer: round(x - y), kind: 'Subtraction' };
-    }
-    return { text: `${a} − ${b}`, answer: a - b, kind: 'Subtraction' };
-  }
-  if (r < 0.62) {
-    const t = rng.next();
-    if (t < 0.45) {
-      const a = rng.int(12, hard ? 99 : 79);
-      const b = rng.int(3, 9);
-      return { text: `${a} × ${b}`, answer: a * b, kind: 'Multiplication' };
-    }
-    if (t < 0.8) {
-      const a = rng.int(11, hard ? 99 : 39);
-      const b = rng.int(11, hard ? 99 : 29);
-      return { text: `${a} × ${b}`, answer: a * b, kind: 'Multiplication' };
-    }
-    const a = rng.choice([0.25, 0.5, 0.75, 1.5, 2.5, 0.2, 0.4, 0.125]);
-    const b = rng.int(4, 96) * (a === 0.125 ? 8 : 4);
-    return { text: `${a} × ${b}`, answer: round(a * b), kind: 'Multiplication' };
-  }
-  if (r < 0.82) {
-    if (rng.next() < 0.7) {
-      const b = rng.int(3, hard ? 19 : 12);
-      const ans = rng.int(4, hard ? 99 : 60);
-      return { text: `${b * ans} ÷ ${b}`, answer: ans, kind: 'Division' };
-    }
-    const b = rng.choice([2, 4, 5, 8, 0.5, 0.25, 0.2]);
-    const ans = rng.int(3, 40) / (rng.next() < 0.5 ? 1 : 2);
-    return { text: `${round(b * ans)} ÷ ${b}`, answer: ans, kind: 'Division' };
-  }
-  if (r < 0.92) {
-    const p = rng.choice([5, 10, 12.5, 15, 20, 25, 30, 40, 75, 2.5]);
-    const base = rng.int(2, 40) * rng.choice([8, 10, 20, 40]);
-    return { text: `${p}% of ${base}`, answer: round((p / 100) * base), kind: 'Percentages' };
-  }
-  const den = rng.choice([4, 5, 8, 16, 20, 25, 40]);
-  let num = rng.int(1, den - 1);
-  if (num % 2 === 0 && den % 2 === 0) num += 1;
-  return { text: `${num}/${den} as a decimal`, answer: round(num / den), kind: 'Fractions' };
-}
-
 export function MentalMath() {
   const record = useProgress((s) => s.recordMentalMath);
   const best = useProgress((s) => s.mentalMath.best);
   const history = useProgress((s) => s.mentalMath.history);
   const [mode, setMode] = useState<Mode>('sprint');
-  const [level, setLevel] = useState<Level>('standard');
+  const [level, setLevel] = useState<MentalMathLevel>('standard');
   const [phase, setPhase] = useState<'ready' | 'play' | 'done'>('ready');
   const [seed, setSeed] = useState(1);
   const [qIndex, setQIndex] = useState(0);
   const [input, setInput] = useState('');
-  const [results, setResults] = useState<{ q: Q; given: number | null; correct: boolean; ms: number }[]>([]);
+  const [results, setResults] = useState<{ q: MentalMathQuestion; given: number | null; correct: boolean; hinted: boolean; ms: number }[]>([]);
+  const [hinted, setHinted] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
   const startRef = useRef(0);
@@ -110,8 +39,8 @@ export function MentalMath() {
 
   const rng = useMemo(() => new Random(seed), [seed]);
   const questions = useMemo(() => {
-    const out: Q[] = [];
-    for (let i = 0; i < 400; i++) out.push(makeQuestion(rng, level));
+    const out: MentalMathQuestion[] = [];
+    for (let i = 0; i < 400; i++) out.push(mentalMathQuestion(rng, level));
     return out;
   }, [rng, level]);
   const q = questions[qIndex];
@@ -119,7 +48,8 @@ export function MentalMath() {
   const finish = useCallback(
     (res: typeof results) => {
       setPhase('done');
-      const correct = res.filter((r) => r.correct).length;
+      // A right answer after a hint doesn't score; a wrong one still costs a point in the 80-in-8.
+      const correct = res.filter((r) => r.correct && !r.hinted).length;
       const wrong = res.filter((r) => r.given !== null && !r.correct).length;
       const score = mode === 'sprint' ? correct - wrong : correct;
       record({ mode, score, correct, wrong });
@@ -147,6 +77,7 @@ export function MentalMath() {
     setQIndex(0);
     setResults([]);
     setInput('');
+    setHinted(false);
     setElapsed(0);
     startRef.current = performance.now();
     qStartRef.current = performance.now();
@@ -160,14 +91,21 @@ export function MentalMath() {
     inputRef.current?.focus();
   };
 
+  const showHint = () => {
+    if (phase !== 'play' || hinted) return;
+    setHinted(true);
+    inputRef.current?.focus();
+  };
+
   const answer = (skip = false) => {
     if (phase !== 'play' || !q) return;
     const given = skip ? null : parseTypedNumber(input);
     if (!skip && given === null) return;
     const correct = given !== null && Math.abs(given - q.answer) < 1e-6;
-    const res = [...results, { q, given, correct, ms: performance.now() - qStartRef.current }];
+    const res = [...results, { q, given, correct, hinted, ms: performance.now() - qStartRef.current }];
     setResults(res);
     setInput('');
+    setHinted(false);
     qStartRef.current = performance.now();
     if (!skip) {
       setFlash(correct ? 'right' : 'wrong');
@@ -178,7 +116,8 @@ export function MentalMath() {
     else setQIndex((i) => i + 1);
   };
 
-  const correct = results.filter((r) => r.correct).length;
+  const correct = results.filter((r) => r.correct && !r.hinted).length;
+  const helped = results.filter((r) => r.correct && r.hinted).length;
   const wrong = results.filter((r) => r.given !== null && !r.correct).length;
   const skipped = results.filter((r) => r.given === null).length;
   const score = mode === 'sprint' ? correct - wrong : correct;
@@ -216,6 +155,10 @@ export function MentalMath() {
                 <div className="mb-2 text-sm font-semibold text-ink-soft">Difficulty</div>
                 <Segmented value={level} onChange={setLevel} options={[{ value: 'standard', label: 'Standard' }, { value: 'hard', label: 'Hard' }]} />
               </div>
+              <p className="flex items-start gap-2 text-sm text-muted">
+                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+                <span>Stuck? Tap Hint (or press ?) for a shortcut that fits the question. A right answer after a hint doesn’t score, so lean on them while you learn.</span>
+              </p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(MODES) as Mode[]).map((m) => (
                   <Badge key={m} tone="brand">
@@ -263,6 +206,11 @@ export function MentalMath() {
           <div className={cn('rounded-3xl border-2 px-3 py-10 text-center transition-colors sm:py-14', flash === 'right' ? 'border-emerald-400 bg-emerald-500/10' : flash === 'wrong' ? 'border-rose-400 bg-rose-500/10' : 'border-line bg-surface-2/40')}>
             <div className="text-xs font-bold tracking-widest text-faint uppercase">{q.kind}</div>
             <div className="mt-2 font-display text-4xl font-bold text-ink tabular sm:text-6xl">{q.text}</div>
+            {hinted && (
+              <DrillHint className="mx-auto" cost="A right answer won’t score this time.">
+                {q.hint}
+              </DrillHint>
+            )}
           </div>
           {/* iPhone number keypads have no Enter key, so the answer also goes in with a button. The buttons
               keep focus on the box so the keyboard stays up between questions. */}
@@ -274,6 +222,10 @@ export function MentalMath() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') answer(false);
                 if (e.key === 'Escape') answer(true);
+                if (e.key === '?') {
+                  e.preventDefault();
+                  showHint();
+                }
               }}
               inputMode="decimal"
               autoComplete="off"
@@ -285,14 +237,21 @@ export function MentalMath() {
             <Button variant="primary" size="lg" className="flex-1 px-4 sm:flex-none" onMouseDown={keepFocus} onClick={() => press(false)} title="Submit (Enter)">
               <CornerDownLeft className="h-5 w-5" /> <span className="sm:sr-only">Submit</span>
             </Button>
-            <Button variant="ghost" size="lg" className="px-4 sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
-              <SkipForward className="h-5 w-5" /> Skip
-            </Button>
+            {/* On phones, Hint and Skip share their own row; from sm up they sit inline. */}
+            <div className="flex basis-full gap-2 sm:contents">
+              <Button variant="ghost" size="lg" className="flex-1 px-4 sm:flex-none sm:px-5" onMouseDown={keepFocus} onClick={showHint} disabled={hinted} title="Hint (?)">
+                <Lightbulb className="h-5 w-5" /> Hint
+              </Button>
+              <Button variant="ghost" size="lg" className="flex-1 px-4 sm:flex-none sm:px-6" onMouseDown={keepFocus} onClick={() => press(true)} title="Skip (Esc)">
+                <SkipForward className="h-5 w-5" /> Skip
+              </Button>
+            </div>
           </div>
-          <div className="mt-4 flex justify-center gap-6 text-sm text-muted tabular">
+          <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-muted tabular">
             <span>✅ {correct}</span>
             <span>❌ {wrong}</span>
             <span>⏭ {skipped}</span>
+            {helped > 0 && <span title="Right answers after a hint">💡 {helped}</span>}
             <span className="font-semibold text-ink">Score {score}</span>
           </div>
           <div className="mt-6 text-center">
@@ -319,9 +278,17 @@ export function MentalMath() {
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Correct" value={correct} tone="good" />
             <Stat label="Wrong" value={wrong} tone="bad" />
-            <Stat label="Accuracy" value={`${results.length - skipped ? Math.round((correct / (results.length - skipped)) * 100) : 0}%`} />
+            <Stat label="Accuracy" value={`${results.length - skipped ? Math.round(((correct + helped) / (results.length - skipped)) * 100) : 0}%`} />
             <Stat label="Avg. time / question" value={`${results.length ? (results.reduce((s, r) => s + r.ms, 0) / results.length / 1000).toFixed(1) : '0'}s`} />
           </div>
+          {helped > 0 && (
+            <p className="mt-4 flex items-start gap-2 text-sm text-muted">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <span>
+                You got {helped} more right with a hint. Those count toward accuracy but not the score. Try the same kinds again without one.
+              </span>
+            </p>
+          )}
           {byKind.length > 0 && (
             <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
               <table className="w-full text-sm tabular">

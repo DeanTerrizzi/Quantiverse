@@ -133,6 +133,8 @@ A family has two children. You learn that **at least one is a boy**. Assuming bo
 - 1/2
 - 1/4
 - 2/3
+--- hint
+List the four equally likely families: BB, BG, GB and GG. Which of them does “at least one is a boy” rule out?
 --- solution
 The equally likely families are BB, BG, GB, GG. Learning "at least one boy" removes GG, leaving three equally likely cases, of which one is BB:
 $$P(BB \mid \geq 1 \text{ boy}) = \tfrac13.$$
@@ -307,6 +309,8 @@ answer: 1/4
 source: Classic
 --- prompt
 Three ants sit at the corners of a triangle. Each picks a direction (clockwise or counter-clockwise) at random and walks along the edge. What is the probability that **no two ants collide**?
+--- hint
+Each ant has 2 choices, so there are $2^3 = 8$ equally likely outcomes. In which of them does no ant walk into another?
 --- solution
 There are $2^3 = 8$ equally likely direction choices. Ants avoid collisions only if all walk the same way: all clockwise or all counter-clockwise. So $P = 2/8 = \tfrac14$.
 :::
@@ -337,6 +341,8 @@ answer: 3/7
 source: Interview
 --- prompt
 A drawer contains 4 red socks and 4 blue socks. You draw 2 at random. What is the probability they match?
+--- hint
+Whatever colour the first sock is, how many of the remaining 7 socks match it?
 --- solution
 Matching pairs: $\binom42 + \binom42 = 12$ out of $\binom82 = 28$, so $P = \frac{12}{28} = \frac37$.
 
@@ -407,6 +413,10 @@ source: Trading interview
 added: 0.2.0
 --- prompt
 You roll a fair die repeatedly. What is the expected number of rolls until you see two sixes in a row?
+--- hint
+Track your progress with two states: $E_0$ = expected rolls still needed with no progress, and $E_1$ = expected rolls still needed when the last roll was a six.
+--- hint
+Write $E_0 = 1 + \tfrac16 E_1 + \tfrac56 E_0$ and $E_1 = 1 + \tfrac56 E_0$ (a second six ends the game), then solve the two equations.
 --- solution
 With $E_0$ (no progress) and $E_1$ (last roll was a six): $E_0 = 1 + \tfrac16E_1 + \tfrac56E_0$ and $E_1 = 1 + \tfrac56E_0$. Substituting gives $E_0 = 42$. The overlap shortcut agrees: $6^2 + 6^1 = 42$.
 :::
@@ -439,6 +449,10 @@ source: Classic
 added: 0.2.0
 --- prompt
 In a fair \$1-per-flip game, you start with \$5 and stop at \$20 or \$0. What is the expected number of flips until the game ends?
+--- hint
+Let $D_k$ be the expected number of flips left when you hold $k$ dollars. One flip moves you up or down a dollar, so $D_k = 1 + \tfrac12 D_{k+1} + \tfrac12 D_{k-1}$, with $D_0 = D_{20} = 0$.
+--- hint
+For a fair game the solution is $D_k = k(N - k)$, where $N$ is the target. Put in $k = 5$ and $N = 20$.
 --- solution
 For a fair game, $D_k = k(N - k)$ solves $D_k = 1 + \tfrac12D_{k+1} + \tfrac12D_{k-1}$ with $D_0 = D_N = 0$. So $D_5 = 5 \times 15 = 75$.
 :::

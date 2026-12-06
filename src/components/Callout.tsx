@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { BookMarked, Briefcase, ChevronDown, FlaskConical, Hourglass, Info, KeyRound, Lightbulb, Sigma, TriangleAlert, type LucideIcon } from 'lucide-react';
-import type { CalloutVariant } from '@/content/types';
+import { Fragment, useState } from 'react';
+import { BookMarked, Briefcase, ChevronDown, FlaskConical, Hourglass, Info, KeyRound, Lightbulb, MessageCircle, Sigma, TriangleAlert, type LucideIcon } from 'lucide-react';
+import type { CalloutVariant, SymbolRow } from '@/content/types';
 import { cn } from '@/lib/util';
 import { Markdown } from './Markdown';
 
@@ -13,6 +13,7 @@ const STYLES: Record<CalloutVariant, { icon: LucideIcon; label: string; box: str
   example: { icon: FlaskConical, label: 'Worked example', box: 'border-indigo-400/30 bg-indigo-500/[0.06]', iconBox: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300' },
   history: { icon: Hourglass, label: 'A bit of history', box: 'border-orange-400/30 bg-orange-500/[0.06]', iconBox: 'bg-orange-500/15 text-orange-600 dark:text-orange-300' },
   formula: { icon: Sigma, label: 'Formula', box: 'border-teal-400/30 bg-teal-500/[0.06]', iconBox: 'bg-teal-500/15 text-teal-600 dark:text-teal-300' },
+  plain: { icon: MessageCircle, label: 'In plain English', box: 'border-lime-400/40 bg-lime-500/[0.06]', iconBox: 'bg-lime-500/15 text-lime-700 dark:text-lime-300' },
 };
 
 export function Callout({ variant, title, text }: { variant: CalloutVariant; title?: string; text: string }) {
@@ -26,7 +27,49 @@ export function Callout({ variant, title, text }: { variant: CalloutVariant; tit
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="mb-1 text-sm font-bold text-ink">{title ?? s.label}</div>
-          <Markdown small>{text}</Markdown>
+          <Markdown small glossary>{text}</Markdown>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/** A formula's key, right under the formula: how to say it in words, then what each symbol stands for. */
+export function SymbolKey({ title, intro, rows }: { title?: string; intro: string; rows: SymbolRow[] }) {
+  const s = STYLES.formula;
+  return (
+    <aside className={cn('my-6 rounded-2xl border p-4 pr-5', s.box)}>
+      <div className="flex gap-3.5">
+        {/* Phones need the width for the symbol and meaning columns, so the icon moves into the title there. */}
+        <div className={cn('hidden h-9 w-9 shrink-0 place-items-center rounded-xl sm:grid', s.iconBox)}>
+          <Sigma className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <div className="mb-1 flex items-center gap-2 text-sm font-bold text-ink">
+            <Sigma className="h-4 w-4 shrink-0 text-teal-600 sm:hidden dark:text-teal-300" />
+            {title ?? 'Reading the formula'}
+          </div>
+          {intro && (
+            <Markdown small glossary className="mb-3 [&_p:last-child]:mb-0">
+              {intro}
+            </Markdown>
+          )}
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2">
+            {rows.map((r, i) => (
+              <Fragment key={i}>
+                <dt className="max-w-[11rem] overflow-x-auto font-semibold text-ink sm:max-w-[16rem]">
+                  <Markdown small inline className="[&_p]:m-0">
+                    {r.symbol}
+                  </Markdown>
+                </dt>
+                <dd className="m-0 min-w-0">
+                  <Markdown small glossary className="[&_p]:m-0">
+                    {r.meaning}
+                  </Markdown>
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
         </div>
       </div>
     </aside>
@@ -35,18 +78,21 @@ export function Callout({ variant, title, text }: { variant: CalloutVariant; tit
 
 export function Reveal({ title, text }: { title: string; text: string }) {
   const [open, setOpen] = useState(false);
+  // ":::reveal Hint" blocks look like the hints elsewhere in the app: amber, with a light bulb.
+  const hint = /^hint\b/i.test(title);
+  const Icon = hint ? Lightbulb : BookMarked;
   return (
-    <div className="my-6 overflow-hidden rounded-2xl border border-line bg-surface">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-ink hover:bg-surface-2">
+    <div className={cn('my-6 overflow-hidden rounded-2xl border bg-surface', hint ? 'border-amber-400/40' : 'border-line')}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-ink hover:bg-surface-2">
         <span className="flex items-center gap-2.5">
-          <BookMarked className="h-4.5 w-4.5 text-brand-ink" />
+          <Icon className={cn('h-4.5 w-4.5', hint ? 'text-amber-600 dark:text-amber-300' : 'text-brand-ink')} />
           {title}
         </span>
         <ChevronDown className={cn('h-5 w-5 text-muted transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
         <div className="animate-rise border-t border-line px-5 py-4">
-          <Markdown small>{text}</Markdown>
+          <Markdown small glossary>{text}</Markdown>
         </div>
       )}
     </div>

@@ -76,8 +76,9 @@ export function setNativeTheme(theme: 'dark' | 'light'): void {
 }
 
 /**
- * Hardware back button (Android), saving when the app goes to the background, and the
- * `native` CSS class used for app-only styling. `onBack` returns true if it handled the press.
+ * Hardware back button (Android), saving when the app goes to the background, redrawing when it
+ * comes back, and the `native` CSS class used for app-only styling. `onBack` returns true if it
+ * handled the press.
  */
 let shellReady = false;
 export async function initNativeShell(onBack: () => boolean): Promise<void> {
@@ -92,9 +93,29 @@ export async function initNativeShell(onBack: () => boolean): Promise<void> {
       else void App.minimizeApp();
     });
     void App.addListener('pause', () => void flushMirror());
+    void App.addListener('resume', () => {
+      if (nativePlatform === 'android') repaintAfterResume();
+      if (import.meta.env.VITE_QV_SELFTEST === '1') console.info('[quantiverse] resumed');
+    });
   } catch {
     /* plugin unavailable */
   }
+}
+
+/**
+ * Some Android phones bring the app back from the background without redrawing the page, which
+ * stays blank until the next touch. MainActivity asks the WebView for a new frame; this makes the
+ * page paint again too, by nudging the body's opacity for a moment, now and once more shortly
+ * after. (Opacity, unlike a transform, leaves the fixed tab bar where it is.)
+ */
+function repaintAfterResume(): void {
+  const body = document.body;
+  const nudge = () => {
+    body.style.opacity = '0.999';
+    setTimeout(() => body.style.removeProperty('opacity'), 50);
+  };
+  nudge();
+  setTimeout(nudge, 300);
 }
 
 /** Share a text file through the system share sheet (Files, AirDrop, email, Drive…). */

@@ -5,7 +5,7 @@ import { Button, Slider, Stat } from '@/components/ui';
 import { fmt, pct } from '@/lib/format';
 import { useAnimationFrame } from '@/lib/hooks';
 import { Random } from '@/lib/random';
-import { ChartCard, LabFrame, Note, num, type WidgetProps } from '../common';
+import { ChartCard, LabFrame, LabStatus, Note, num, useLabStatus, type WidgetProps } from '../common';
 
 /* ===================== Reinforcement learning for execution ===================== */
 
@@ -141,6 +141,12 @@ export function RLExecution(props: WidgetProps) {
     setEpisodes(target);
     setCurve((c) => [...c, [target, cost] as [number, number]].slice(-600));
     if (target >= MAX_EPISODES) setRunning(false);
+    return cost;
+  };
+  const [status, say, clearStatus] = useLabStatus();
+  const progress = (cost: number) => {
+    const g = cost / optimal.cost - 1;
+    return g < 1e-9 ? 'Its plan is now the best possible one.' : `Its plan costs ${pct(g, 1)} more than the best possible one.`;
   };
   useAnimationFrame(() => train(EPISODES_PER_FRAME), running);
 
@@ -153,6 +159,7 @@ export function RLExecution(props: WidgetProps) {
   const changeEnv = (f: () => void) => {
     f();
     reset();
+    clearStatus();
   };
 
   return (
@@ -175,17 +182,41 @@ export function RLExecution(props: WidgetProps) {
           <Note>
             Sell {LOTS} lots over {PERIODS} periods. Each period costs (lots sold)² in impact plus λσ²·(lots still held)² in risk; realised rewards also carry noise. Changing the environment resets the agent.
           </Note>
+          <LabStatus status={status} />
         </>
       }
       actions={
         <>
-          <Button variant="primary" size="sm" onClick={() => setRunning((r) => !r)} disabled={episodes >= MAX_EPISODES}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              say(running ? `Paused after ${episodes.toLocaleString()} episodes. ${progress(learnedCost)}` : 'Training… the learning curve and the numbers update as the agent practises.');
+              setRunning((r) => !r);
+            }}
+            disabled={episodes >= MAX_EPISODES}
+          >
             {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />} {running ? 'Pause' : 'Train'}
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => train(2000)} disabled={running || episodes >= MAX_EPISODES}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              const cost = train(2000);
+              say(`Trained ${Math.min(2000, MAX_EPISODES - episodes).toLocaleString()} more episodes (${Math.min(MAX_EPISODES, episodes + 2000).toLocaleString()} in total). ${progress(cost)}`);
+            }}
+            disabled={running || episodes >= MAX_EPISODES}
+          >
             <FastForward className="h-4 w-4" /> +2,000
           </Button>
-          <Button variant="ghost" size="sm" onClick={reset}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              reset();
+              say('Agent reset: it has forgotten everything it learned.');
+            }}
+          >
             <RotateCcw className="h-4 w-4" /> Reset agent
           </Button>
         </>

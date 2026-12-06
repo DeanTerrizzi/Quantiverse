@@ -2,15 +2,34 @@
 id: calibration-engines
 title: Root Finding & Calibration Engines
 summary: Bisection, Newton, Brent and safeguarded hybrids; implied-volatility solvers that never fail silently; and calibration as an engineering problem — objectives, transforms, warm starts and monitoring.
-minutes: 28
+minutes: 38
 xp: 90
 tags: root finding, implied volatility, calibration, optimisation, c++
 added: 0.3.0
+requires: hedging-implied-vol, cpp-modern-essentials
 ---
 
-Every morning a desk calibrates its models to the market: thousands of implied volatilities, curve points and model parameters, solved before trading starts. A solver that is fast 99.9% of the time but diverges on the remaining 0.1% is a production incident waiting to happen. This lesson is about solvers that are fast **and** robust.
+Every morning a trading desk **calibrates** its models to the market: it solves for thousands of implied volatilities, curve points and model parameters so that the models reproduce today's prices, all before trading starts. A solver that is fast 99.9% of the time but goes haywire on the remaining 0.1% is a production incident waiting to happen.
+
+This lesson is about solvers that are fast **and** robust: the classic root-finding methods, an implied-volatility solver that never fails silently, and calibration treated as an engineering problem.
 
 ## The root-finding toolbox
+
+A **root** of a function $f$ is a value $x$ where $f(x) = 0$. Finding an implied volatility means finding the root of $f(\sigma) = \text{BS}(\sigma) - C_{\text{market}}$. The methods differ in how fast they close in:
+
+- **Linear** convergence gains a fixed amount of accuracy per step. Bisection halves the interval each time, one binary digit per step: narrowing $[0, 5]$ down to $10^{-12}$ takes about 42 steps.
+- **Quadratic** convergence roughly *doubles* the number of correct digits per step: 2, 4, 8, 16. From a decent start, Newton's method reaches full precision in four or five steps.
+- **Superlinear** is in between.
+
+Newton's method, from *Delta Hedging & Implied Volatility*, follows the slope to where it predicts the root:
+
+$$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$
+
+:::symbols
+**In words:** from the current guess, slide down the tangent line to where it crosses zero.
+$x_n$ — the current guess
+$f'(x_n)$ — the slope of $f$ at that guess (for implied volatility, vega)
+:::
 
 | Method | Speed | Needs | Failure mode |
 |---|---|---|---|
@@ -19,34 +38,53 @@ Every morning a desk calibrates its models to the market: thousands of implied v
 | Secant | superlinear | two starting points | like Newton |
 | Brent's method | superlinear, guaranteed | a bracket | none: the standard library choice |
 
-The production pattern is a **safeguarded hybrid**: keep a bracket, take the fast Newton (or interpolation) step when it lands inside the bracket, and fall back to bisection when it does not. You get Newton's speed in the easy cases and bisection's guarantee in the hard ones. Brent's method is the classic polished version.
+A **bracket** is an interval $[a, b]$ where $f(a)$ and $f(b)$ have opposite signs, so a root must lie between them. The **secant** method is Newton with the slope estimated from the last two guesses, for when the derivative is unavailable.
+
+The production pattern is a **safeguarded hybrid**: keep a bracket, take the fast Newton (or interpolation) step when it lands inside the bracket, and fall back to bisection when it doesn't. You get Newton's speed in the easy cases and bisection's guarantee in the hard ones. Brent's method (1973) is the classic polished version.
 
 ## Implied volatility without surprises
 
-Inverting Black–Scholes looks easy, since price rises monotonically with σ, but the edge cases bite:
+Inverting Black–Scholes looks easy, since the price rises steadily with σ, but the edge cases bite:
 
-- **No solution exists** if the price breaks the no-arbitrage bounds: for a call, $\max(S - Ke^{-rT}, 0) < C < S$. Return an *error*, never a silent garbage number. This is exactly what `std::expected` is for ([Modern C++ Essentials](#/lesson/cpp-modern-essentials)).
-- **Vega vanishes** for deep out-of-the-money or very short-dated options. A Newton step $\Delta\sigma = -(\text{BS} - C)/\text{vega}$ then shoots off to infinity.
-- **The starting guess matters.** Brenner–Subrahmanyam's ATM approximation, $\sigma_0 \approx \sqrt{2\pi/T}\,C/S$, is a good default.
-- **Tolerances must be relative.** A deep OTM option worth $10^{-5}$ needs a far tighter absolute price tolerance than an ATM option worth 10.
+- **No solution exists** if the price breaks the no-arbitrage bounds: for a call, $\max(S - Ke^{-rT}, 0) < C < S$. Even zero volatility gives at least the lower bound, and no call can be worth more than the stock. Return an *error*, never a silent garbage number. This is exactly what `std::expected` is for ([Modern C++ Essentials for Quant Code](#/lesson/cpp-modern-essentials)).
+- **Vega vanishes** for deep out-of-the-money or very short-dated options. A Newton step $\Delta\sigma = -(\text{BS} - C)/\text{vega}$ then shoots off towards infinity.
+- **The starting guess matters.** Brenner and Subrahmanyam's (1988) at-the-money approximation, $\sigma_0 \approx \sqrt{2\pi/T}\,C/S$, is a good default. For example, a 1-year at-the-money call on a \$100 stock, priced at \$7.97 with zero interest rates, gives $\sigma_0 \approx 2.507 \times 0.0797 \approx 0.200$: almost exactly the true 20%.
+- **Tolerances must be relative.** A deep out-of-the-money option worth $10^{-5}$ needs a far tighter price tolerance than an at-the-money option worth 10. Stopping when the price error is below 0.001 would accept almost any volatility for the cheap option.
 
-The industry standard is Peter Jäckel's "Let's Be Rational" (2015). Rational approximations give an initial guess so good that two Householder steps reach full machine precision for *any* input. Know that it exists; for most purposes a safeguarded Newton is enough.
+The industry standard is Peter Jäckel's "Let's Be Rational" (2015). Carefully built approximations give an initial guess so good that two steps of a higher-order Newton-type method (**Householder** steps) reach full machine precision for *any* input. Know that it exists; for most purposes a safeguarded Newton is enough.
 
 ## Calibration is optimisation
 
-Calibrating a model (Heston, SABR, Hull–White) means minimising a misfit:
-$$\min_\theta \sum_i w_i\,\big(\text{model}_i(\theta) - \text{market}_i\big)^2.$$
+Calibrating a model (Heston, SABR, Hull–White) means choosing its parameters to minimise the misfit to market quotes:
+
+$$\min_\theta \sum_i w_i\,\big(\text{model}_i(\theta) - \text{market}_i\big)^2$$
+
+:::symbols
+**In words:** find the parameters that make the weighted sum of squared differences between model and market as small as possible.
+$\theta$ — "theta": the model's parameters, such as Heston's five
+$\text{model}_i(\theta), \text{market}_i$ — the model's and the market's values for quote $i$
+$w_i$ — a weight saying how much quote $i$ matters
+:::
+
 The engineering decisions:
 
-- **What to fit.** Implied-vol errors, or price errors divided by vega, treat cheap OTM options fairly. Raw price errors let expensive ITM options dominate.
-- **Parameter transforms.** Optimise unconstrained variables mapped to the valid domain: $\kappa = e^{x}$ for positive parameters, $\rho = \tanh(y)$ for correlations. Optimisers then cannot step outside it.
-- **The optimiser.** Levenberg–Marquardt for least squares, with a Jacobian from AD or finite differences; Nelder–Mead when derivatives are unavailable (as in the [Heston lab](#/labs/heston)); a global search such as differential evolution, followed by local polishing, for nasty landscapes.
-- **Stability.** Many parameter sets fit equally well. Regularise towards yesterday's parameters and **warm-start** from them, so parameters do not jump day to day. Traders hedge with these parameters.
-- **Speed.** Reuse expensive pieces. A Heston characteristic-function grid serves every strike at one maturity, and quotes can be priced in parallel.
+- **What to fit.** Implied-volatility errors, or price errors divided by vega, treat cheap out-of-the-money options fairly. Raw price errors let expensive in-the-money options dominate. For example, if an in-the-money option has vega \$0.40 per vol point and an out-of-the-money one \$0.05, a 1-point miss costs \$0.40 on the first and \$0.05 on the second: squared, the first counts 64 times as much, though both are equally wrong in volatility terms.
+- **Parameter transforms.** Optimise unconstrained variables mapped to the valid domain: $\kappa = e^{x}$ for positive parameters, $\rho = \tanh(y)$ for correlations ($\tanh$ turns any number into one between −1 and 1). The optimiser can then roam freely, and it can never step outside the valid region.
+- **The optimiser.** Levenberg–Marquardt for least squares, with a **Jacobian** (the table of how each model price moves with each parameter) from automatic differentiation or finite differences; Nelder–Mead when derivatives are unavailable, as in the [Heston lab](#/labs/heston); a global search such as differential evolution, followed by local polishing, for awkward landscapes with many local minima.
+- **Stability.** Many parameter sets fit almost equally well. Regularise towards yesterday's parameters and **warm-start** from them, so parameters don't jump from day to day. Traders hedge with these parameters.
+- **Speed.** Reuse expensive pieces. A grid of Heston characteristic-function values serves every strike at one maturity, and quotes can be priced in parallel.
 
 ## Monitoring: calibration fails quietly
 
-A calibration that "succeeds" with a terrible fit is worse than one that throws an error. Log and alert on fit error (RMSE in vol points), parameters hitting their bounds, large day-on-day parameter moves, and iteration counts. **Test** the engine by generating prices from known parameters, calibrating, and checking that you recover them.
+A calibration that "succeeds" with a terrible fit is worse than one that throws an error, because nobody notices. Log and alert on fit error (root-mean-square error in vol points), parameters hitting their bounds, large day-on-day parameter moves, and iteration counts. **Test** the engine with a round trip: generate prices from known parameters, calibrate, and check that you recover them.
+
+:::reveal Going deeper: identifiability and regularisation
+- **Identifiability.** Some parameters can't be told apart by the data. In Heston, a faster mean reversion $\kappa$ with a higher vol of vol $\xi$ can produce almost the same smile as slower, calmer dynamics, so the objective has a long flat valley. In SABR, practitioners usually fix $\beta$ by convention and calibrate the rest.
+- **Tikhonov regularisation.** Add a penalty $\lambda\,\|\theta - \theta_{\text{yesterday}}\|^2$ to the objective. The weight $\lambda$ trades a slightly worse fit for much more stable parameters, and choosing it is a judgement about how much hedge stability is worth.
+- **Inside Brent's method.** It combines bisection, the secant method and **inverse quadratic interpolation** (fitting a parabola through three points, with $x$ as a function of $f$), choosing at each step the fastest one that's provably safe.
+:::
+
+Now write an implied-volatility solver that handles the hard cases and fails loudly when it must.
 
 :::exercise
 id: cpp-implied-vol
@@ -127,12 +165,21 @@ std::expected<double, std::string> implied_vol(double price, double S, double K,
 Inside the loop: compute `diff = bs_call(...) - price`; stop when `|diff|` is tiny relative to the price; set `hi = sigma` if `diff > 0`, else `lo = sigma`; try `sigma - diff / vega`, and if it falls outside `(lo, hi)` use the midpoint instead.
 :::
 
+:::callout key Key takeaways
+- Bisection is slow but guaranteed; Newton is fast near the root but can diverge; safeguarded hybrids and Brent's method get both speed and safety.
+- An implied-volatility solver must reject prices outside $\max(S - Ke^{-rT}, 0) < C < S$, survive tiny vega, start from a good guess and use relative tolerances.
+- Calibration minimises a weighted misfit: fit in volatility terms, transform parameters into valid ranges, and pick the optimiser for the landscape.
+- Regularise towards yesterday's parameters and warm-start, so hedges stay stable.
+- Monitor fit error, parameters at bounds and day-on-day jumps, and test by recovering known parameters.
+:::
+
 :::quiz
 Q: What is the main advantage of a safeguarded Newton method over plain Newton–Raphson?
 + It keeps a bracket and falls back to bisection, so it cannot diverge, while staying fast near the root
 - It does not need a starting point
 - It converges cubically
 - It avoids computing the function
+H: Plain Newton can shoot off to nonsense when the slope is small. What does keeping a bracket around the root, with bisection as a fallback, guarantee?
 E: Fast steps when they are safe, guaranteed progress when they are not.
 
 Q: A call trades below $\max(S - Ke^{-rT}, 0)$. What should an implied-vol solver return?
@@ -140,6 +187,7 @@ Q: A call trades below $\max(S - Ke^{-rT}, 0)$. What should an implied-vol solve
 - Zero volatility
 - The last iterate
 - A negative volatility
+H: Even zero volatility gives a call price of at least the no-arbitrage lower bound. If the market price is below that, is there any volatility that matches it?
 E: Failing loudly (for example with `std::expected`) prevents garbage from flowing into risk systems.
 
 Q: Why does plain Newton often fail for deep out-of-the-money options?
@@ -147,6 +195,7 @@ Q: Why does plain Newton often fail for deep out-of-the-money options?
 - Deep OTM options have no implied volatility
 - The price is not monotonic in volatility
 - Newton cannot handle small numbers
+H: Newton's step divides by vega. What is a deep out-of-the-money option's vega, and what happens when you divide by something tiny?
 E: A bracket and bisection fallback keep the iteration on track.
 
 Q: Why fit implied volatilities (or vega-weighted prices) rather than raw prices when calibrating?
@@ -154,6 +203,7 @@ Q: Why fit implied volatilities (or vega-weighted prices) rather than raw prices
 - Implied volatilities are easier to compute
 - Prices cannot be negative
 - Optimisers only accept percentages
+H: A \$30 in-the-money option and a \$0.10 out-of-the-money option might both be off by \$0.05. Which one does a price-error fit care about more, and is that fair?
 E: Vol space puts every quote on a comparable scale.
 
 Q: Why regularise a daily calibration towards yesterday's parameters?
@@ -161,5 +211,6 @@ Q: Why regularise a daily calibration towards yesterday's parameters?
 - To make the fit more accurate
 - Because yesterday's parameters are always right
 - To avoid computing a Jacobian
+H: If many different parameter sets fit almost equally well, the optimiser may jump between them every day. What would that do to hedges computed from those parameters?
 E: Unstable parameters cause spurious hedge P&L even when the fit looks fine.
 :::

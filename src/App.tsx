@@ -7,6 +7,8 @@ import { Toasts } from './components/Toasts';
 import { LevelUpModal } from './components/LevelUpModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { SearchPalette } from './components/SearchPalette';
+import { GlossaryPopover } from './components/GlossaryPopover';
+import { useGlossaryPopover } from './components/GlossaryTerm';
 import { WhatsNewCard } from './components/WhatsNewCard';
 import { RELEASES, whatsNewStep } from './content/releases';
 import { configureFx } from './lib/fx';
@@ -37,6 +39,7 @@ const FlashcardReview = lazy(() => import('./pages/FlashcardReview').then((m) =>
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const WhatsNew = lazy(() => import('./pages/WhatsNew').then((m) => ({ default: m.WhatsNew })));
+const Glossary = lazy(() => import('./pages/Glossary').then((m) => ({ default: m.Glossary })));
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 function PageFallback() {
@@ -78,8 +81,12 @@ export function App() {
       if (name === 'search') useUI.getState().setSearchOpen(true);
     });
     const offUpd = onUpdateStatus((s) => useUI.getState().setUpdate(s));
-    // iOS/Android: hardware back closes the search or the what's-new card first; the apps also check GitHub for new releases.
+    // iOS/Android: hardware back closes a term's definition, the search or the what's-new card first; the apps also check GitHub for new releases.
     void initNativeShell(() => {
+      if (useGlossaryPopover.getState().open) {
+        useGlossaryPopover.getState().hide();
+        return true;
+      }
       if (useUI.getState().whatsNew) {
         useUI.getState().showWhatsNew(null);
         return true;
@@ -164,6 +171,8 @@ export function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/whats-new" element={<WhatsNew />} />
+                <Route path="/glossary" element={<Glossary />} />
+                <Route path="/glossary/:termId" element={<Glossary />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
@@ -174,6 +183,7 @@ export function App() {
       <Toasts />
       <LevelUpModal />
       <SearchPalette />
+      <GlossaryPopover />
       <WhatsNewHost />
     </div>
   );

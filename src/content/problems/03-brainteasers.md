@@ -26,6 +26,10 @@ tags: logic, lateral thinking
 source: Classic
 --- prompt
 You have two ropes, each of which takes exactly 60 minutes to burn, but they burn **unevenly** (half a rope doesn't necessarily take 30 minutes). How can you measure exactly 45 minutes?
+--- hint
+Lighting a rope at both ends makes it burn out in exactly 30 minutes, however unevenly it burns, because the two flames always meet.
+--- hint
+Light rope A at both ends and rope B at one end at the same time. When A finishes, B has 30 minutes left. How can you make those 30 minutes burn in 15?
 --- solution
 Light rope A at **both ends** and rope B at **one end** simultaneously. Rope A burns out after 30 minutes (two flames meet regardless of unevenness). At that moment, light the other end of rope B; its remaining 30 minutes of burn time now goes twice as fast, finishing after 15 more minutes. Total: 45 minutes.
 :::
@@ -77,6 +81,8 @@ tolerance: 0
 source: Interview
 --- prompt
 What is the angle (in degrees) between the hour and minute hands of a clock at **3:15**?
+--- hint
+At quarter past, the minute hand points at the 3 (90°). The hour hand moves 0.5° every minute, so it has crept past the 3. By how much?
 --- solution
 The minute hand is at 90°. The hour hand moves 0.5° per minute: at 3:15 it's at $90 + 15 \times 0.5 = 97.5°$. The angle is $7.5°$.
 :::
@@ -91,6 +97,10 @@ tolerance: 0
 source: Classic
 --- prompt
 How many trailing zeros does $100!$ have?
+--- hint
+Each trailing zero comes from a factor $10 = 2 \times 5$. There are far more 2s than 5s among 1–100, so count the factors of 5.
+--- hint
+Every multiple of 5 gives one factor of 5, and every multiple of 25 gives an extra one. Add $\lfloor 100/5 \rfloor$ and $\lfloor 100/25 \rfloor$.
 --- solution
 Each trailing zero needs a factor of 10 = 2 × 5, and factors of 5 are scarcer. Count multiples of 5 and of 25:
 $$\left\lfloor \tfrac{100}{5} \right\rfloor + \left\lfloor \tfrac{100}{25} \right\rfloor = 20 + 4 = 24.$$
@@ -138,6 +148,10 @@ tolerance: 0
 source: Classic
 --- prompt
 How many squares of **all sizes** are there on a standard 8×8 chessboard?
+--- hint
+Count by size. How many positions can a $1 \times 1$ square take? A $2 \times 2$? An $8 \times 8$?
+--- hint
+A $k \times k$ square fits in $(9 - k)^2$ positions, so the total is $1^2 + 2^2 + \dots + 8^2$.
 --- solution
 There are $(9 - k)^2$ squares of size $k \times k$. Summing:
 $$\sum_{k=1}^{8}(9-k)^2 = 1^2 + 2^2 + \dots + 8^2 = \frac{8 \cdot 9 \cdot 17}{6} = 204.$$
@@ -153,6 +167,8 @@ tolerance: 0
 source: Classic
 --- prompt
 Ten people meet and every pair shakes hands exactly once. How many handshakes occur?
+--- hint
+Each handshake is a pair of people, so count the ways to choose 2 people from 10. (Each person shakes 9 hands, but $10 \times 9$ counts every handshake twice.)
 --- solution
 $\binom{10}{2} = 45$.
 :::
@@ -167,6 +183,10 @@ tolerance: 0
 source: Classic
 --- prompt
 Three boxes are labelled "apples", "oranges" and "apples and oranges", but **every label is wrong**. You may draw fruit (without looking inside) from boxes of your choice. What is the minimum number of fruits you must draw to relabel all boxes correctly?
+--- hint
+Every label is wrong, so the box labelled “apples and oranges” can't be the mixed one: it holds only one kind of fruit.
+--- hint
+Draw from that box. Once you know what it really holds, use “every label is wrong” to work out the other two.
 --- solution
 Draw **one** fruit from the box labelled "apples and oranges". Since its label is wrong, it contains only one kind — say apples. Then the box labelled "oranges" can't be oranges (wrong label) or apples (taken), so it's the mixed box, and the box labelled "apples" holds oranges. One draw suffices.
 :::

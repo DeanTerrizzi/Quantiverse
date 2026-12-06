@@ -1,6 +1,6 @@
 import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkles, X } from 'lucide-react';
+import { Lightbulb, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/util';
 
 /* --------------------------------- Button --------------------------------- */
@@ -211,11 +211,12 @@ export function Segmented<T extends string | number>({
         <button
           key={String(o.value)}
           type="button"
+          aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-lg font-semibold transition-all',
             size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm',
-            o.value === value ? 'bg-surface text-ink shadow-sm ring-1 ring-line-strong' : 'text-muted hover:text-ink',
+            o.value === value ? 'bg-surface text-brand-ink shadow-sm ring-1 ring-brand/50' : 'text-muted hover:text-ink',
           )}
         >
           {o.label}
@@ -347,6 +348,19 @@ export function SectionTitle({ children, right, className }: { children: ReactNo
     <div className={cn('mb-4 flex items-center justify-between gap-3', className)}>
       <h2 className="font-display text-xl font-bold text-ink">{children}</h2>
       {right}
+    </div>
+  );
+}
+
+/** A hint revealed during a drill, with what using it costs. */
+export function DrillHint({ children, cost, className }: { children: ReactNode; cost?: ReactNode; className?: string }) {
+  return (
+    <div role="status" className={cn('animate-rise mt-5 flex max-w-xl gap-2.5 rounded-xl border border-amber-400/40 bg-amber-500/[0.08] px-4 py-3 text-left text-sm leading-snug font-normal tracking-normal text-ink', className)}>
+      <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+      <div className="min-w-0">
+        {children}
+        {cost && <div className="mt-1 text-xs text-muted">{cost}</div>}
+      </div>
     </div>
   );
 }

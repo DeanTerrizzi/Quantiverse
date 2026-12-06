@@ -8,20 +8,37 @@
  *   :::callout <variant> [title]
  *   :::exercise        a coding exercise, Python or C++ (see parseExercise)
  *   :::reveal [title]  a collapsible section (derivations, solutions)
+ *   :::symbols [title] a formula's key: a line in words, then "$symbol$ — meaning" rows
  *   :::                closes a directive
  *
  * Problems and flashcards have their own small formats, documented in CONTRIBUTING.md.
  */
 import { evaluate, type Tolerance } from '@/lib/expr';
 import { hash, slugify } from '@/lib/util';
-import type { Block, CalloutVariant, Choice, CodeExercise, ContentIssue, Flashcard, Problem, Question } from './types';
+import type { Block, CalloutVariant, Choice, CodeExercise, ContentIssue, Flashcard, Problem, Question, SymbolRow } from './types';
 
 export interface ParseContext {
   file: string;
   issues: ContentIssue[];
 }
 
-const CALLOUTS: CalloutVariant[] = ['tip', 'note', 'warning', 'key', 'interview', 'example', 'history', 'formula'];
+const CALLOUTS: CalloutVariant[] = ['tip', 'note', 'warning', 'key', 'interview', 'example', 'history', 'formula', 'plain'];
+
+/** A row of a :::symbols key: one or more `$math$` or `code` symbols (\x60 is a backtick), a dash or colon, then the meaning. */
+const SYMBOL = String.raw`(?:\$[^$\n]+\$|\x60[^\x60\n]+\x60)`;
+const SYMBOL_ROW = new RegExp(String.raw`^\s*(?:[-*]\s+)?(${SYMBOL}(?:\s*(?:,|and|or)\s*${SYMBOL})*)\s*(?:—|–|:)\s+(\S.*)$`);
+
+/** Splits a :::symbols body into its reading in words and its rows. */
+export function parseSymbols(text: string): { intro: string; rows: SymbolRow[] } {
+  const intro: string[] = [];
+  const rows: SymbolRow[] = [];
+  for (const line of text.split('\n')) {
+    const m = line.match(SYMBOL_ROW);
+    if (m) rows.push({ symbol: m[1], meaning: m[2].trim() });
+    else intro.push(line);
+  }
+  return { intro: intro.join('\n').trim(), rows };
+}
 
 export function parseFrontmatter(raw: string): { meta: Record<string, string>; body: string } {
   const text = raw.replace(/\r\n/g, '\n');
@@ -270,6 +287,12 @@ export function parseBlocks(body: string, lessonId: string, ctx: ParseContext): 
         blocks.push({ type: 'reveal', title: seg.arg || 'Show more', text: seg.inner.trim() });
         break;
       }
+      case 'symbols': {
+        const { intro, rows } = parseSymbols(seg.inner);
+        if (!rows.length) ctx.issues.push({ file: ctx.file, message: `Symbols block (line ${seg.line}) has no "$symbol$ — meaning" rows` });
+        blocks.push({ type: 'symbols', title: seg.arg || undefined, text: seg.inner.trim(), intro, rows });
+        break;
+      }
       default:
         ctx.issues.push({ file: ctx.file, message: `Unknown directive ":::${seg.name}" (line ${seg.line})` });
         blocks.push({ type: 'md', text: seg.inner });
@@ -434,5 +457,43 @@ export function checkMath(text: string, file: string, issues: ContentIssue[]) {
     const stripped = p.replace(/\\\$/g, '').replace(/`[^`]*`/g, '');
     const count = (stripped.match(/\$/g) ?? []).length;
     if (count % 2 !== 0) issues.push({ file, message: `Unbalanced $ in: "${p.slice(0, 80).replace(/\n/g, ' ')}…"` });
+    if (dollarClosesMath(p.replace(/`[^`]*`/g, ''))) issues.push({ file, message: `A \\$ inside $…$ ends the formula early. Put the amount outside the formula, or write \\text{\\textdollar}: "${p.slice(0, 80).replace(/\n/g, ' ')}…"` });
   }
+}
+
+/**
+ * True if an inline formula is closed by an escaped dollar. remark-math has no escapes inside math,
+ * so in `$5 \times \$2$` the formula stops at `\$`, and KaTeX shows the broken source in red.
+ */
+export function dollarClosesMath(p: string): boolean {
+  for (let i = 0; i < p.length; ) {
+    if (p[i] === '\\') {
+      i += 2; // an escape outside math, such as \$
+      continue;
+    }
+    if (p[i] !== '$') {
+      i++;
+      continue;
+    }
+    let open = 0;
+    while (p[i + open] === '$') open++;
+    // The closing run must be as long as the opening one, as with code spans.
+    let j = i + open;
+    for (;;) {
+      if (j >= p.length) return false;
+      if (p[j] !== '$') {
+        j++;
+        continue;
+      }
+      let run = 0;
+      while (p[j + run] === '$') run++;
+      if (run === open) break;
+      j += run;
+    }
+    let slashes = 0;
+    while (p[j - 1 - slashes] === '\\') slashes++;
+    if (slashes % 2 === 1) return true;
+    i = j + open;
+  }
+  return false;
 }

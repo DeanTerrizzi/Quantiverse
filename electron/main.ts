@@ -31,6 +31,10 @@ export const REPO_URL = 'https://github.com/DeanTerrizzi/Quantiverse';
 // Screenshot runs use a throwaway profile so they never touch real progress.
 if (SCREENSHOT_DIR) {
   app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'quantiverse-shots-')));
+  // Keep painting and running timers while the tour window is covered by other windows, or captures can show an old frame.
+  app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+  app.commandLine.appendSwitch('disable-renderer-backgrounding');
+  app.commandLine.appendSwitch('disable-background-timer-throttling');
 }
 
 protocol.registerSchemesAsPrivileged([

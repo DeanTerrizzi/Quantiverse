@@ -2,76 +2,105 @@
 id: what-is-quant
 title: What Is Quantitative Finance?
 summary: The field, its history, and the mindset that separates quants from everyone else.
-minutes: 12
+minutes: 14
 xp: 40
 tags: careers, history, mindset
 ---
 
-Quantitative finance is the art of turning markets into mathematics — and mathematics back into decisions. A **quant** uses probability, statistics, programming and economic reasoning to price securities, measure risk, and find repeatable edges in noisy data.
+**Quantitative finance** is using maths, data and computers to make decisions about money. The people who do it are called **quants**. They work out what financial products are worth, measure how much could go wrong, and look for small, repeatable advantages hidden in noisy market data.
 
-If you have ever wondered how a hedge fund decides what to buy, how a bank knows what an option is worth, or how a trading firm can quote prices on thousands of instruments every second, the answer is: quants built the models and the machines.
+You don't need any background to start. This first lesson explains what quants do and how they think; the next ones build the skills one step at a time, from fractions all the way to research-level models.
+
+Some questions quants answer every day:
+
+- A **hedge fund** (an investment firm that runs money for wealthy clients and institutions) has a billion dollars. What should it buy, and how much?
+- A bank has sold someone an **option**, a contract that pays out if a price moves a certain way. What is a fair price for it, and how does the bank protect itself if the price moves?
+- A trading firm offers to buy and sell thousands of different investments every second. At what prices, so that it makes money on average without taking on too much risk?
+
+In each case, quants built the models and the software behind the answer.
 
 ## A one-page history
 
-Modern quant finance is younger than you might think:
+Quant finance is younger than you might think. Don't worry if the names below mean nothing yet: each one gets its own lesson later, and you can tap any underlined word for a quick definition.
 
 | Year | Milestone | Why it matters |
 |---|---|---|
-| 1900 | Louis Bachelier models prices as a random walk | The first mathematical theory of markets — Brownian motion, five years before Einstein |
-| 1952 | Harry Markowitz, *Portfolio Selection* | Diversification becomes mathematics: risk is variance, and correlation is everything |
-| 1964 | William Sharpe's CAPM | A price for risk: expected return depends on beta |
-| 1973 | Black, Scholes & Merton option pricing | Options can be *replicated*, so they can be *priced* — derivatives markets explode |
-| 1980s | Statistical arbitrage, early quant funds | Firms trade small, statistically reliable mispricings at scale |
-| 1998 | Long-Term Capital Management collapses | A lesson in leverage, correlation and model risk that every quant still studies |
-| 2000s | Electronic markets and high-frequency trading | Speed, microstructure and engineering become core quant skills |
-| 2010s–now | Machine learning, alternative data, LLMs | Huge datasets, low signal-to-noise — research rigor matters more than ever |
+| 1900 | Louis Bachelier describes prices as a random walk | The first mathematical theory of markets: prices move by chance, step by step |
+| 1952 | Harry Markowitz, *Portfolio Selection* | Spreading money across investments (diversification) becomes mathematics: risk can be measured and reduced |
+| 1964 | William Sharpe's CAPM | A price for risk: investments that move more with the whole market should earn more |
+| 1973 | Black, Scholes and Merton price options | An option's payoff can be copied with a trading strategy, so its price can be calculated; option markets explode |
+| 1980s | Statistical arbitrage and the first quant funds | Firms profit from many small, statistically reliable price mistakes at once |
+| 1998 | The fund Long-Term Capital Management collapses | A lesson in borrowing too much and trusting a model too far, still studied by every quant |
+| 2000s | Electronic markets and high-frequency trading | Speed and the fine detail of how trades happen become core quant skills |
+| 2010s–now | Machine learning, new kinds of data, large language models | Huge datasets with very little real signal in them: careful research matters more than ever |
 
 :::callout history Fun fact
-Bachelier's 1900 thesis was largely ignored for over fifty years. It was rediscovered in the 1950s and now underpins the entire theory of option pricing.
+Bachelier's 1900 thesis was largely ignored for over fifty years. It was rediscovered in the 1950s and now underpins the whole theory of option pricing.
 :::
 
 ## What do quants actually do?
 
-Almost every quant job is some mix of three activities:
+Almost every quant job mixes three activities:
 
-1. **Model** — describe the world with mathematics. What is this option worth? How volatile will this portfolio be tomorrow? What is the probability this borrower defaults?
-2. **Research** — search data for *edge*: patterns that predict future prices well enough to profit after costs. Then try very hard to prove yourself wrong.
-3. **Build** — turn models into fast, reliable, tested software that trades, hedges or reports risk in production.
+1. **Model.** Describe part of the world with maths. What is this option worth? How much could this portfolio (a collection of investments) lose tomorrow? How likely is this borrower to stop repaying?
+2. **Research.** Search data for an **edge**: a pattern that predicts future prices well enough to make money after trading costs. Then try very hard to prove the pattern is a fluke.
+3. **Build.** Turn models into fast, reliable, tested software that trades, protects positions or reports risk "in production", which means live, with real money.
 
-Different roles weight these differently. A *quant researcher* lives in research, a *quant developer* lives in build, a *quant trader* blends modelling with real-time decision making, and a *risk quant* models what can go wrong. You'll meet them all in the Mission Control track.
+Different jobs weight these differently:
+
+- A **quant researcher** spends most of their time on research.
+- A **quant developer** spends most of their time building.
+- A **quant trader** combines models with fast decisions while the market is open.
+- A **risk quant** models what can go wrong and checks other people's models.
+
+The Mission Control track covers each role, and how to get hired into it.
 
 ## The quant mindset
 
-Tools change; the mindset doesn't. Four habits define it:
+Tools change; the mindset doesn't. Four habits define it.
 
-- **Think in distributions, not point forecasts.** "The stock will go up" is an opinion. "The 1-day return has mean 0.03% and standard deviation 1.8%" is a model you can test and trade.
-- **Expected value drives decisions.** A bet that wins 40% of the time can be excellent if the payoff is large enough. You will learn to compute and compare expected values instinctively.
-- **Edge is small; breadth is big.** Most real trading edges are tiny — a fraction of a percent. They become profitable by being applied *many* times, independently.
-- **Be your own harshest critic.** Markets are noisy. With enough searching you can always find a pattern that worked in the past. Great quants assume they are fooling themselves until the evidence says otherwise.
+- **Think in ranges, not single guesses.** "The stock will go up tomorrow" is an opinion. A quant says something like: "Tomorrow's move is a gamble whose average is +0.03% and whose typical size is 1.8%, in either direction." That describes the whole range of possible outcomes and how likely each is, which is called a **probability distribution**. Unlike an opinion, it can be tested against data.
+- **Expected value drives decisions.** The **expected value** of a bet is what it pays on average if you could repeat it many times. A bet that wins only 40% of the time can be excellent if its wins are big enough. You'll learn to work this out without thinking.
+- **Edge is small; repetition makes it big.** Most real trading advantages are tiny, often a fraction of a percent per trade. They become profitable by being applied many times, to many independent bets.
+- **Be your own harshest critic.** Markets are noisy. Search long enough and you'll always find a pattern that *would have* worked in the past, purely by luck. Good quants assume they are fooling themselves until the evidence says otherwise.
 
 :::callout key Key idea
-A quant's job is not to predict the future perfectly. It's to make decisions whose **expected value is positive** and whose **risk is understood** — over and over again.
+A quant's job isn't to predict the future perfectly. It's to make decisions whose **expected value is positive** and whose **risk is understood**, over and over again.
 :::
 
 ## A tiny taste: expected value
 
-Suppose a game costs \$1 to play. You roll a fair die and win \$5 if it shows a six, otherwise nothing. Should you play?
+Here's the most important calculation in the course, in its simplest form.
 
-The expected payout is $\frac{1}{6} \times 5 = 0.833$ dollars, which is less than the \$1 cost. On average you lose about 17 cents per game. A casino would happily offer this game; a quant would decline it — or, better, offer to *be the house*.
+:::callout example Worked example: should you play?
+A game costs \$1. You roll a fair die: if it shows a six you win \$5; otherwise you win nothing.
+1. The chance of a six is $\tfrac16$. The chance of anything else is $\tfrac56$.
+2. Expected payout: each outcome's chance times what it pays, added up: $\tfrac16 \times 5 + \tfrac56 \times 0 \approx 0.833$ dollars.
+3. Compare with the price: you pay \$1 to receive \$0.83 on average, so you lose about **17 cents per game**.
+:::
 
-This simple calculation — probability times payoff, compared against price — is the seed of option pricing, insurance, market making and every trading strategy you'll study.
+A casino would happily offer this game. A quant would decline to play it, or better, offer to *be the casino*: to be the one who takes everybody's dollar and pays out the \$5 prizes.
 
-## How this app will take you there
+"Chance times payoff, compared with the price" is the seed of option pricing, insurance, market making and every trading strategy in this course.
 
-Quantiverse is organised into five tracks:
+## How this app takes you there
 
-- **Launchpad** (beginner): probability, statistics, calculus, linear algebra, returns, bonds, Python and engineering basics.
-- **Orbit** (intermediate): stochastic processes, derivatives, Black–Scholes, portfolio theory, time series, Monte Carlo and risk.
+Quantiverse has five tracks:
+
+- **Launchpad** (beginner): a maths warm-up from zero, then probability, statistics, calculus, linear algebra, returns, bonds, Python and engineering basics.
+- **Orbit** (intermediate): random processes, options and other derivatives, Black–Scholes, portfolio theory, time series, simulation and risk.
 - **Engine Room** (developer): modern C++, numerical engines, performance engineering and trading-system design.
-- **Deep Space** (advanced): stochastic calculus, exotic and American options, interest-rate and credit models, market microstructure, machine learning and research rigor.
+- **Deep Space** (advanced): stochastic calculus, exotic and American options, interest-rate and credit models, market microstructure, machine learning and research rigour.
 - **Mission Control** (career): roles, firms, interviews, projects and a study plan.
 
-Each lesson mixes explanation, interactive labs, quizzes and coding. Use the Practice Arena for interview problems, Labs to build intuition, and Flashcards to make formulas stick.
+Each lesson mixes explanation, interactive labs, quizzes and coding. Every question has an optional hint if you get stuck. Use the Practice Arena for interview problems, Labs to build intuition, Flashcards to make formulas stick, and the Glossary whenever a word stops you.
+
+:::callout key Key takeaways
+- A quant uses maths, data and code to price products, measure risk and find small edges.
+- The job is a mix of modelling, research and building software.
+- Think in ranges and probabilities, decide by expected value, and doubt your own results.
+- Expected value is each outcome's chance times its payoff, added up. Compare it with the price.
+:::
 
 :::quiz
 Q: Who first modelled stock prices as a random walk?
@@ -79,17 +108,20 @@ Q: Who first modelled stock prices as a random walk?
 + Louis Bachelier
 - Fischer Black
 - Eugene Fama
+H: Look for the French mathematician whose 1900 thesis came decades before the others' famous work.
 E: Louis Bachelier's 1900 thesis, *Théorie de la spéculation*, modelled prices with what we now call Brownian motion.
 
 Q: A game costs \$2. You flip a fair coin: heads pays \$5, tails pays \$0. What is the expected profit per game (in dollars)?
 = 0.5
-E: Expected payout is $0.5 \times 5 = 2.5$; subtract the \$2 cost to get an expected profit of \$0.50.
+H: Expected payout = for each outcome, its probability × what it pays, all added up. Then subtract the \$2 it costs to play.
+E: Expected payout is $0.5 \times 5 + 0.5 \times 0 = 2.5$ dollars. Subtract the \$2 cost to get an expected profit of \$0.50 per game.
 
 Q: Which statement best captures the quant mindset?
 - Quants aim to predict prices perfectly
 + Quants make many positive-expected-value decisions with understood risk
 - Quants avoid all risk
 - Quants rely mainly on intuition and news
+H: Nobody can predict prices perfectly. Think about how a casino makes money: a small edge, repeated many times, with the risk kept under control.
 E: Perfect prediction is impossible. The goal is a repeatable statistical edge, sized sensibly, applied many times.
 
 Q: Which of these are core activities of most quant roles? (Select all that apply.)
@@ -97,5 +129,6 @@ Q: Which of these are core activities of most quant roles? (Select all that appl
 + Researching data for predictive signals
 + Writing reliable software
 - Marketing financial products to retail clients
+H: Quants model, research and build. Which option is a sales job instead?
 E: Modelling, research and building are the three pillars. Different roles weight them differently.
 :::

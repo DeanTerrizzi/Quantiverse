@@ -47,6 +47,8 @@ source: Commodities interview
 added: 0.2.0
 --- prompt
 The front-month crude contract trades at \$70 and the next month at \$72. What is the annualised roll yield $12 \ln(F_1/F_2)$ of rolling from the front into the second month? (as a decimal)
+--- hint
+Rolling sells the cheaper front contract and buys the dearer next one, so expect a negative number. Compute $\ln(70/72)$ and multiply by 12 to annualise.
 --- solution
 $12\ln(70/72) \approx -0.338$: a roll cost of about 34% a year if the curve keeps this steep contango.
 :::
@@ -79,6 +81,10 @@ source: Trading interview
 added: 0.2.0
 --- prompt
 A stock trades at \$200. A one-week at-the-money straddle costs \$8. Using the rule of thumb straddle $\approx 0.8\,\sigma S\sqrt T$, what annualised volatility is implied? (as a decimal)
+--- hint
+Rearrange the rule of thumb: $\sigma \approx \text{straddle}/(0.8\,S\sqrt{T})$.
+--- hint
+One week is $T = 1/52$ of a year.
 --- solution
 $\sigma \approx 8/(0.8 \times 200 \times \sqrt{1/52}) \approx 0.36$, so 36% implied vol. With an earnings release that week, that might be cheap.
 :::
@@ -97,7 +103,7 @@ You are long a variance swap with vega notional \$100,000 and a strike of 20 vol
 --- hint
 Variance notional $= N_{\text{vega}}/(2K)$, and the payoff is $N_{\text{var}}(\sigma_r^2 - K^2)$ in vol points.
 --- solution
-$N_{\text{var}} = 100{,}000/40 = 2{,}500$, so the P&L is $2{,}500 \times (18^2 - 20^2) = 2{,}500 \times (-76) = -\$190{,}000$. The vega-notional shortcut, $100{,}000 \times (18 - 20) = -\$200{,}000$, is close. The exact payoff loses a little less on the downside (and gains more on the upside) because variance is convex in volatility.
+$N_{\text{var}} = 100{,}000/40 = 2{,}500$, so the P&L is $2{,}500 \times (18^2 - 20^2) = 2{,}500 \times (-76) = -190{,}000$ dollars. The vega-notional shortcut, $100{,}000 \times (18 - 20) = -200{,}000$ dollars, is close. The exact payoff loses a little less on the downside (and gains more on the upside) because variance is convex in volatility.
 :::
 
 :::problem
@@ -128,8 +134,10 @@ source: Crypto trading interview
 added: 0.2.0
 --- prompt
 You hold a \$1,000,000 short perpetual future, hedged with spot. Funding is constant at +0.03% every 8 hours, paid by longs to shorts. How much funding do you receive over 30 days, in dollars?
+--- hint
+Funding is paid every 8 hours, so 3 times a day: 90 payments in 30 days. Each payment is 0.03% of the position size.
 --- solution
-Three payments a day for 30 days: $0.0003 \times 90 \times 10^6 = \$27{,}000$, about 33% annualised. That is attractive until funding flips, or a rally liquidates the short leg.
+Three payments a day for 30 days: $0.0003 \times 90 \times 10^6 = 27{,}000$ dollars, about 33% annualised. That is attractive until funding flips, or a rally liquidates the short leg.
 :::
 
 :::problem
@@ -160,8 +168,10 @@ source: Risk interview
 added: 0.2.0
 --- prompt
 An uncollateralised 5-year swap has expected positive exposure (EPE) of \$2m. The counterparty's credit spread is 100bp. Using CVA ≈ EPE × spread × maturity and ignoring discounting, what is the CVA in dollars?
+--- hint
+Use the rule of thumb directly: CVA ≈ expected positive exposure × credit spread × maturity. Write 100bp as $0.01$.
 --- solution
-$2{,}000{,}000 \times 0.01 \times 5 = \$100{,}000$. The spread already contains the loss given default, which is why recovery does not appear: spread ≈ hazard × (1 − R).
+$2{,}000{,}000 \times 0.01 \times 5 = 100{,}000$ dollars. The spread already contains the loss given default, which is why recovery does not appear: spread ≈ hazard × (1 − R).
 :::
 
 :::problem
@@ -175,6 +185,8 @@ source: Crypto trading interview
 added: 0.2.0
 --- prompt
 Bitcoin trades at \$60,000 spot and the 90-day future at \$61,500. What is the annualised basis, using simple interest and a 365-day year? (as a decimal)
+--- hint
+Over 90 days the future is $61{,}500/60{,}000 - 1$ above spot. Scale that to a year by multiplying by $365/90$.
 --- solution
 $(61{,}500/60{,}000 - 1) \times 365/90 = 0.025 \times 4.056 \approx 0.101$. A cash-and-carry (long spot, short the future) locks in about 10% a year, less fees and margin costs.
 :::
@@ -193,6 +205,8 @@ Which of these FX relationships is enforced by **arbitrage**, apart from small f
 - Uncovered interest parity
 - Purchasing power parity
 - The carry trade
+--- hint
+An arbitrage is a set of trades you can do today that locks in a sure profit. Which relationship can be locked in today with a spot trade, two deposits and a forward, and which are only predictions about the future?
 --- solution
 Covered interest parity can be locked in with a spot trade, two deposits and a forward, so deviations are arbitrage (limited only by balance-sheet costs, the cross-currency basis). Uncovered interest parity and PPP are statements about *expected* or long-run movements, and the data reject UIP, which is why the carry trade earns a premium.
 :::
@@ -207,6 +221,10 @@ tolerance: 0.02
 added: 0.5.0
 --- prompt
 A high-yield name's 5-year CDS has a par spread of 380bp and trades with the standard 500bp coupon. Its RPV01 is 4.1. What upfront does the protection **buyer** pay, as a percentage of notional? (Negative means the buyer receives.)
+--- hint
+Upfront ≈ (par spread − fixed coupon) × RPV01. Work in decimals: 380bp = 0.038 and 500bp = 0.05.
+--- hint
+A negative result means the coupon the buyer will pay is too high, so the buyer is compensated up front.
 --- solution
 $(0.038 - 0.05) \times 4.1 = -0.0492$: the buyer **receives 4.92%** upfront, because the coupon it will pay is above the fair spread.
 :::
@@ -221,6 +239,10 @@ tolerance: 0.001
 added: 0.5.0
 --- prompt
 A 5-year CDS trades at 300bp with an assumed recovery of 40%. Using the credit triangle and a flat hazard rate, what is the risk-neutral probability of surviving 5 years? (3 decimals)
+--- hint
+Credit triangle: hazard rate $\lambda \approx \text{spread}/(1 - R)$, which here is $0.03/0.6$.
+--- hint
+With a flat hazard rate, the chance of surviving $T$ years is $e^{-\lambda T}$.
 --- solution
 $\lambda \approx 0.03/0.6 = 5\%$, so $Q(5) = e^{-0.25} \approx$ **0.779**.
 :::
@@ -235,6 +257,8 @@ tolerance: 0.001
 added: 0.5.0
 --- prompt
 Spot EUR/USD is 1.08 (dollars per euro). The 3-year discount factors are 0.88 for USD and 0.93 for euro cash flows collateralised in dollars. What is the 3-year forward? (3 decimals)
+--- hint
+No arbitrage: swapping dollars into euros today and investing them must match investing the dollars and locking in the forward. That gives $F = S \times P_{\text{EUR}}(0, T)/P_{\text{USD}}(0, T)$.
 --- solution
 $F = 1.08 \times 0.93 / 0.88 \approx$ **1.141**. The currency with lower interest rates (here the euro) trades at a forward premium.
 :::
@@ -252,6 +276,8 @@ Why has the EUR/USD cross-currency basis stayed persistently negative since 2008
 - Covered interest parity never held, even before 2008
 - The basis is negative only because of FX transaction costs
 - Central banks set the basis directly
+--- hint
+A price gap only disappears if someone can profit from closing it cheaply. Who would have to do the trade, and what did post-2008 rules make expensive for them?
 --- solution
 The arbitrage requires borrowing and lending on balance sheet. With leverage and capital constraints, especially binding at quarter-ends, banks charge for it, and the gap persists (Du, Tepper and Verdelhan, 2018).
 :::
@@ -266,6 +292,8 @@ tolerance: 0.001
 added: 0.5.0
 --- prompt
 A 3-month SOFR futures contract trades at 96.125. What compounded SOFR rate, in percent, does that imply for its reference quarter (before any convexity adjustment)?
+--- hint
+SOFR futures are quoted as 100 minus the rate.
 --- solution
 Price = 100 − rate, so the rate is $100 - 96.125 = $ **3.875%**.
 :::

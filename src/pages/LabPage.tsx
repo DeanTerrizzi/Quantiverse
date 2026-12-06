@@ -40,7 +40,7 @@ export function LabPage() {
             <Badge tone={lab.level === 'Beginner' ? 'good' : lab.level === 'Intermediate' ? 'info' : 'warn'}>{lab.level}</Badge>
           </div>
           <div className="mt-1 text-muted">
-            <Markdown small className="[&_p]:m-0">{lab.description}</Markdown>
+            <Markdown small glossary className="[&_p]:m-0">{lab.description}</Markdown>
           </div>
         </div>
       </div>

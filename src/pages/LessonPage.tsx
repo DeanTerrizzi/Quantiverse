@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, Clock, Code2, ListChecks, PartyPopper, Sparkles } from 'lucide-react';
-import { Callout, Reveal } from '@/components/Callout';
+import { ArrowLeft, ArrowRight, Circle, CircleCheck, Clock, Code2, Footprints, ListChecks, PartyPopper, Sparkles } from 'lucide-react';
+import { Callout, Reveal, SymbolKey } from '@/components/Callout';
 import { CodeExercise } from '@/components/CodeExercise';
 import { CppExercise } from '@/components/CppExercise';
 import { Markdown } from '@/components/Markdown';
@@ -19,7 +19,7 @@ import { NotFound } from './NotFound';
 function BlockView({ block, qOffset }: { block: Block; qOffset: number }) {
   switch (block.type) {
     case 'md':
-      return <Markdown>{block.text}</Markdown>;
+      return <Markdown glossary>{block.text}</Markdown>;
     case 'quiz':
       return <QuizBlock questions={block.questions} startIndex={qOffset} />;
     case 'widget':
@@ -30,7 +30,40 @@ function BlockView({ block, qOffset }: { block: Block; qOffset: number }) {
       return block.exercise.lang === 'cpp' ? <CppExercise exercise={block.exercise} /> : <CodeExercise exercise={block.exercise} />;
     case 'reveal':
       return <Reveal title={block.title} text={block.text} />;
+    case 'symbols':
+      return <SymbolKey title={block.title} intro={block.intro} rows={block.rows} />;
   }
+}
+
+/** The earlier lessons this one builds on, ticked once done, so a lost learner knows where to go back to. */
+function BeforeYouStart({ ids }: { ids: string[] }) {
+  const done = useProgress((s) => s.lessons);
+  const items = ids.map((id) => lessonById[id]).filter(Boolean);
+  if (!items.length) return null;
+  const ready = items.every((l) => done[l.id]);
+  return (
+    <section aria-label="Before you start" className="mb-10 rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-2 text-sm font-bold text-ink">
+        <Footprints className="h-4.5 w-4.5 text-brand-ink" /> Before you start
+      </div>
+      <p className="mt-1 text-sm text-muted">
+        {ready ? 'You have done the groundwork. If something here feels unfamiliar, these lessons explain it:' : 'This lesson builds on the ones below. If you have not done them yet, they will make it much easier:'}
+      </p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {items.map((l) => (
+          <li key={l.id} className="max-w-full">
+            <Link
+              to={`/lesson/${l.id}`}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-1.5 text-left text-sm font-semibold text-ink hover:border-brand/40"
+            >
+              {done[l.id] ? <CircleCheck className="h-4 w-4 shrink-0 text-emerald-500" aria-label="Done" /> : <Circle className="h-4 w-4 shrink-0 text-faint" aria-label="Not done yet" />}
+              <span className="min-w-0">{l.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function useScrollProgress(ref: React.RefObject<HTMLElement | null>) {
@@ -112,7 +145,7 @@ export function LessonPage() {
 
           <h1 className="font-display text-[2.6rem] leading-[1.1] font-bold tracking-tight text-ink">{lesson.title}</h1>
           {lesson.summary && <p className="mt-3 text-lg text-muted">{lesson.summary}</p>}
-          <div className="mt-5 mb-10 flex flex-wrap items-center gap-2">
+          <div className={cn('mt-5 flex flex-wrap items-center gap-2', lesson.requires.length ? 'mb-6' : 'mb-10')}>
             <Badge>
               <Clock className="h-3 w-3" /> {lesson.minutes} min
             </Badge>
@@ -135,6 +168,8 @@ export function LessonPage() {
               </Badge>
             )}
           </div>
+
+          <BeforeYouStart ids={lesson.requires} />
 
           {lesson.blocks.map((b, i) => (
             <BlockView key={i} block={b} qOffset={offsets[i]} />

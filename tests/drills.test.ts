@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frac, gauntletQuestion, parseTypedNumber, sequenceQuestion, threeDiceWays } from '../src/lib/drills';
+import { frac, gauntletQuestion, mentalMathQuestion, parseTypedNumber, sequenceQuestion, threeDiceWays } from '../src/lib/drills';
 import { evaluate } from '../src/lib/expr';
 import { Random } from '../src/lib/random';
 
@@ -46,6 +46,41 @@ describe('drill generators', () => {
       expect(q.terms.every(Number.isInteger)).toBe(true);
       expect(Math.abs(q.answer)).toBeLessThan(10_000);
       expect(q.rule.length).toBeGreaterThan(5);
+    }
+  });
+});
+
+describe('drill hints', () => {
+  it('every gauntlet question has a hint that does not give away the answer', () => {
+    const r = new Random(5);
+    for (let i = 0; i < 3000; i++) {
+      const q = gauntletQuestion(r, i % 20);
+      expect(q.hint.length, q.text).toBeGreaterThan(20);
+      if (q.display.includes('/')) expect(q.hint, q.text).not.toContain(q.display);
+    }
+  });
+
+  it('every sequence has a general hint that names no numbers', () => {
+    const r = new Random(9);
+    for (let i = 0; i < 3000; i++) {
+      const q = sequenceQuestion(r);
+      expect(q.hint.length).toBeGreaterThan(20);
+      expect(q.hint, q.rule).not.toMatch(/\d/);
+    }
+  });
+
+  it('mental math answers match their questions, and hints never state the answer', () => {
+    for (const level of ['standard', 'hard'] as const) {
+      const r = new Random(level === 'hard' ? 2 : 1);
+      for (let i = 0; i < 5000; i++) {
+        const q = mentalMathQuestion(r, level);
+        const expr = q.text.replace(' as a decimal', '').replace('% of ', '/100*').replace('×', '*').replace('÷', '/').replace('−', '-');
+        expect(evaluate(expr), q.text).toBeCloseTo(q.answer, 9);
+        expect(q.hint.length, q.text).toBeGreaterThan(15);
+        const answer = String(q.answer).replace('.', '\\.');
+        expect(q.hint, `${q.text} = ${q.answer}`).not.toMatch(new RegExp(`(=|\\bis)\\s*${answer}(?![\\d.])`));
+        expect(q.hint, q.text).not.toMatch(/undefined|NaN/);
+      }
     }
   });
 });

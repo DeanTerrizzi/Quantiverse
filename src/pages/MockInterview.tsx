@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Mic, Play, RotateCcw, Timer } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Lightbulb, Mic, Play, RotateCcw, Timer } from 'lucide-react';
 import { AnswerInput } from '@/components/AnswerInput';
 import { InlineMarkdown, Markdown } from '@/components/Markdown';
 import { Mascot } from '@/components/Mascot';
@@ -50,6 +50,8 @@ export function MockInterview() {
   const [set, setSet] = useState<Problem[]>([]);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  /** How many of each problem's hints have been shown. A problem solved after a hint earns half marks. */
+  const [hintsShown, setHintsShown] = useState<number[]>([]);
   const [left, setLeft] = useState(20 * 60);
 
   const pool = useMemo(() => problems.filter((p) => gradable(p) && TOPICS[track].includes(p.topic) && p.difficulty <= 3), [track]);
@@ -59,6 +61,7 @@ export function MockInterview() {
     const chosen = rng.shuffle(pool).slice(0, 5);
     setSet(chosen);
     setAnswers(chosen.map(() => ({ value: '', choice: null })));
+    setHintsShown(chosen.map(() => 0));
     setIdx(0);
     setLeft(20 * 60);
     setPhase('play');
@@ -76,8 +79,11 @@ export function MockInterview() {
     return false;
   };
 
+  const credit = (q: Problem, i: number) => (correctness(q, answers[i]) ? (hintsShown[i] > 0 ? 0.5 : 1) : 0);
+  const total = (qs: Problem[]) => qs.reduce((sum, q, i) => sum + credit(q, i), 0);
+
   const finish = () => {
-    const score = set.filter((p, i) => correctness(p, answers[i])).length;
+    const score = total(set);
     recordMock(score, set.length);
     playSound('complete');
     setPhase('done');
@@ -93,14 +99,16 @@ export function MockInterview() {
   const p = set[idx];
   const a = answers[idx];
   const update = (patch: Partial<Answer>) => setAnswers((as) => as.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
-  const score = phase === 'done' ? set.filter((q, i) => correctness(q, answers[i])).length : 0;
+  const score = phase === 'done' ? total(set) : 0;
+  const shown = hintsShown[idx] ?? 0;
+  const takeHint = () => setHintsShown((hs) => hs.map((n, i) => (i === idx ? n + 1 : n)));
 
   return (
     <div className="mx-auto max-w-4xl">
       <Link to="/interview" className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> Interview prep
       </Link>
-      <PageHeader title="Mock Interview" subtitle="Five problems, twenty minutes. No hints. Answers are revealed at the end — just like a real online assessment." icon={<Mic className="h-7 w-7" />} />
+      <PageHeader title="Mock Interview" subtitle="Five problems, twenty minutes. Answers are revealed at the end, just like a real online assessment. Hints are there if you’re stuck, but a problem solved after a hint earns half marks." icon={<Mic className="h-7 w-7" />} />
 
       {phase === 'ready' && (
         <Card className="flex flex-wrap items-center gap-5 sm:gap-8 p-5 sm:p-8">
@@ -133,7 +141,7 @@ export function MockInterview() {
             <DifficultyBadge level={p.difficulty} />
             <span className="font-display text-xl font-bold text-ink">{p.title}</span>
           </div>
-          <Markdown>{p.prompt}</Markdown>
+          <Markdown glossary>{p.prompt}</Markdown>
           {p.kind === 'numeric' ? (
             <div className="mt-4">
               <AnswerInput
@@ -151,6 +159,19 @@ export function MockInterview() {
                   <InlineMarkdown>{c.text}</InlineMarkdown>
                 </button>
               ))}
+            </div>
+          )}
+          {p.hints.slice(0, shown).map((h, i) => (
+            <div key={i} className="animate-rise mt-4 rounded-xl border border-amber-400/30 bg-amber-500/[0.07] px-4 py-3">
+              <div className="mb-1 text-xs font-bold text-amber-700 uppercase dark:text-amber-300">Hint {i + 1}</div>
+              <Markdown small glossary>{h}</Markdown>
+            </div>
+          ))}
+          {shown < p.hints.length && (
+            <div className="mt-4">
+              <Button variant="ghost" size="sm" onClick={takeHint}>
+                <Lightbulb className="h-4 w-4" /> Hint {shown + 1}/{p.hints.length} <span className="text-xs text-faint">(half marks)</span>
+              </Button>
             </div>
           )}
           <div className="mt-6 flex items-center justify-between">
@@ -189,13 +210,18 @@ export function MockInterview() {
             const ok = correctness(q, answers[i]);
             return (
               <Card key={q.id} className={cn('p-6', ok ? 'border-emerald-400/40' : 'border-rose-400/40')}>
-                <div className="mb-2 flex items-center gap-2">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
                   {ok ? <CircleCheck className="h-5 w-5 text-good" /> : <CircleX className="h-5 w-5 text-bad" />}
                   <span className="font-display text-lg font-bold text-ink">{q.title}</span>
                   {q.answerText && <Badge tone="good">Answer: {q.answerText}</Badge>}
-                  {!ok && <Badge tone="bad">You: {q.kind === 'numeric' ? answers[i].value || '—' : answers[i].choice !== null ? orderChoices(q.choices, q.id)[answers[i].choice!].text : '—'}</Badge>}
+                  {hintsShown[i] > 0 && (
+                    <Badge tone="warn">
+                      <Lightbulb className="h-3 w-3" /> {ok ? 'Hint used: half marks' : 'Hint used'}
+                    </Badge>
+                  )}
+                  {!ok && <Badge tone="bad" wrap>You: {q.kind === 'numeric' ? answers[i].value || '—' : answers[i].choice !== null ? orderChoices(q.choices, q.id)[answers[i].choice!].text : '—'}</Badge>}
                 </div>
-                <Markdown small>{q.solution}</Markdown>
+                <Markdown small glossary>{q.solution}</Markdown>
                 <Link to={`/practice/${q.id}`} className="mt-2 inline-flex text-sm font-semibold text-brand-ink hover:underline">
                   Open in Practice Arena →
                 </Link>

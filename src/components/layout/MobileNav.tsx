@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, Briefcase, Flame, FlaskConical, House, Layers, LayoutGrid, Search, Settings, Sparkles, Target, Trophy, X, type LucideIcon } from 'lucide-react';
+import { BookA, BookOpen, Briefcase, Flame, FlaskConical, House, Layers, LayoutGrid, Search, Settings, Sparkles, Target, Trophy, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '@/components/Mascot';
 import { ProgressRing } from '@/components/ui';
 import { levelProgress } from '@/lib/levels';
@@ -54,6 +54,7 @@ const TABS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 const MORE: { to: string; label: string; icon: LucideIcon; blurb: string }[] = [
   { to: '/labs', label: 'Labs', icon: FlaskConical, blurb: 'Interactive simulations' },
   { to: '/flashcards', label: 'Flashcards', icon: Layers, blurb: 'Spaced-repetition review' },
+  { to: '/glossary', label: 'Glossary', icon: BookA, blurb: 'Every term, in plain English' },
   { to: '/profile', label: 'Profile & Badges', icon: Trophy, blurb: 'Your progress and achievements' },
   { to: '/settings', label: 'Settings', icon: Settings, blurb: 'Theme, sound, data and C++' },
   { to: '/whats-new', label: "What's new", icon: Sparkles, blurb: 'Latest release notes' },

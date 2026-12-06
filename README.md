@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Learn quantitative finance, programming and research — from first principles to the research frontier.</b><br/>
-  Interactive lessons · hands-on labs · interview prep · a desktop app for macOS and Windows.
+  Interactive lessons · hands-on labs · interview prep · apps for macOS, Windows, Android, iPhone and iPad.
 </p>
 
 <p align="center">
   <a href="https://github.com/DeanTerrizzi/Quantiverse/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/DeanTerrizzi/Quantiverse?label=download&color=8b5cf6"></a>
   <a href="https://github.com/DeanTerrizzi/Quantiverse/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/DeanTerrizzi/Quantiverse/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-d946ef">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20iOS-d946ef">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-34d399"></a>
 </p>
 
@@ -22,14 +22,15 @@
 
 ---
 
-Quantiverse is a free, open-source desktop app that takes you from "what is a probability?" to stochastic calculus, market microstructure and machine-learning research — with the interview preparation to land a quant job at the end. Every concept comes with something to **do**: a quiz, a simulation to play with, a problem to crack, or Python code to write and test.
+Quantiverse is a free, open-source app for desktop, phone and tablet that takes you from "what is a probability?" to stochastic calculus, market microstructure and machine-learning research — with the interview preparation to land a quant job at the end. Every concept comes with something to **do**: a quiz, a simulation to play with, a problem to crack, or Python code to write and test.
 
 ## What's inside
 
 | | |
 |---|---|
-| 🚀 **129 interactive lessons** | Five tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Engine Room** (quant developer), **Deep Space** (advanced) and **Mission Control** (careers) — with math, worked examples, callouts and over 640 quiz questions. Topics run from probability, SQL and modern C++ to Heston, rough volatility, SOFR curves, Bermudan swaptions, financial machine learning, low-latency systems and reinforcement learning. |
+| 🚀 **132 interactive lessons** | Five tracks — **Launchpad** (beginner), **Orbit** (intermediate), **Engine Room** (quant developer), **Deep Space** (advanced) and **Mission Control** (careers) — written so a complete beginner can follow them all the way to research level: every new word explained in plain English, a key under every formula, step-by-step worked examples, links to the lessons each one builds on, and over 660 quiz questions, each with an optional hint. Topics run from probability, SQL and modern C++ to Heston, rough volatility, SOFR curves, Bermudan swaptions, financial machine learning, low-latency systems and reinforcement learning. |
 | 🧪 **42 interactive labs** | Simulations you can poke: CLT, Bayes, GBM, GARCH, Black–Scholes Greeks, binomial trees, Monte Carlo, delta hedging, efficient frontiers, Kelly, VaR, pairs trading, a live order book, Avellaneda–Stoikov market making, Almgren–Chriss execution, backtest overfitting, Heston calibration, rough volatility, a Q-learning execution agent, futures curves, AMMs, a CPU cache simulator, a branch predictor, parallel speedup, a C++ playground, bars from ticks, fractional differentiation, cross-validation leakage and a SOFR curve builder. |
+| 📖 **402-term glossary** | Key terms are underlined in lessons, quizzes, hints and problems: tap one for a plain-English definition and a link to the lesson that teaches it. The Glossary page lists them all, with search. |
 | 🎯 **218 practice problems** | Interview-grade probability puzzles, expected-value games, brainteasers, statistics and financial ML, derivatives and rates, stochastic calculus, risk, credit and FX markets, algorithms, calculus and linear algebra, C++ and systems, and Fermi questions — with hints and full solutions — plus a daily challenge. |
 | 🐍 **Real Python and C++** | 90 coding exercises and challenges with hidden tests. Python runs locally via [Pyodide](https://pyodide.org), with NumPy, pandas, SQLite and matplotlib. C++23 is compiled with GCC 15 on [Compiler Explorer](https://godbolt.org), with an assembly view. |
 | 🎤 **Interview prep** | An 80-in-8 **Mental Math Sprint**, a **Probability Gauntlet**, a **Sequences Sprint**, a **Market-Making Game** (dice, cards and Fermi modes) where informed traders try to pick you off, and timed **Mock Interviews** in six flavours. |
@@ -40,7 +41,7 @@ Quantiverse is a free, open-source desktop app that takes you from "what is a pr
 
 | Track | Modules |
 |---|---|
-| **Launchpad** · Beginner | Welcome to Quant · Probability Foundations · Statistics for Quants · The Math Toolkit · Returns, Risk & Money · Python for Quants · The Engineer’s Toolkit |
+| **Launchpad** · Beginner | Welcome to Quant · Math Warm-Up · Probability Foundations · Statistics for Quants · The Math Toolkit · Returns, Risk & Money · Python for Quants · The Engineer’s Toolkit |
 | **Orbit** · Intermediate | Stochastic Processes · Options & Derivatives · Black–Scholes & the Greeks · Portfolio Theory · Time Series & Econometrics · Simulation, Backtesting & Risk |
 | **Engine Room** · Developer | Modern C++ for Quant Libraries · Numerical Engines · Performance Engineering · Trading Systems Engineering · Research Data Engineering |
 | **Deep Space** · Advanced | Stochastic Calculus · Advanced Derivatives Pricing · Fixed Income, Rates & Credit · Rates & Credit in Code · Market Microstructure & Execution · Machine Learning for Finance · Financial ML, Hands-On · Portfolio Construction & Research Rigor |
@@ -84,7 +85,7 @@ Requires macOS 12 (Monterey) or later, Windows 10 or later, Android 7 or later, 
 
 ## Build from source
 
-Requirements: [Node.js](https://nodejs.org) 22+.
+Requirements: [Node.js](https://nodejs.org) 22+. The phone apps also need [Android Studio](https://developer.android.com/studio) for Android, or Xcode on a Mac for iPhone and iPad.
 
 ```bash
 git clone https://github.com/DeanTerrizzi/Quantiverse.git
@@ -100,11 +101,12 @@ npm run dev          # Vite dev server + Electron with hot reload
 | `npm run check:exercises` | Run every coding exercise's reference solution against its hidden tests in Pyodide |
 | `npm run typecheck` | TypeScript checks for the renderer and the Electron main process |
 | `npm run dist:mac` / `npm run dist:win` | Build installers into `release/` |
+| `npm run cap:sync` | Build the web app and copy it into the Android and iOS projects; then `npx cap open android` or `npx cap open ios` to build and run them |
 | `npm run screenshots` | Capture screenshots of every main screen with a demo profile |
 
 ### Tech stack
 
-Electron 43 · React 19 · TypeScript · Vite · Tailwind CSS 4 · Zustand · KaTeX · CodeMirror · Pyodide · electron-builder. Charts are hand-rolled SVG, using a colour palette validated for colour-blind readers.
+Electron 43 · Capacitor 8 (Android and iOS) · React 19 · TypeScript · Vite · Tailwind CSS 4 · Zustand · KaTeX · CodeMirror · Pyodide · electron-builder. Charts are hand-rolled SVG, using a colour palette validated for colour-blind readers.
 
 > Electron is pinned to the 43.x line because Electron 44+ requires macOS 13; staying on 43 keeps macOS 12 supported.
 
@@ -112,6 +114,8 @@ Electron 43 · React 19 · TypeScript · Vite · Tailwind CSS 4 · Zustand · Ka
 
 ```
 electron/            main process: secure app:// protocol, storage, menus, updates
+android/             Android app (Capacitor wraps the same web build)
+ios/                 iPhone and iPad app (Capacitor)
 src/
   content/           ← the curriculum (plain Markdown!)
     lessons/<track>/<module>/NN-slug.md
@@ -133,9 +137,10 @@ Lessons, problems and flashcards are **plain Markdown files** with a few small e
 
 ## Releasing an update
 
-1. Add content or features, update `src/content/changelog.md`, and bump `version` in `package.json`.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`.
-3. GitHub Actions builds the macOS and Windows installers and publishes a GitHub Release. Installed apps detect the new version automatically.
+1. Add content or features, update `src/content/changelog.md` and `.github/RELEASE_NOTES.md` (the text of the GitHub release), and bump `version` in `package.json`. For an x.y.0 release, also add 3–4 highlights to `src/content/releases.ts`, the card the app shows once after updating.
+2. Run `npm run cap:sync` so the Android and iOS apps get the new version number.
+3. Merge to `main` and wait for CI, which also tests the phone apps on an Android emulator and iPhone and iPad simulators. Then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. GitHub Actions builds the macOS and Windows installers, a signed Android APK and an unsigned iOS build, and publishes a GitHub Release. Installed apps detect the new version automatically.
 
 ## Disclaimer
 

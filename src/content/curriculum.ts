@@ -10,7 +10,7 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
     title: 'Launchpad',
     level: 'Beginner',
     tagline: 'Build the foundations',
-    description: 'Probability, statistics, the math toolkit, markets, Python and engineering basics — everything you need before the fun really starts.',
+    description: 'A math warm-up from zero, then probability, statistics, the math toolkit, markets, Python and engineering basics — everything you need before the fun really starts.',
     icon: 'Rocket',
     theme: {
       gradient: 'from-emerald-400 to-teal-500',
@@ -22,6 +22,12 @@ export const CURRICULUM: Array<TrackMeta & { modules: ModuleMeta[] }> = [
     },
     modules: [
       { id: 'lp-welcome', title: 'Welcome to Quant', description: 'What quants actually do, how they make money and how markets work.', icon: 'Compass' },
+      {
+        id: 'lp-warmup',
+        title: 'Math Warm-Up',
+        description: 'Fractions, percentages, powers, logarithms and how to read math notation: everything the rest of the course takes for granted, from zero.',
+        icon: 'Percent',
+      },
       { id: 'lp-probability', title: 'Probability Foundations', description: 'Counting, conditioning, expectation and the distributions you will use every day.', icon: 'Dices' },
       { id: 'lp-statistics', title: 'Statistics for Quants', description: 'Describe, estimate, test and regress — and learn when data is lying to you.', icon: 'ChartColumn' },
       { id: 'lp-math', title: 'The Math Toolkit', description: 'Calculus, linear algebra and optimization, taught the way quants use them.', icon: 'Sigma' },
